@@ -1,1334 +1,775 @@
 <!DOCTYPE html>
-<html lang="en-IN">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<title>UMM Vault CRM | ARN-288927 Wealth Command Center</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#F1F5F9;
-  --white:#FFFFFF;
-  --sidebar:#0B1120;
-  --sidebar-hover:#1E293B;
-  --gold:#F5A623;
-  --indigo:#4F46E5;
-  --indigo-dark:#4338CA;
-  --indigo-soft:#EEF2FF;
-  --green:#10B981;
-  --green-soft:#D1FAE5;
-  --red:#EF4444;
-  --red-soft:#FEE2E2;
-  --amber:#F59E0B;
-  --amber-soft:#FEF3C7;
-  --wa:#25D366;
-  --t1:#0F172A;
-  --t2:#334155;
-  --t3:#64748B;
-  --bdr:#E2E8F0;
-  --bdrw:rgba(255,255,255,.1);
-  --tw3:#94A3B8;
-  --fb:'Inter',system-ui,-apple-system,sans-serif;
-  --fm:'JetBrains Mono',monospace;
-}
-body{font-family:var(--fb);background:var(--bg);color:var(--t1);font-size:14px;line-height:1.5;overflow-x:hidden}
-button,input,select,textarea{font-family:inherit}
-a{color:inherit;text-decoration:none}
-
-/* VAULT LOCK SCREEN */
-#lockScreen{position:fixed;inset:0;background:linear-gradient(145deg,#090910,#1E1B4B);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
-.lock-card{background:#fff;border-radius:20px;padding:34px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-.lock-badge{display:inline-block;background:#FEF3C7;color:#92400E;font-family:var(--fm);font-size:11px;font-weight:700;padding:4px 12px;border-radius:100px;margin-bottom:12px}
-.lock-card h1{font-size:22px;font-weight:800;margin-bottom:6px}
-.lock-card p{color:var(--t3);font-size:13px;margin-bottom:20px}
-.lock-input{width:100%;padding:12px 14px;border:1.5px solid var(--bdr);border-radius:12px;font-family:var(--fm);font-size:16px;text-align:center;letter-spacing:4px;margin-bottom:14px}
-.lock-input:focus{outline:none;border-color:var(--indigo)}
-
-.btn-primary{background:var(--indigo);color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .15s}
-.btn-primary:hover{background:var(--indigo-dark)}
-.btn-report{background:#0F172A;color:#fff;border:none;padding:5px 10px;border-radius:8px;font-weight:700;cursor:pointer;font-size:11.5px;display:inline-flex;align-items:center;gap:4px;transition:background .15s}
-.btn-report:hover:not(:disabled){background:#1E293B}
-.btn-report:disabled{opacity:.7;cursor:not-allowed}
-.btn-outline{background:#fff;color:var(--t1);border:1px solid var(--bdr);padding:9px 14px;border-radius:10px;font-weight:600;cursor:pointer;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
-.btn-outline:hover{background:#F8FAFC}
-.btn-wa{background:var(--wa);color:#fff;border:none;padding:6px 11px;border-radius:8px;font-weight:700;font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-
-/* APP SHELL */
-.app{display:flex;min-height:100vh}
-.sidebar{width:260px;background:var(--sidebar);color:#CBD5E1;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:200;transition:transform .2s}
-.sb-brand{padding:20px 18px;border-bottom:1px solid var(--bdrw)}
-.sb-brand .title{color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px}
-.sb-brand .title span{color:var(--gold)}
-.sb-brand .sub{font-family:var(--fm);font-size:10.5px;color:var(--tw3);margin-top:4px}
-.sb-nav{padding:12px 10px;flex:1;overflow-y:auto}
-.nav-sec{font-family:var(--fm);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748B;padding:12px 10px 6px}
-.nav-item{width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;color:#CBD5E1;font-weight:600;font-size:13px;border:none;background:none;cursor:pointer;text-align:left;margin-bottom:3px}
-.nav-item:hover{background:var(--sidebar-hover);color:#fff}
-.nav-item.active{background:var(--indigo);color:#fff}
-.nav-pill{background:var(--red);color:#fff;font-family:var(--fm);font-size:10.5px;padding:1px 7px;border-radius:100px}
-.nav-pill-green{background:var(--green);color:#fff;font-family:var(--fm);font-size:10.5px;padding:1px 7px;border-radius:100px}
-.sb-foot{padding:14px;border-top:1px solid var(--bdrw);font-size:11.5px;color:var(--tw3)}
-
-.main{margin-left:260px;flex:1;display:flex;flex-direction:column;min-width:0}
-.topbar{background:#fff;border-bottom:1px solid var(--bdr);padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:100}
-.menu-btn{display:none;background:none;border:1px solid var(--bdr);border-radius:8px;padding:6px 10px;font-size:16px;cursor:pointer}
-.global-search{flex:1;max-width:440px}
-.global-search input{width:100%;padding:9px 14px;border:1px solid var(--bdr);border-radius:10px;background:#F8FAFC;font-size:13px}
-.global-search input:focus{outline:none;border-color:var(--indigo);background:#fff}
-.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-
-.status-banner{background:#EEF2FF;border-bottom:1px solid #C7D2FE;padding:8px 22px;font-size:12px;color:#3730A3;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.status-banner.live{background:#ECFDF5;border-bottom-color:#A7F3D0;color:#065F46}
-
-.content{padding:22px;max-width:1380px;width:100%;margin:0 auto;flex:1}
-.view{display:none}
-.view.active{display:block}
-
-/* KPI CARDS */
-.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
-.kpi{background:#fff;border:1px solid var(--bdr);border-radius:16px;padding:18px}
-.kpi .lbl{font-size:11.5px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
-.kpi .val{font-size:22px;font-weight:800;color:var(--t1);font-family:var(--fm)}
-.kpi .sub{font-size:12px;margin-top:6px;font-weight:600}
-.up{color:var(--green)}
-.warn{color:var(--amber)}
-
-/* PANELS & TABLES */
-.grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-bottom:20px}
-.card{background:#fff;border:1px solid var(--bdr);border-radius:16px;padding:20px;margin-bottom:18px}
-.card-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-.card-hdr h2{font-size:16px;font-weight:800}
-
-.tbl-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:12.5px;text-align:left}
-th{background:#F8FAFC;color:var(--t3);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--bdr);white-space:nowrap}
-td{padding:11px 12px;border-bottom:1px solid var(--bdr);vertical-align:middle}
-tr:hover td{background:#F8FAFC}
-.clickable{color:var(--indigo);font-weight:700;cursor:pointer}
-.clickable:hover{text-decoration:underline}
-
-.badge{padding:3px 8px;border-radius:100px;font-size:11px;font-weight:700;white-space:nowrap;display:inline-block}
-.b-green{background:var(--green-soft);color:#065F46}
-.b-amber{background:var(--amber-soft);color:#92400E}
-.b-red{background:var(--red-soft);color:#991B1B}
-.b-blue{background:var(--indigo-soft);color:#3730A3}
-.b-gray{background:#E2E8F0;color:#334155}
-
-/* FORMS */
-.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.fg{display:flex;flex-direction:column;gap:5px}
-.fg label{font-size:12px;font-weight:700;color:var(--t2)}
-.fg input,.fg select,.fg textarea{padding:9px 12px;border:1px solid var(--bdr);border-radius:10px;font-size:13px;background:#fff}
-
-/* CLIENT 360 DRAWER */
-#clientDrawer{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:500;display:none;justify-content:flex-end}
-.drawer-panel{background:#fff;width:100%;max-width:780px;height:100%;overflow-y:auto;padding:24px;box-shadow:-12px 0 40px rgba(0,0,0,.2)}
-.note-item{background:#F8FAFC;border-left:3px solid var(--indigo);padding:10px 12px;border-radius:8px;margin-bottom:8px}
-
-/* FOOTER */
-footer{background:var(--sidebar);color:#CBD5E1;padding:36px 24px 20px;margin-top:auto}
-.ft-grid{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:28px}
-.logo{display:flex;align-items:center}
-.logo-box{width:38px;height:38px;border-radius:10px;background:rgba(245,166,35,.15);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold)}
-.ft-logo-name{color:#fff;font-weight:800;font-size:16px}
-.ft-logo-name span{color:var(--gold)}
-.ft-desc{font-size:12px;color:var(--tw3);margin-top:10px;line-height:1.6}
-.ft-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.ft-badge{font-family:var(--fm);font-size:10px;background:rgba(255,255,255,.07);color:#E2E8F0;padding:3px 8px;border-radius:6px}
-.ft-col-h{color:#fff;font-weight:700;font-size:13px;margin-bottom:10px}
-.ft-links{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--tw3)}
-.ft-links a:hover{color:#fff}
-.ft-bottom{max-width:1380px;margin:24px auto 0;padding-top:16px;border-top:1px solid var(--bdrw);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--tw3)}
-.ft-legal{display:flex;gap:14px;flex-wrap:wrap}
-
-/* PRINT PDF REPORT */
-@media print{
-  body *{visibility:hidden}
-  #printArea,#printArea *{visibility:visible}
-  #printArea{position:fixed;left:0;top:0;width:100%;background:#fff;padding:24px}
-}
-
-@media(max-width:1024px){
-  .ft-grid{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:960px){
-  .sidebar{transform:translateX(-100%)}
-  .sidebar.open{transform:translateX(0)}
-  .main{margin-left:0}
-  .menu-btn{display:inline-block}
-  .kpi-grid{grid-template-columns:repeat(2,1fr)}
-  .grid-2,.form-grid{grid-template-columns:1fr}
-}
-@media(max-width:560px){
-  .kpi-grid,.ft-grid{grid-template-columns:1fr}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UMM Vault CRM — Universal Money Mart (ARN-288927)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
+    .nav-btn.active { background: #4f46e5; color: #ffffff; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; }
+  </style>
 </head>
-<body>
+<body class="min-h-screen">
 
-<!-- VAULT LOCK SCREEN -->
-<div id="lockScreen">
-  <div class="lock-card">
-    <span class="lock-badge">🔒 PRIVATE MFD VAULT · ARN-288927</span>
-    <h1>Universal Money Mart CRM</h1>
-    <p>Authorized Access Only · Vignesh Dhayalan (Member ID: 1007852)</p>
-    <input type="password" id="pinInput" class="lock-input" placeholder="••••" maxlength="10" onkeydown="if(event.key==='Enter')unlockVault()">
-    <button class="btn-primary" style="width:100%" onclick="unlockVault()">Unlock Command Center →</button>
-    <p style="margin-top:12px;font-size:11.5px">Default Vault PIN: <strong>6734</strong> (Change anytime in Settings)</p>
+  <!-- PIN Lock Screen (No Default PIN Hint Shown) -->
+  <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-7 shadow-2xl border border-slate-200">
+      <div class="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 border border-amber-200">
+        PRIVATE MFD VAULT · ARN-288927
+      </div>
+      <h1 class="mt-3 text-2xl font-bold text-slate-900">Universal Money Mart CRM</h1>
+      <p class="mt-1 text-sm text-slate-500">Authorized Access Only · Vignesh Dhayalan (Member ID: 1007852)</p>
+
+      <form id="pinForm" class="mt-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Enter Vault PIN</label>
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-xl tracking-[0.4em] font-semibold focus:border-indigo-600 focus:outline-none" required />
+        </div>
+        <p id="pinError" class="hidden text-xs font-medium text-rose-600">Invalid PIN. Please try again.</p>
+        <button type="submit"
+          class="w-full rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white hover:bg-indigo-700 transition">
+          Unlock Command Center →
+        </button>
+      </form>
+    </div>
   </div>
-</div>
 
-<div class="app">
-  <!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sb-brand">
-      <div class="title">UMM <span>Vault CRM</span></div>
-      <div class="sub">ARN-288927 · NSE 1007852</div>
-    </div>
-    <nav class="sb-nav">
-      <div class="nav-sec">Command Center</div>
-      <button class="nav-item active" onclick="switchView('overview',this)">📊 Executive Overview</button>
-      <button class="nav-item" onclick="switchView('clients',this)">👥 Client Portfolio <span id="clientCountPill" style="font-family:var(--fm);font-size:11px">0</span></button>
-      <button class="nav-item" onclick="switchView('sips',this)">🔁 Live SIP Book <span class="nav-pill-green" id="activeSipPill">0</span></button>
-      <button class="nav-item" onclick="switchView('tasks',this)">⚡ NSE Pending Tasks <span class="nav-pill" id="taskCountPill">0</span></button>
-
-      <div class="nav-sec">Transactions &amp; Advisory</div>
-      <button class="nav-item" onclick="switchView('orders',this)">🔄 Orders &amp; Order Desk</button>
-      <button class="nav-item" onclick="switchView('allocator',this)">🎯 ₹10K / Goal Allocator</button>
-
-      <div class="nav-sec">Analytics &amp; Feeds</div>
-      <button class="nav-item" onclick="switchView('schemes',this)">🏛️ Scheme-Wise Activity</button>
-      <button class="nav-item" onclick="switchView('sync',this)">🔌 Supabase &amp; Feed Sync</button>
-    </nav>
-    <div class="sb-foot">
-      <div>EUIN: E543710 · DPDP Protected</div>
-      <button class="btn-outline" style="width:100%;margin-top:8px;justify-content:center;font-size:12px" onclick="lockVault()">🔒 Lock Vault</button>
-    </div>
-  </aside>
-
-  <!-- MAIN AREA -->
-  <div class="main">
-    <header class="topbar">
-      <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
-      <div class="global-search">
-        <input type="text" id="globalSearchInput" placeholder="Search Client Name, PAN, UCC/Code, Email, or Mobile..." oninput="handleGlobalSearch(this.value)">
-      </div>
-      <div class="top-actions">
-        <button class="btn-outline" onclick="syncFromSupabase(true)">⟳ Sync Supabase</button>
-        <button class="btn-outline" onclick="loadSampleData()">⚡ Sample Data</button>
-        <button class="btn-primary" onclick="openAddClientModal()">+ Add Client</button>
-      </div>
-    </header>
-
-    <div class="status-banner" id="syncBanner">
-      <span id="syncBannerText">Initializing UMM Vault data connection...</span>
-      <span id="lastSyncedLabel" style="font-family:var(--fm);font-size:11px"></span>
-    </div>
-
-    <div class="content">
-      <!-- 1. EXECUTIVE OVERVIEW -->
-      <section id="view-overview" class="view active">
-        <div class="kpi-grid">
-          <div class="kpi">
-            <div class="lbl">GROSS INFLOW (ORDERS)</div>
-            <div class="val" id="kpiInflow">₹0</div>
-            <div class="sub up" id="kpiNet">Net Flow: ₹0</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">LIVE MONTHLY SIP BOOK</div>
-            <div class="val" id="kpiSip">₹0/mo</div>
-            <div class="sub" style="color:var(--indigo)" id="kpiActiveSips">0 Active SIPs · 0 Clients</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">TOTAL ORDERS LOGGED</div>
-            <div class="val" id="kpiOrders">0</div>
-            <div class="sub" style="color:var(--t2)" id="kpiClientsCount">0 Clients in Vault</div>
-          </div>
-          <div class="kpi">
-            <div class="lbl">PENDING NSE / RTA TASKS</div>
-            <div class="val" id="kpiTasks">0</div>
-            <div class="sub warn">Action &amp; Follow-up Queue</div>
-          </div>
+  <!-- Main Workspace -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar -->
+    <aside class="w-full lg:w-64 bg-slate-950 text-slate-300 flex flex-col justify-between p-4 shrink-0">
+      <div>
+        <div class="px-2 py-2 border-b border-slate-800">
+          <div class="text-base font-bold text-white">UMM Vault CRM</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">ARN-288927 · NSE 1007852</div>
         </div>
 
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-hdr">
-              <h2>🏆 Top Clients by Gross Inflow &amp; Live SIP</h2>
-              <button class="btn-outline" onclick="switchView('clients')">View All Clients →</button>
+        <nav class="mt-4 space-y-1 text-sm">
+          <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Command Center</div>
+          <button onclick="switchTab('overview')" data-tab="overview" class="nav-btn active w-full flex items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-900">
+            <span>Executive Overview</span>
+          </button>
+          <button onclick="switchTab('clients')" data-tab="clients" class="nav-btn w-full flex items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-900">
+            <span>Client Portfolio</span>
+            <span id="cntClients" class="rounded-full bg-indigo-600/30 px-2 py-0.5 text-xs text-indigo-300">0</span>
+          </button>
+          <button onclick="switchTab('sips')" data-tab="sips" class="nav-btn w-full flex items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-900">
+            <span>Live SIP Book</span>
+            <span id="cntSips" class="rounded-full bg-emerald-600/30 px-2 py-0.5 text-xs text-emerald-300">0</span>
+          </button>
+          <button onclick="switchTab('tasks')" data-tab="tasks" class="nav-btn w-full flex items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-900">
+            <span>NSE Pending Tasks</span>
+            <span id="cntTasks" class="rounded-full bg-amber-600/30 px-2 py-0.5 text-xs text-amber-300">0</span>
+          </button>
+
+          <div class="pt-3 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Transactions &amp; Advisory</div>
+          <button onclick="switchTab('orders')" data-tab="orders" class="nav-btn w-full flex items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-900">
+            <span>Orders &amp; Order Desk</span>
+          </button>
+          <button onclick="switchTab('allocator')" data-tab="allocator" class="nav-btn w-full flex items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-900">
+            <span>₹10K / Goal Allocator</span>
+          </button>
+          <button onclick="switchTab('approaches')" data-tab="approaches" class="nav-btn w-full flex items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-900">
+            <span>Rebalance · Step-Up · STP</span>
+          </button>
+
+          <div class="pt-3 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Analytics &amp; Feeds</div>
+          <button onclick="switchTab('schemes')" data-tab="schemes" class="nav-btn w-full flex items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-900">
+            <span>Scheme-Wise Activity</span>
+          </button>
+          <button onclick="switchTab('sync')" data-tab="sync" class="nav-btn w-full flex items-center justify-between rounded-xl px-3 py-2 text-left font-medium hover:bg-slate-900">
+            <span>Supabase &amp; Feed Sync</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-800 space-y-2">
+        <div class="px-2 text-[11px] text-slate-400">EUIN: E543710 · DPDP Protected</div>
+        <button onclick="lockVault()" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800">
+          Lock Vault
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Header (Sample Data button removed) -->
+      <header class="bg-white border-b border-slate-200 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex-1 min-w-[220px] max-w-md">
+          <input id="searchBox" oninput="renderAll()" type="text" placeholder="Search Client Name, PAN, UCC/Code, Email, or Mobile..."
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm focus:bg-white focus:border-indigo-600 focus:outline-none" />
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span id="syncBanner" class="rounded-full bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 text-xs font-semibold">
+            Waiting for Sync
+          </span>
+          <button onclick="syncFromSupabase(true)" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            ↻ Sync Supabase
+          </button>
+        </div>
+      </header>
+
+      <main class="p-4 lg:p-6 space-y-6 flex-1">
+        <!-- EXECUTIVE OVERVIEW -->
+        <section id="tab-overview" class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+            <div class="card p-4">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Active Holding Value</div>
+              <div id="kpiActiveValue" class="mt-1.5 text-xl font-bold text-slate-900">₹0</div>
+              <div id="kpiActiveClientsSub" class="mt-1 text-xs text-slate-500">0 Active Clients</div>
             </div>
-            <div class="tbl-wrap">
-              <table>
+            <div class="card p-4">
+              <div class="text-[11px] font-bold uppercase text-slate-500">FIFO Unrealized Gain</div>
+              <div id="kpiUnrealized" class="mt-1.5 text-xl font-bold text-emerald-700">₹0</div>
+              <div class="mt-1 text-xs text-slate-500">Open Units Gain/Loss</div>
+            </div>
+            <div class="card p-4">
+              <div class="text-[11px] font-bold uppercase text-slate-500">FIFO Realized Gain</div>
+              <div id="kpiRealized" class="mt-1.5 text-xl font-bold text-indigo-700">₹0</div>
+              <div class="mt-1 text-xs text-slate-500">Booked Sell/Redeem Gain</div>
+            </div>
+            <div class="card p-4">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Portfolio XIRR</div>
+              <div id="kpiXirr" class="mt-1.5 text-xl font-bold text-slate-900">—</div>
+              <div id="kpiGrossInflowSub" class="mt-1 text-xs text-slate-500">Gross Inflow: ₹0</div>
+            </div>
+            <div class="card p-4">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Total Orders Logged</div>
+              <div id="kpiOrders" class="mt-1.5 text-xl font-bold text-slate-900">0</div>
+              <div class="mt-1 text-xs text-slate-500">NSE / RTA Feed</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+            <!-- Birthday Reminder Card -->
+            <div class="card p-5 xl:col-span-1">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold text-slate-900">🎂 Birthday Wishes Reminder</h2>
+                <span id="bdayBadge" class="rounded-full bg-pink-50 text-pink-700 border border-pink-200 px-2.5 py-0.5 text-xs font-semibold">0 Due</span>
+              </div>
+              <p class="mt-1 text-xs text-slate-500">Today &amp; next 14 days birthdays (from `dob` / `birth_date` in `clients`).</p>
+              <div id="birthdayBox" class="mt-3.5 space-y-2 text-xs"></div>
+            </div>
+
+            <!-- Rebalancing, Step-Up SIP & STP Panel -->
+            <div class="card p-5 xl:col-span-2">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <h2 class="text-base font-bold text-slate-900">🧭 Rebalancing, Step-Up SIP &amp; STP Links</h2>
+                  <p class="text-xs text-slate-500">Quick client review actions &amp; website calculators/guides.</p>
+                </div>
+                <button onclick="switchTab('approaches')" class="text-xs font-semibold text-indigo-600 hover:underline">Full Playbook →</button>
+              </div>
+              <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+                <div class="rounded-xl border border-indigo-100 bg-indigo-50/40 p-3.5">
+                  <div class="font-bold text-indigo-800">Rebalancing Approach</div>
+                  <p class="mt-1 text-slate-600">Check asset drift (±5%) and rebalance equity/debt/hybrid weights cleanly.</p>
+                  <button onclick="shareWaNote('Rebalancing')" class="mt-3 rounded-lg bg-indigo-600 text-white px-3 py-1.5 font-semibold hover:bg-indigo-700">Share Rebalance (WA)</button>
+                </div>
+                <div class="rounded-xl border border-emerald-100 bg-emerald-50/40 p-3.5">
+                  <div class="font-bold text-emerald-800">Step-Up SIP Approach</div>
+                  <p class="mt-1 text-slate-600">Raise SIP by 10%–15% yearly to accelerate compounding with income growth.</p>
+                  <a href="/step-up-sip-calculator.html" target="_blank" class="inline-block mt-3 rounded-lg bg-emerald-600 text-white px-3 py-1.5 font-semibold hover:bg-emerald-700">Step-Up SIP Tool ↗</a>
+                </div>
+                <div class="rounded-xl border border-amber-100 bg-amber-50/40 p-3.5">
+                  <div class="font-bold text-amber-800">STP Approach</div>
+                  <p class="mt-1 text-slate-600">Move lump sum via Liquid/Arbitrage STP into equity over 6–12 months.</p>
+                  <a href="/stp-calculator.html" target="_blank" class="inline-block mt-3 rounded-lg bg-amber-600 text-white px-3 py-1.5 font-semibold hover:bg-amber-700">STP Tool / Guide ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Active Holding Clients (Zero-Holding Clients Excluded Here) -->
+          <div class="card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Top Active Holding Clients (Excludes Zero-Holding)</h2>
+                <p class="text-xs text-slate-500">Sorted by current active holding value; redeemed/zero-holding clients are shown in Client Portfolio filter.</p>
+              </div>
+              <button onclick="switchTab('clients')" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50">View All Clients →</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr>
-                    <th>Client</th>
-                    <th>PAN / Code</th>
-                    <th>Orders</th>
-                    <th>Gross Inflow</th>
-                    <th>Live SIP / mo</th>
-                    <th>Action</th>
+                  <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                    <th class="py-2.5 px-3">Client</th>
+                    <th class="py-2.5 px-3">PAN</th>
+                    <th class="py-2.5 px-3 text-right">Active Value</th>
+                    <th class="py-2.5 px-3 text-right">FIFO Unrealized</th>
+                    <th class="py-2.5 px-3 text-right">FIFO Realized</th>
+                    <th class="py-2.5 px-3 text-right">XIRR</th>
+                    <th class="py-2.5 px-3 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody id="topClientsBody"></tbody>
+                <tbody id="topActiveBody" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
           </div>
+        </section>
 
-          <div class="card">
-            <div class="card-hdr">
-              <h2>⚡ Urgent NSE &amp; RTA Pending Tasks</h2>
-              <button class="btn-outline" onclick="switchView('tasks')">All Tasks →</button>
+        <!-- CLIENT PORTFOLIO -->
+        <section id="tab-clients" class="hidden space-y-4">
+          <div class="card p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">Client Portfolio Summary (FIFO + Realized + XIRR)</h2>
+                <p class="text-xs text-slate-500">Filter between Active Holdings and Zero/Redeemed accounts.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="clientFilter" onchange="renderAll()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
+                  <option value="all">All Clients</option>
+                  <option value="active">Active Holdings (&gt; ₹0)</option>
+                  <option value="zero">Zero / Redeemed (₹0)</option>
+                </select>
+                <button onclick="exportSummaryCsv()" class="rounded-xl bg-slate-900 text-white px-3.5 py-2 text-xs font-semibold hover:bg-slate-800">Export CSV</button>
+              </div>
             </div>
-            <div id="overviewTasksList"></div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                    <th class="py-2.5 px-3">Client Name</th>
+                    <th class="py-2.5 px-3">PAN &amp; Contact</th>
+                    <th class="py-2.5 px-3 text-right">Gross Inflow</th>
+                    <th class="py-2.5 px-3 text-right">Active Value</th>
+                    <th class="py-2.5 px-3 text-right">FIFO Unrealized</th>
+                    <th class="py-2.5 px-3 text-right">FIFO Realized</th>
+                    <th class="py-2.5 px-3 text-right">XIRR</th>
+                    <th class="py-2.5 px-3 text-right">Report / WA</th>
+                  </tr>
+                </thead>
+                <tbody id="allClientsBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div class="card">
-          <div class="card-hdr">
-            <h2>🔁 Active Monthly SIP Snapshot</h2>
-            <button class="btn-outline" onclick="switchView('sips')">Full SIP Book →</button>
+        <!-- LIVE SIP BOOK -->
+        <section id="tab-sips" class="hidden">
+          <div class="card p-5">
+            <h2 class="text-lg font-bold text-slate-900 mb-3">Live SIP Book</h2>
+            <div id="sipsContainer" class="text-xs text-slate-600">Syncing SIPs...</div>
           </div>
-          <div class="tbl-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Client</th>
-                  <th>Scheme</th>
-                  <th>AMC</th>
-                  <th>Installment</th>
-                  <th>Start Date</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="overviewSipBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 2. CLIENT PORTFOLIO SUMMARY -->
-      <section id="view-clients" class="view">
-        <div class="card">
-          <div class="card-hdr">
-            <h2>👥 Client Portfolio Summary (`client_portfolio_summary`)</h2>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <select id="sipFilter" onchange="renderClientsTable()" style="padding:8px 12px;border:1px solid var(--bdr);border-radius:10px">
-                <option value="ALL">All Clients</option>
-                <option value="WITH_SIP">With Active SIP</option>
-                <option value="WITH_ORDERS">With Orders</option>
-              </select>
-              <button class="btn-outline" onclick="exportClientsCSV()">⬇ Export CSV</button>
-            </div>
+        <!-- NSE PENDING TASKS -->
+        <section id="tab-tasks" class="hidden">
+          <div class="card p-5">
+            <h2 class="text-lg font-bold text-slate-900 mb-3">NSE Pending Tasks</h2>
+            <div id="tasksContainer" class="text-xs text-slate-600">No pending tasks in queue.</div>
           </div>
-          <div class="tbl-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Client Name</th>
-                  <th>PAN</th>
-                  <th>Code / UCC</th>
-                  <th>Phone &amp; Email</th>
-                  <th>Orders</th>
-                  <th>Gross Inflow</th>
-                  <th>Net Flow</th>
-                  <th>Live SIP / mo</th>
-                  <th>Last Order</th>
-                  <th>Quick Connect &amp; Report</th>
-                </tr>
-              </thead>
-              <tbody id="allClientsBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 3. LIVE SIP BOOK -->
-      <section id="view-sips" class="view">
-        <div class="card">
-          <div class="card-hdr">
-            <h2>🔁 XSIP Registration &amp; Cancellation Tracker (`public.sips`)</h2>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-              <select id="sipStatusFilter" onchange="renderSipsTable()" style="padding:8px 12px;border:1px solid var(--bdr);border-radius:10px">
-                <option value="ACTIVE" selected>ACTIVE SIPs Only</option>
-                <option value="ALL">All Statuses</option>
-                <option value="CXL">Cancelled (CXL)</option>
-                <option value="AUTHREJECT">Auth Rejected</option>
-                <option value="MATURED">Matured</option>
-              </select>
-              <span id="sipFilteredSummary" class="badge b-green">₹0/mo</span>
+        <!-- ORDERS & ORDER DESK -->
+        <section id="tab-orders" class="hidden">
+          <div class="card p-5">
+            <h2 class="text-lg font-bold text-slate-900 mb-3">Recent Orders (`orders`)</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                    <th class="py-2 px-3">Date</th>
+                    <th class="py-2 px-3">Client / PAN</th>
+                    <th class="py-2 px-3">Scheme</th>
+                    <th class="py-2 px-3">Type</th>
+                    <th class="py-2 px-3 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="ordersBody" class="divide-y divide-slate-100"></tbody>
+              </table>
             </div>
           </div>
-          <div class="tbl-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Status</th>
-                  <th>Client</th>
-                  <th>Reg No</th>
-                  <th>Scheme &amp; AMC</th>
-                  <th>Folio</th>
-                  <th>Amount</th>
-                  <th>Start → End</th>
-                  <th>Remarks</th>
-                </tr>
-              </thead>
-              <tbody id="sipsTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 4. PENDING TASKS -->
-      <section id="view-tasks" class="view">
-        <div class="card">
-          <div class="card-hdr">
-            <h2>⚡ NSE NMF II &amp; RTA Pending Action Tasks</h2>
-            <button class="btn-primary" onclick="addManualTask()">+ Create Task</button>
+        <!-- ₹10K / GOAL ALLOCATOR -->
+        <section id="tab-allocator" class="hidden">
+          <div class="card p-5 space-y-4 max-w-2xl">
+            <h2 class="text-lg font-bold text-slate-900">₹10K / Monthly Goal Allocator</h2>
+            <div class="flex items-center gap-3">
+              <label class="text-xs font-semibold text-slate-600">Monthly Investment (₹):</label>
+              <input id="allocAmount" type="number" value="10000" min="500" step="500" oninput="renderAllocator()"
+                class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold w-40" />
+            </div>
+            <div id="allocResult" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
           </div>
-          <div class="tbl-wrap">
-            <table>
-              <thead><tr><th>Client</th><th>Source</th><th>Pending Issue</th><th>Due Date</th><th>Status</th><th>WhatsApp Nudge / Complete</th></tr></thead>
-              <tbody id="tasksTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 5. ORDERS & ORDER DESK -->
-      <section id="view-orders" class="view">
-        <div class="card">
-          <div class="card-hdr">
-            <h2>🔄 NSE NMF II Order Desk (Purchase, SIP, STP, SWP, Switch, Redemption)</h2>
+        <!-- REBALANCE · STEP-UP · STP PLAYBOOK -->
+        <section id="tab-approaches" class="hidden">
+          <div class="card p-6 space-y-4">
+            <h2 class="text-lg font-bold text-slate-900">Rebalancing, Step-Up SIP &amp; STP Playbook</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div class="rounded-xl border border-slate-200 p-4">
+                <div class="font-bold text-indigo-700 text-sm">1. Rebalancing</div>
+                <p class="mt-2 text-slate-600 leading-relaxed">Trigger review when equity allocation drifts by ±5% from target. Trim over-allocated funds and top up debt/hybrid or core equity.</p>
+                <a href="/rebalancing-guide.html" target="_blank" class="inline-block mt-3 text-indigo-600 font-semibold hover:underline">Open Rebalancing Guide ↗</a>
+              </div>
+              <div class="rounded-xl border border-slate-200 p-4">
+                <div class="font-bold text-emerald-700 text-sm">2. Step-Up SIP</div>
+                <p class="mt-2 text-slate-600 leading-relaxed">Increase monthly SIP by 10%–15% every year with salary increments to shorten goal timelines and boost final corpus.</p>
+                <a href="/step-up-sip-calculator.html" target="_blank" class="inline-block mt-3 text-emerald-600 font-semibold hover:underline">Open Step-Up SIP Calculator ↗</a>
+              </div>
+              <div class="rounded-xl border border-slate-200 p-4">
+                <div class="font-bold text-amber-700 text-sm">3. STP Approach</div>
+                <p class="mt-2 text-slate-600 leading-relaxed">Park lump sum in Liquid/Arbitrage fund and transfer systematically to equity funds in weekly/monthly tranches.</p>
+                <a href="/stp-calculator.html" target="_blank" class="inline-block mt-3 text-amber-600 font-semibold hover:underline">Open STP Calculator ↗</a>
+              </div>
+            </div>
           </div>
-          <form onsubmit="submitOrder(event)" class="form-grid">
-            <div class="fg">
-              <label>Select Client</label>
-              <select id="ordClient" required></select>
-            </div>
-            <div class="fg">
-              <label>Transaction Type</label>
-              <select id="ordType" required>
-                <option value="Purchase">Fresh / Additional Purchase</option>
-                <option value="SIP">New SIP Registration</option>
-                <option value="STP">STP (Liquid to Equity)</option>
-                <option value="SWP">SWP (Systematic Withdrawal)</option>
-                <option value="Switch">Scheme Switch</option>
-                <option value="Redemption">Redemption</option>
-              </select>
-            </div>
-            <div class="fg">
-              <label>Scheme Name</label>
-              <input type="text" id="ordScheme" placeholder="e.g., Parag Parikh Flexi Cap Fund - Regular" required>
-            </div>
-            <div class="fg">
-              <label>Amount (₹)</label>
-              <input type="number" id="ordAmount" placeholder="10000" required>
-            </div>
-            <div class="fg">
-              <label>Folio / NSE Order Ref</label>
-              <input type="text" id="ordFolio" placeholder="New Folio / Existing Folio">
-            </div>
-            <div class="fg" style="justify-content:flex-end">
-              <button type="submit" class="btn-primary">Log Order &amp; Notify Client on WhatsApp →</button>
-            </div>
-          </form>
-        </div>
+        </section>
 
-        <div class="card">
-          <div class="card-hdr">
-            <h2>📋 Live Orders Log (`public.orders`)</h2>
-            <span id="ordersCountBadge" class="badge b-blue">0 Orders</span>
+        <!-- SCHEME-WISE ACTIVITY -->
+        <section id="tab-schemes" class="hidden">
+          <div class="card p-5">
+            <h2 class="text-lg font-bold text-slate-900 mb-3">Scheme-Wise Holdings &amp; Activity</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                    <th class="py-2 px-3">Scheme Name</th>
+                    <th class="py-2 px-3 text-right">Active Units</th>
+                    <th class="py-2 px-3 text-right">Current Value</th>
+                  </tr>
+                </thead>
+                <tbody id="schemesBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
           </div>
-          <div class="tbl-wrap">
-            <table>
-              <thead><tr><th>Date</th><th>Ref</th><th>Client</th><th>Type</th><th>Scheme</th><th>Amount</th><th>Status</th></tr></thead>
-              <tbody id="ordersTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 6. SMART ₹10K / GOAL ALLOCATOR -->
-      <section id="view-allocator" class="view">
-        <div class="card">
-          <div class="card-hdr">
-            <h2>🎯 Smart Additional Purchase / SIP Goal Allocator (AMFI Compliant)</h2>
-          </div>
-          <div class="form-grid">
-            <div class="fg">
-              <label>Client</label>
-              <select id="allocClient"></select>
+        <!-- SUPABASE & FEED SYNC -->
+        <section id="tab-sync" class="hidden">
+          <div class="card p-6 space-y-4 max-w-3xl">
+            <h2 class="text-lg font-bold text-slate-900">Supabase &amp; Report Web App Settings</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Supabase Project URL</label>
+                <input id="cfgSbUrl" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Supabase Read / Anon Key</label>
+                <input id="cfgSbKey" type="password" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+              </div>
             </div>
-            <div class="fg">
-              <label>Investment Amount (₹)</label>
-              <input type="number" id="allocAmount" value="10000">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Apps Script Web App URL</label>
+              <input id="cfgGasUrl" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs" />
             </div>
-            <div class="fg">
-              <label>Goal &amp; Time Horizon</label>
-              <select id="allocHorizon">
-                <option value="short">Emergency / Short Term (0–2 Years)</option>
-                <option value="medium">Medium Term Goal (3–5 Years)</option>
-                <option value="long" selected>Long-Term Wealth / Retirement (7+ Years)</option>
-              </select>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="saveConfigAndSync()" class="rounded-xl bg-indigo-600 text-white px-4 py-2 text-xs font-semibold hover:bg-indigo-700">Save &amp; Sync Now →</button>
+              <button onclick="updatePin()" class="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Change PIN</button>
             </div>
           </div>
-          <div style="margin-top:14px">
-            <button class="btn-primary" onclick="generateAllocation()">Generate Allocation &amp; Rebalancing Plan →</button>
-          </div>
-          <div id="allocOutput" style="margin-top:18px"></div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      <!-- 7. SCHEME-WISE ACTIVITY -->
-      <section id="view-schemes" class="view">
-        <div class="card">
-          <div class="card-hdr"><h2>🏛️ Scheme-Wise Order &amp; SIP Summary</h2></div>
-          <div class="tbl-wrap">
-            <table>
-              <thead><tr><th>Scheme Name</th><th>Orders</th><th>Unique Clients</th><th>Gross Order Volume</th><th>Active Monthly SIP</th></tr></thead>
-              <tbody id="schemesTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- 8. SUPABASE & FEED SYNC -->
-      <section id="view-sync" class="view">
-        <div class="card">
-          <div class="card-hdr"><h2>🔌 Supabase Live Connection &amp; Feed Status</h2></div>
-          <p style="color:var(--t2);margin-bottom:14px">
-            <strong>NSE Member ID:</strong> <code>1007852</code> &nbsp;|&nbsp;
-            <strong>Login ID:</strong> <code>MFS288927</code> &nbsp;|&nbsp;
-            <strong>ARN:</strong> <code>ARN-288927</code>
-          </p>
-          <div style="background:#FFFBEB;border:1px solid #FDE68A;padding:14px;border-radius:12px;margin-bottom:16px;font-size:13px">
-            <strong>🔒 Security Note:</strong> Never place your <code>SUPABASE_SECRET_KEY</code> or service role key in browser/HTML code. Use your Supabase Project URL and read-only <code>anon</code> / publishable key (or configure via local settings).
-          </div>
-          <div class="form-grid" style="margin-bottom:14px">
-            <div class="fg">
-              <label>Supabase Project URL</label>
-              <input type="url" id="sbUrlInput" placeholder="https://your-project.supabase.co">
-            </div>
-            <div class="fg">
-              <label>Supabase Read / Anon Key</label>
-              <input type="password" id="sbKeyInput" placeholder="eyJhbGciOi...">
-            </div>
-            <div class="fg">
-              <label>Manual Report / Sync Web App URL</label>
-              <input type="url" id="webhookUrl" placeholder="https://script.google.com/macros/s/.../exec">
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn-primary" onclick="saveSupabaseConfig()">Save &amp; Sync Now →</button>
-            <button class="btn-outline" onclick="changeVaultPin()">🔑 Change Vault PIN</button>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <footer>
-  <div class="ft-grid">
-    <div>
-      <div class="logo" style="gap:10px">
-        <div class="logo-box"><img src="/Logo.png" alt="UMM" style="width:36px;height:36px;border-radius:8px;object-fit:cover" onerror="this.parentElement.innerHTML='₹'"></div>
-        <div class="ft-logo-name">Universal <span>Money</span> Mart</div>
-      </div>
-      <p class="ft-desc">Tamil Finance Education & Business Compliance. SIP, Tax, GST, Documentation & Free Investment Consultation — Vignesh Dhayalan & Ramya, Bangalore.</p>
-      <div class="ft-badges">
-        <span class="ft-badge">AMFI MFD</span>
-        <span class="ft-badge">ARN 288927</span>
-        <span class="ft-badge">EUIN E543710</span>
-        <span class="ft-badge">GST 29BWRPV6671C1ZQ</span>
-        <span class="ft-badge">Bangalore</span>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Finance Guides</div>
-      <div class="ft-links">
-        <a href="/blog/what-is-mutual-fund.html">Mutual Fund Basics</a>
-        <a href="/blog/what-is-sip.html">SIP Guide</a>
-        <a href="/blog/new-vs-old-tax-regime.html">New vs Old Tax Regime</a>
-        <a href="/blog/epf-vs-ppf-difference.html">EPF vs PPF</a>
-        <a href="/blog/credit-score-guide.html">Credit Score 750+</a>
-        <a href="/blog/index.html" style="color:var(--gold)">→ All Articles</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Tools & Services</div>
-      <div class="ft-links">
-        <a href="/tools/nism-series-va-mock-test.html">NISM V-A Mock Test</a>
-        <a href="/daily-quiz.html">🧠 Daily Finance Quiz</a>
-        <a href="/gold-rate-today.html">🥇 Gold Rate Today</a>
-        <a href="/tools/irdai-ic38-mock-test.html">IRDAI IC38 Mock Test</a>
-        <a href="/tools/sip-calculator.html">SIP Calculator</a>
-        <a href="/tools/fd-calculator.html">FD Calculator</a>
-        <a href="/tools/rd-calculator.html">RD Calculator</a>
-        <a href="/tools/budget-calculator.html">Budget Planner</a>
-        <a href="#consultation" style="color:var(--green)">🎯 Free Consultation</a>
-        <a href="/prompt-library.html">AI Prompt Library</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Quick Links</div>
-      <div class="ft-links">
-        <a href="/about.html">About Us</a>
-        <a href="/contact.html">Contact Us</a>
-        <a href="/privacy-policy.html">Privacy Policy</a>
-        <a href="/disclaimer.html">Disclaimer</a>
-        <a href="/terms-and-conditions.html">Terms & Rules</a>
-        <a href="https://wa.me/917200752628" target="_blank" rel="noopener" style="color:var(--wa)">💬 WhatsApp</a>
-      </div>
-      <div style="margin-top:20px;padding:14px;background:rgba(255,255,255,.05);border-radius:10px;border:1px solid var(--bdrw)">
-        <div style="font-family:var(--fm);font-size:10px;color:var(--tw3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Disclaimer</div>
-        <div style="font-size:11px;color:var(--tw3);line-height:1.6">Mutual Fund investments are subject to market risks. Universal Money Mart is a private business consultancy and financial services facilitation platform — not a government body or affiliated with any government agency. GST: 29BWRPV6671C1ZQ</div>
-      </div>
+      <footer class="bg-white border-t border-slate-200 px-4 lg:px-6 py-3 text-[11px] text-slate-500 flex flex-wrap justify-between gap-2">
+        <span>Universal Money Mart · AMFI Registered MFD (ARN-288927) · EUIN E543710</span>
+        <span>Mutual fund investments are subject to market risks. Read all scheme related documents carefully.</span>
+      </footer>
     </div>
   </div>
-  <div class="ft-bottom">
-    <div class="ft-copy">© 2024–2026 Universal Money Mart · Vignesh Dhayalan & Ramya · ARN 288927 · Bangalore, India</div>
-    <div class="ft-legal">
-      <a href="/privacy-policy.html">Privacy Policy</a>
-      <a href="/disclaimer.html">Disclaimer</a>
-      <a href="/terms-and-conditions.html">Terms & Rules</a>
-      <a href="/contact.html">Contact</a>
-    </div>
-  </div>
-</footer>
-  </div>
-</div>
 
-<!-- 360° CLIENT PROFILE DRAWER -->
-<div id="clientDrawer" onclick="if(event.target===this)closeDrawer()">
-  <div class="drawer-panel" id="drawerContent"></div>
-</div>
+  <script>
+    const PERMANENT_PIN = '6734';
+    const SB_URL_DEF = 'https://dqyvwvvwnbeuphfnbxas.supabase.co';
+    const SB_KEY_DEF = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxeXZ3dnZ3bmJldXBoZm5ieGFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3ODI0MTksImV4cCI6MjExMTM1ODQxOX0._Xh_QBO0pTfFbz74UhSmPZB7ePOXnM2OHcTHBn0gcqA';
+    const GAS_URL_DEF = 'https://script.google.com/macros/s/AKfycbx1nFDU5qM74h_CdL3Z2M4ghAu2PhXskD0EW4leWWdQvX2Exi-imRKBWmrgTRy_46OZ/exec';
+    const REPORT_TOKEN = 'UMM_REPORT_288927_SECURE';
 
-<!-- HIDDEN PRINT AREA FOR CLIENT REPORT -->
-<div id="printArea" style="display:none"></div>
+    const store = { clients: [], holdings: [], orders: [], sips: [], tasks: [], queued: {} };
 
-<script>
-const STORAGE_KEY = 'umm_vault_db_v2';
-const PIN_KEY = 'umm_vault_pin_v1';
-const DEFAULT_PIN = '6734';
-const SB_URL_KEY = 'umm_sb_url';
-const SB_KEY_KEY = 'umm_sb_anon_key';
-const WEBHOOK_KEY = 'umm_vault_webhook';
-
-const DEFAULT_REPORT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx1nFDU5qM74h_CdL3Z2M4ghAu2PhXskD0EW4leWWdQvX2Exi-imRKBWmrgTRy_46OZ/exec';
-const REPORT_TOKEN = 'UMM_REPORT_288927_SECURE';
-
-let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
-  summary: [],
-  orders: [],
-  sips: [],
-  tasks: [],
-  notes: {},
-  lastSynced: null,
-  sourceMode: 'local'
-};
-
-function saveLocalDB() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-}
-
-function getReportWebAppUrl() {
-  return (localStorage.getItem(WEBHOOK_KEY) || DEFAULT_REPORT_WEBAPP_URL || '').trim();
-}
-
-function unlockVault() {
-  const savedPin = localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
-  const entered = document.getElementById('pinInput').value.trim();
-  if (entered === savedPin) {
-    document.getElementById('lockScreen').style.display = 'none';
-    initSyncInputs();
-    renderAll();
-    syncFromSupabase(false);
-  } else {
-    alert(`Invalid Vault PIN. Default PIN is ${DEFAULT_PIN}.`);
-  }
-}
-
-function lockVault() {
-  document.getElementById('pinInput').value = '';
-  document.getElementById('lockScreen').style.display = 'flex';
-}
-
-function changeVaultPin() {
-  const np = prompt('Enter new Vault PIN:');
-  if (np && np.length >= 4) {
-    localStorage.setItem(PIN_KEY, np.trim());
-    alert('Vault PIN updated securely on this device.');
-  }
-}
-
-function switchView(viewId, btn) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById('view-' + viewId).classList.add('active');
-  if (btn) {
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    btn.classList.add('active');
-  }
-  document.getElementById('sidebar').classList.remove('open');
-}
-
-function fmtINR(n) {
-  return '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN');
-}
-
-function waLink(phone, msg) {
-  const clean = String(phone || '').replace(/\D/g, '');
-  if (!clean) return '#';
-  const num = clean.length === 10 ? '91' + clean : clean;
-  return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
-}
-
-function initSyncInputs() {
-  const u = document.getElementById('sbUrlInput');
-  const k = document.getElementById('sbKeyInput');
-  const w = document.getElementById('webhookUrl');
-  if (u) u.value = localStorage.getItem(SB_URL_KEY) || '';
-  if (k) k.value = localStorage.getItem(SB_KEY_KEY) || '';
-  if (w) w.value = getReportWebAppUrl();
-}
-
-function saveSupabaseConfig() {
-  const url = document.getElementById('sbUrlInput').value.trim().replace(/\/$/, '');
-  const key = document.getElementById('sbKeyInput').value.trim();
-  const wh = document.getElementById('webhookUrl').value.trim();
-  if (url) localStorage.setItem(SB_URL_KEY, url);
-  if (key) localStorage.setItem(SB_KEY_KEY, key);
-  if (wh) localStorage.setItem(WEBHOOK_KEY, wh);
-  syncFromSupabase(true);
-}
-
-async function fetchSbRest(sbUrl, sbKey, path) {
-  const res = await fetch(`${sbUrl}/rest/v1/${path}`, {
-    headers: {
-      apikey: sbKey,
-      Authorization: `Bearer ${sbKey}`
+    function currentPin() { return localStorage.getItem('umm_pin') || PERMANENT_PIN; }
+    function updatePin() {
+      const p = prompt('Enter new 4-6 digit PIN:');
+      if (!p || p.trim().length < 4) return alert('Enter at least 4 digits.');
+      localStorage.setItem('umm_pin', p.trim());
+      alert('PIN saved.');
     }
-  });
-  if (!res.ok) {
-    throw new Error(`${path} -> HTTP ${res.status}`);
-  }
-  return await res.json();
-}
 
-async function syncFromSupabase(showAlert = false) {
-  const sbUrl = (localStorage.getItem(SB_URL_KEY) || '').trim().replace(/\/$/, '');
-  const sbKey = (localStorage.getItem(SB_KEY_KEY) || '').trim();
-  const banner = document.getElementById('syncBanner');
-  const bannerText = document.getElementById('syncBannerText');
-
-  if (!sbUrl || !sbKey) {
-    banner.classList.remove('live');
-    bannerText.textContent = 'Supabase URL / Read Key not configured yet — showing cached or sample data. Add keys in "Supabase & Feed Sync".';
-    if (!db.summary.length) loadSampleData(true);
-    return;
-  }
-
-  try {
-    bannerText.textContent = 'Syncing live data from Supabase (client_portfolio_summary, sips, orders, tasks)...';
-    const [summaryRows, sipRows, orderRows, taskRows] = await Promise.all([
-      fetchSbRest(sbUrl, sbKey, 'client_portfolio_summary?select=*&order=gross_inflow.desc'),
-      fetchSbRest(sbUrl, sbKey, 'sips?select=*&order=installment_amount.desc'),
-      fetchSbRest(sbUrl, sbKey, 'orders?select=*&order=order_date.desc&limit=500'),
-      fetchSbRest(sbUrl, sbKey, 'tasks?select=*&order=due.desc&limit=100').catch(() => [])
-    ]);
-
-    db.summary = Array.isArray(summaryRows) ? summaryRows : [];
-    db.sips = Array.isArray(sipRows) ? sipRows : [];
-    db.orders = Array.isArray(orderRows) ? orderRows : [];
-    db.tasks = Array.isArray(taskRows) ? taskRows : [];
-    db.lastSynced = new Date().toLocaleTimeString('en-IN');
-    db.sourceMode = 'supabase';
-    saveLocalDB();
-    renderAll();
-
-    banner.classList.add('live');
-    bannerText.textContent = `Live Supabase Connected · ${db.summary.length} Clients · ${db.sips.length} SIPs · ${db.orders.length} Recent Orders`;
-    document.getElementById('lastSyncedLabel').textContent = `Last Sync: ${db.lastSynced}`;
-    if (showAlert) alert('Supabase data synced successfully!');
-  } catch (err) {
-    banner.classList.remove('live');
-    bannerText.textContent = `Supabase sync fallback (${err.message}). Check API key / RLS permissions.`;
-    if (!db.summary.length) loadSampleData(true);
-    if (showAlert) alert('Sync error: ' + err.message);
-  }
-}
-
-function loadSampleData(silent = false) {
-  db = {
-    summary: [
-      { client_id: 'PAN_DZMPA3290N', client_name: 'AMRUTHA MANOHAR', pan: 'DZMPA3290N', client_code: '5015051650', phone: '9019168432', email: 'amruthamanohar132@gmail.com', kyc: 'Validated', status: 'Active', total_orders: 18, gross_inflow: 85000, gross_outflow: 0, net_amount: 85000, active_sip_count: 1, live_monthly_sip: 1500, cancelled_sip_count: 0, last_order_date: '2026-11-20' },
-      { client_id: 'PAN_FFPPR4918H', client_name: 'RAJESHWARI V', pan: 'FFPPR4918H', client_code: '5014993619', phone: '6380636318', email: 'malarvinoth1991@gmail.com', kyc: 'Validated', status: 'Active', total_orders: 24, gross_inflow: 112000, gross_outflow: 5000, net_amount: 107000, active_sip_count: 3, live_monthly_sip: 5000, cancelled_sip_count: 1, last_order_date: '2026-11-24' },
-      { client_id: 'PAN_AOAPV4190E', client_name: 'VINOTHKUMAR', pan: 'AOAPV4190E', client_code: '5013277859', phone: '9035491832', email: 'malarvinoth1991@gmail.com', kyc: 'Validated', status: 'Active', total_orders: 31, gross_inflow: 148000, gross_outflow: 10000, net_amount: 138000, active_sip_count: 3, live_monthly_sip: 5000, cancelled_sip_count: 0, last_order_date: '2026-11-26' }
-    ],
-    sips: [
-      { xsip_reg_no: '202605281010200', client_id: 'PAN_DZMPA3290N', client_name: 'AMRUTHA MANOHAR', amc_name: 'PPFAS MUTUAL FUND', scheme_name: 'PARAG PARIKH FLEXI CAP FUND -REGULAR PLAN', folio_no: '20107033', installment_amount: 1500, start_date: '2026-07-01', end_date: '2066-05-31', status: 'ACTIVE', remarks: '' },
-      { xsip_reg_no: '13383912', client_id: 'PAN_FFPPR4918H', client_name: 'RAJESHWARI V', amc_name: 'BANDHAN AMC LIMITED', scheme_name: 'BANDHAN SMALL CAP FUND REGULAR PLAN-GROWTH', folio_no: '6321878', installment_amount: 2000, start_date: '2025-07-15', end_date: '2065-06-13', status: 'ACTIVE', remarks: '' },
-      { xsip_reg_no: '13383913', client_id: 'PAN_FFPPR4918H', client_name: 'RAJESHWARI V', amc_name: 'EDELWEISS ASSET MANAGEMENT LIMITED', scheme_name: 'EDELWEISS MID CAP FUND - REGULAR PLAN GROWTH', folio_no: '91033813531', installment_amount: 2000, start_date: '2025-07-15', end_date: '2065-06-13', status: 'ACTIVE', remarks: '' },
-      { xsip_reg_no: '202606191000869', client_id: 'PAN_FFPPR4918H', client_name: 'RAJESHWARI V', amc_name: 'QUANT MUTUAL FUND', scheme_name: 'QUANT FLEXI CAP FUND-REGULAR PLAN GROWTH-GROWTH', folio_no: '510107401485', installment_amount: 1000, start_date: '2026-07-15', end_date: '2065-06-14', status: 'ACTIVE', remarks: '' },
-      { xsip_reg_no: '11735601', client_id: 'PAN_AOAPV4190E', client_name: 'VINOTHKUMAR', amc_name: 'BANDHAN AMC LIMITED', scheme_name: 'BANDHAN SMALL CAP FUND REGULAR PLAN-GROWTH', folio_no: '4511354', installment_amount: 2000, start_date: '2025-01-10', end_date: '2099-12-31', status: 'ACTIVE', remarks: '' }
-    ],
-    orders: [
-      { order_date: '2026-11-26', nse_ref: 'CAMS_ORD_101', client_id: 'PAN_AOAPV4190E', type: 'Purchase', scheme: 'BANDHAN SMALL CAP FUND REGULAR PLAN-GROWTH', amount: 2000, status: 'Allotted (CAMS)' },
-      { order_date: '2026-11-24', nse_ref: 'KFIN_ORD_102', client_id: 'PAN_FFPPR4918H', type: 'Purchase', scheme: 'QUANT FLEXI CAP FUND-REGULAR PLAN GROWTH-GROWTH', amount: 1000, status: 'Allotted (KFintech)' }
-    ],
-    tasks: [
-      { id: 'T1', client_id: 'PAN_FFPPR4918H', source: 'NSE NMF II', issue: 'Verify SIP Mandate & Step-Up Preferences', due: '2026-12-02', status: 'Pending' }
-    ],
-    notes: {},
-    lastSynced: 'Sample Preview',
-    sourceMode: 'sample'
-  };
-  saveLocalDB();
-  renderAll();
-  if (!silent) alert('Sample data loaded for preview.');
-}
-
-function renderAll() {
-  const summary = db.summary || [];
-  const sips = db.sips || [];
-  const orders = db.orders || [];
-  const tasks = db.tasks || [];
-
-  const totalInflow = summary.reduce((s, r) => s + Number(r.gross_inflow || 0), 0);
-  const totalNet = summary.reduce((s, r) => s + Number(r.net_amount || 0), 0);
-  const totalOrdersCount = summary.reduce((s, r) => s + Number(r.total_orders || 0), 0);
-
-  const activeSips = sips.filter(x => String(x.status || '').toUpperCase() === 'ACTIVE');
-  const liveMonthlySip = activeSips.reduce((s, x) => s + Number(x.installment_amount || 0), 0);
-  const activeSipClients = new Set(activeSips.map(x => x.client_id).filter(Boolean)).size;
-  const pendingTasks = tasks.filter(t => String(t.status || 'Pending') === 'Pending');
-
-  document.getElementById('kpiInflow').textContent = fmtINR(totalInflow);
-  document.getElementById('kpiNet').textContent = `Net Flow: ${fmtINR(totalNet)}`;
-  document.getElementById('kpiSip').textContent = fmtINR(liveMonthlySip) + '/mo';
-  document.getElementById('kpiActiveSips').textContent = `${activeSips.length} Active SIPs · ${activeSipClients} Clients`;
-  document.getElementById('kpiOrders').textContent = totalOrdersCount.toLocaleString('en-IN');
-  document.getElementById('kpiClientsCount').textContent = `${summary.length} Clients in Vault`;
-  document.getElementById('kpiTasks').textContent = pendingTasks.length;
-
-  document.getElementById('clientCountPill').textContent = summary.length;
-  document.getElementById('activeSipPill').textContent = activeSips.length;
-  document.getElementById('taskCountPill').textContent = pendingTasks.length;
-  document.getElementById('ordersCountBadge').textContent = `${orders.length} Loaded`;
-
-  // Populate client dropdowns
-  const opts = summary.map(c => `<option value="${c.client_id}">${c.client_name} (${c.pan || c.client_code || ''})</option>`).join('');
-  document.getElementById('ordClient').innerHTML = opts;
-  document.getElementById('allocClient').innerHTML = opts;
-
-  // Top Clients
-  const ranked = [...summary].sort((a, b) => Number(b.gross_inflow || 0) - Number(a.gross_inflow || 0));
-  document.getElementById('topClientsBody').innerHTML = ranked.slice(0, 6).map(c => {
-    const safeName = String(c.client_name || '').replace(/'/g, "\\'");
-    return `
-      <tr>
-        <td><span class="clickable" onclick="openClient360('${c.client_id}')">${c.client_name}</span></td>
-        <td style="font-family:var(--fm)">${c.pan || c.client_code || '-'}</td>
-        <td style="font-family:var(--fm)">${Number(c.total_orders || 0)}</td>
-        <td><strong>${fmtINR(c.gross_inflow)}</strong></td>
-        <td class="up"><strong>${fmtINR(c.live_monthly_sip)}/mo</strong></td>
-        <td style="white-space:nowrap">
-          <button class="btn-report" onclick="sendManualPdfReport(this, '${c.client_id}', '${safeName}')">✉ Send Report</button>
-          <button class="btn-outline" style="padding:4px 8px;font-size:11px" onclick="printClientReport('${c.client_id}')">🖨️</button>
-        </td>
-      </tr>
-    `;
-  }).join('') || '<tr><td colspan="6">No client summary records found.</td></tr>';
-
-  // Overview Pending Tasks
-  document.getElementById('overviewTasksList').innerHTML = pendingTasks.slice(0, 5).map(t => {
-    const c = summary.find(x => x.client_id === t.client_id) || { client_name: t.client_id || 'Client', phone: '' };
-    const msg = `Hi ${c.client_name}, greetings from Universal Money Mart (AMFI ARN-288927). Reminder regarding your pending action: ${t.issue}.`;
-    return `<div style="padding:12px;border:1px solid var(--bdr);border-radius:12px;margin-bottom:10px;background:#FFFBEB">
-      <div style="font-weight:700;font-size:13px">${c.client_name} · <span style="color:var(--indigo)">${t.source || 'NSE'}</span></div>
-      <div style="font-size:12.5px;color:var(--t2);margin:4px 0 8px">${t.issue}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        ${c.phone ? `<a href="${waLink(c.phone, msg)}" target="_blank" class="btn-wa">💬 WhatsApp Client</a>` : ''}
-        <button class="btn-outline" style="padding:5px 10px;font-size:11.5px" onclick="completeTask('${t.id}')">✓ Mark Done</button>
-      </div>
-    </div>`;
-  }).join('') || '<p style="color:var(--t3)">No pending tasks in queue.</p>';
-
-  // Overview Active SIP Snapshot
-  document.getElementById('overviewSipBody').innerHTML = activeSips.slice(0, 6).map(s => `
-    <tr>
-      <td><span class="clickable" onclick="openClient360('${s.client_id}')">${s.client_name || s.client_id}</span></td>
-      <td>${s.scheme_name}</td>
-      <td>${s.amc_name || '-'}</td>
-      <td class="up"><strong>${fmtINR(s.installment_amount)}</strong></td>
-      <td style="font-family:var(--fm)">${s.start_date || '-'}</td>
-      <td><span class="badge b-green">${s.status}</span></td>
-    </tr>
-  `).join('') || '<tr><td colspan="6">No active SIPs found.</td></tr>';
-
-  renderClientsTable();
-  renderSipsTable();
-  renderTasksTable();
-  renderOrdersTable();
-  renderSchemesTable();
-}
-
-async function sendManualPdfReport(btn, clientId, clientName) {
-  const url = getReportWebAppUrl();
-  if (!url) {
-    alert('Manual Report Web App URL is missing.');
-    return;
-  }
-  if (!confirm(`Send PDF Portfolio Report to ${clientName} (${clientId})?`)) return;
-
-  const origText = btn.textContent;
-  const origBg = btn.style.background;
-  btn.disabled = true;
-  btn.textContent = 'Sending...';
-
-  try {
-    await fetch(url, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action: 'send_report',
-        token: REPORT_TOKEN,
-        client_id: clientId
-      })
+    document.getElementById('pinForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (document.getElementById('pinInput').value.trim() === currentPin()) {
+        sessionStorage.setItem('umm_unlocked', '1');
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        loadSettingsInputs();
+        syncFromSupabase(false);
+      } else {
+        document.getElementById('pinError').classList.remove('hidden');
+      }
     });
-    btn.textContent = 'Sent (Queued) ✓';
-    btn.style.background = '#15803D';
-    alert(`Report request dispatched for ${clientName} (${clientId}). Check inbox / automation_logs to confirm delivery.`);
-  } catch (err) {
-    btn.textContent = origText;
-    btn.style.background = origBg || '';
-    btn.disabled = false;
-    alert('Report Error: ' + err.message);
-  }
-}
 
-function renderClientsTable(query = '') {
-  const q = (query || document.getElementById('globalSearchInput').value || '').toLowerCase().trim();
-  const filterVal = document.getElementById('sipFilter').value;
-  const summary = db.summary || [];
+    function lockVault() {
+      sessionStorage.removeItem('umm_unlocked');
+      document.getElementById('pinInput').value = '';
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+    }
 
-  const filtered = summary.filter(c => {
-    const matchQ = !q ||
-      String(c.client_name || '').toLowerCase().includes(q) ||
-      String(c.pan || '').toLowerCase().includes(q) ||
-      String(c.client_code || '').toLowerCase().includes(q) ||
-      String(c.phone || '').toLowerCase().includes(q) ||
-      String(c.email || '').toLowerCase().includes(q);
-    const matchF =
-      filterVal === 'ALL' ||
-      (filterVal === 'WITH_SIP' && Number(c.live_monthly_sip || 0) > 0) ||
-      (filterVal === 'WITH_ORDERS' && Number(c.total_orders || 0) > 0);
-    return matchQ && matchF;
-  });
+    function switchTab(name) {
+      document.querySelectorAll('[id^="tab-"]').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    }
 
-  document.getElementById('allClientsBody').innerHTML = filtered.map(c => {
-    const phone = c.phone || '';
-    const email = c.email || '';
-    const safeName = String(c.client_name || '').replace(/'/g, "\\'");
-    const msg = `Hi ${c.client_name}, greetings from Universal Money Mart (AMFI ARN-288927). Your gross order inflow is ${fmtINR(c.gross_inflow)} and active monthly SIP is ${fmtINR(c.live_monthly_sip)}/mo.`;
-    return `
-      <tr>
-        <td><span class="clickable" onclick="openClient360('${c.client_id}')">${c.client_name}</span></td>
-        <td style="font-family:var(--fm)">${c.pan || '-'}</td>
-        <td style="font-family:var(--fm)">${c.client_code || '-'}</td>
-        <td>
-          <div>${phone || '<span style="color:var(--t3)">-</span>'}</div>
-          <div style="font-size:11.5px;color:var(--t3)">${email || ''}</div>
-        </td>
-        <td style="font-family:var(--fm)">${Number(c.total_orders || 0)}</td>
-        <td><strong>${fmtINR(c.gross_inflow)}</strong></td>
-        <td>${fmtINR(c.net_amount)}</td>
-        <td class="up"><strong>${fmtINR(c.live_monthly_sip)}/mo</strong> <span style="font-size:11px;color:var(--t3)">(${Number(c.active_sip_count || 0)})</span></td>
-        <td style="font-family:var(--fm)">${c.last_order_date || '-'}</td>
-        <td style="white-space:nowrap">
-          <button class="btn-report" onclick="sendManualPdfReport(this, '${c.client_id}', '${safeName}')">✉ Send Report</button>
-          ${phone ? `<a href="${waLink(phone, msg)}" target="_blank" class="btn-wa">💬 WA</a>` : ''}
-          <button class="btn-outline" style="padding:5px 8px;font-size:11px" onclick="printClientReport('${c.client_id}')">🖨️</button>
-        </td>
-      </tr>
-    `;
-  }).join('') || '<tr><td colspan="10">No matching clients found.</td></tr>';
-}
+    function loadSettingsInputs() {
+      document.getElementById('cfgSbUrl').value = localStorage.getItem('umm_sb_url') || SB_URL_DEF;
+      document.getElementById('cfgSbKey').value = localStorage.getItem('umm_sb_key') || SB_KEY_DEF;
+      document.getElementById('cfgGasUrl').value = localStorage.getItem('umm_gas_url') || GAS_URL_DEF;
+    }
 
-function handleGlobalSearch(val) {
-  if (val.trim().length > 0) switchView('clients');
-  renderClientsTable(val);
-}
+    function saveConfigAndSync() {
+      localStorage.setItem('umm_sb_url', document.getElementById('cfgSbUrl').value.trim());
+      localStorage.setItem('umm_sb_key', document.getElementById('cfgSbKey').value.trim());
+      localStorage.setItem('umm_gas_url', document.getElementById('cfgGasUrl').value.trim());
+      syncFromSupabase(true);
+    }
 
-function renderSipsTable() {
-  const statusF = document.getElementById('sipStatusFilter').value;
-  const sips = db.sips || [];
-  const filtered = statusF === 'ALL'
-    ? sips
-    : sips.filter(s => String(s.status || '').toUpperCase() === statusF);
+    async function sbGet(path) {
+      const url = (localStorage.getItem('umm_sb_url') || SB_URL_DEF).replace(/\/$/, '');
+      const key = (localStorage.getItem('umm_sb_key') || SB_KEY_DEF).trim();
+      const res = await fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+      if (!res.ok) throw new Error(`${path} -> HTTP ${res.status}`);
+      return res.json();
+    }
 
-  const sumAmt = filtered.reduce((acc, s) => acc + Number(s.installment_amount || 0), 0);
-  document.getElementById('sipFilteredSummary').textContent = `${filtered.length} SIPs · ${fmtINR(sumAmt)}/mo`;
+    async function syncFromSupabase(showAlert) {
+      try {
+        const [clients, holdings, orders] = await Promise.all([
+          sbGet('clients?select=*&limit=500'),
+          sbGet('portfolio_holdings?select=*&limit=2000'),
+          sbGet('orders?select=*&order=order_date.desc&limit=1000')
+        ]);
+        store.clients = Array.isArray(clients) ? clients : [];
+        store.holdings = Array.isArray(holdings) ? holdings : [];
+        store.orders = Array.isArray(orders) ? orders : [];
 
-  document.getElementById('sipsTableBody').innerHTML = filtered.map(s => {
-    const st = String(s.status || '').toUpperCase();
-    const badgeClass = st === 'ACTIVE' ? 'b-green' : (st === 'CXL' ? 'b-red' : (st === 'AUTHREJECT' ? 'b-amber' : 'b-gray'));
-    return `
-      <tr>
-        <td><span class="badge ${badgeClass}">${st}</span></td>
-        <td><span class="clickable" onclick="openClient360('${s.client_id}')">${s.client_name || s.client_id}</span></td>
-        <td style="font-family:var(--fm)">${s.xsip_reg_no}</td>
-        <td>
-          <div><strong>${s.scheme_name}</strong></div>
-          <div style="font-size:11.5px;color:var(--t3)">${s.amc_name || ''}</div>
-        </td>
-        <td style="font-family:var(--fm)">${s.folio_no || '-'}</td>
-        <td><strong>${fmtINR(s.installment_amount)}</strong></td>
-        <td style="font-family:var(--fm);font-size:11.5px">${s.start_date || '-'} → ${s.end_date || '-'}</td>
-        <td style="max-width:220px;font-size:11.5px;color:var(--t3)">${s.remarks || '-'}</td>
-      </tr>
-    `;
-  }).join('') || '<tr><td colspan="8">No SIP records for this filter.</td></tr>';
-}
+        const banner = document.getElementById('syncBanner');
+        banner.className = 'rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 text-xs font-semibold';
+        banner.textContent = `Live Supabase · ${store.clients.length} Clients · ${store.orders.length} Orders`;
+        document.getElementById('cntClients').textContent = store.clients.length;
 
-function renderTasksTable() {
-  const tasks = db.tasks || [];
-  const summary = db.summary || [];
-  document.getElementById('tasksTableBody').innerHTML = tasks.map(t => {
-    const c = summary.find(x => x.client_id === t.client_id) || { client_name: t.client_id || 'Client', phone: '' };
-    const msg = `Hi ${c.client_name}, reminder from Universal Money Mart (ARN-288927): Please complete "${t.issue}" at your earliest convenience.`;
-    return `
-      <tr>
-        <td><strong>${c.client_name}</strong></td>
-        <td>${t.source || 'NSE'}</td>
-        <td>${t.issue}</td>
-        <td style="font-family:var(--fm)">${t.due || '-'}</td>
-        <td><span class="badge ${t.status === 'Pending' ? 'b-amber' : 'b-green'}">${t.status}</span></td>
-        <td>
-          ${c.phone ? `<a href="${waLink(c.phone, msg)}" target="_blank" class="btn-wa">💬 Remind</a>` : ''}
-          ${t.status === 'Pending' ? `<button class="btn-outline" style="padding:5px 9px;font-size:11.5px" onclick="completeTask('${t.id}')">✓ Resolve</button>` : ''}
-        </td>
-      </tr>
-    `;
-  }).join('') || '<tr><td colspan="6">No tasks logged.</td></tr>';
-}
+        renderAll();
+        if (showAlert) alert('Synced & computed FIFO Unrealized + Realized + XIRR.');
+      } catch (e) {
+        alert('Sync error: ' + e.message);
+      }
+    }
 
-function completeTask(tid) {
-  const t = (db.tasks || []).find(x => String(x.id) === String(tid));
-  if (t) {
-    t.status = 'Completed';
-    saveLocalDB();
-    renderAll();
-  }
-}
+    function calcFifoMetrics(client) {
+      const cid = String(client.id || '').trim();
+      const pan = String(client.pan || '').trim().toUpperCase();
 
-function addManualTask() {
-  const summary = db.summary || [];
-  if (!summary.length) return alert('No clients available.');
-  const issue = prompt('Enter pending task description (e.g., Bank Mandate / SIP Confirmation):');
-  if (!issue) return;
-  db.tasks.unshift({
-    id: 'T_' + Date.now(),
-    client_id: summary[0].client_id,
-    source: 'Manual / NSE',
-    issue,
-    due: new Date().toISOString().slice(0, 10),
-    status: 'Pending'
-  });
-  saveLocalDB();
-  renderAll();
-}
+      const cHoldings = store.holdings.filter(h => {
+        const hCid = String(h.client_id || '').trim();
+        const hPan = String(h.pan || '').trim().toUpperCase();
+        return (cid && hCid === cid) || (pan && (hPan === pan || hCid === 'PAN_' + pan));
+      });
 
-function submitOrder(e) {
-  e.preventDefault();
-  const cid = document.getElementById('ordClient').value;
-  const type = document.getElementById('ordType').value;
-  const scheme = document.getElementById('ordScheme').value.trim();
-  const amount = Number(document.getElementById('ordAmount').value || 0);
-  const folio = document.getElementById('ordFolio').value.trim();
-  const c = (db.summary || []).find(x => x.client_id === cid);
+      const cOrders = store.orders.filter(o => {
+        const oCid = String(o.client_id || '').trim();
+        const oPan = String(o.pan || '').trim().toUpperCase();
+        return (cid && oCid === cid) || (pan && (oPan === pan || oCid === 'PAN_' + pan));
+      });
 
-  db.orders.unshift({
-    order_date: new Date().toISOString().slice(0, 10),
-    nse_ref: folio || ('MANUAL_' + Date.now()),
-    client_id: cid,
-    type,
-    scheme,
-    amount,
-    status: 'Initiated (Local)'
-  });
+      const groups = {};
+      cOrders.forEach(o => {
+        const k = `${String(o.scheme_name || o.scheme_code || 'SCH').trim()}|${String(o.folio_no || '').trim()}`;
+        if (!groups[k]) groups[k] = [];
+        groups[k].push(o);
+      });
 
-  if (c) {
-    c.total_orders = Number(c.total_orders || 0) + 1;
-    c.gross_inflow = Number(c.gross_inflow || 0) + amount;
-    c.net_amount = Number(c.net_amount || 0) + amount;
-    c.last_order_date = new Date().toISOString().slice(0, 10);
-  }
+      let realizedGain = 0;
+      let grossInflow = 0;
+      const flows = [];
 
-  saveLocalDB();
-  renderAll();
-  if (c && c.phone) {
-    const msg = `Hi ${c.client_name}, we have initiated your Mutual Fund ${type} order of ${fmtINR(amount)} in ${scheme} via Universal Money Mart (ARN-288927).`;
-    window.open(waLink(c.phone, msg), '_blank');
-  }
-  e.target.reset();
-}
+      Object.values(groups).forEach(list => {
+        list.sort((a, b) => new Date(a.order_date || a.created_at || 0) - new Date(b.order_date || b.created_at || 0));
+        const lots = [];
+        list.forEach(o => {
+          const amt = Math.abs(Number(o.amount || o.order_amount || 0));
+          const units = Math.abs(Number(o.units || 0));
+          const nav = Number(o.nav || o.price || (units > 0 ? amt / units : 0));
+          const side = String(o.order_type || o.transaction_type || o.side || '').toLowerCase();
+          const dt = new Date(o.order_date || o.created_at || Date.now());
+          const isSell = side.includes('sell') || side.includes('red') || side.includes('swp') || side.includes('out');
 
-function renderOrdersTable() {
-  const orders = db.orders || [];
-  const summary = db.summary || [];
-  document.getElementById('ordersTableBody').innerHTML = orders.slice(0, 150).map(o => {
-    const c = summary.find(x => x.client_id === o.client_id);
-    const label = c ? c.client_name : (o.client_id || 'Client');
-    return `
-      <tr>
-        <td style="font-family:var(--fm)">${o.order_date || '-'}</td>
-        <td style="font-family:var(--fm);font-size:11.5px">${o.nse_ref || '-'}</td>
-        <td><span class="clickable" onclick="openClient360('${o.client_id}')">${label}</span></td>
-        <td><span class="badge b-blue">${o.type || 'Order'}</span></td>
-        <td>${o.scheme || '-'}</td>
-        <td><strong>${fmtINR(o.amount)}</strong></td>
-        <td><span class="badge b-green">${o.status || 'Synced'}</span></td>
-      </tr>
-    `;
-  }).join('') || '<tr><td colspan="7">No orders found.</td></tr>';
-}
+          if (!isSell && amt > 0) {
+            grossInflow += amt;
+            if (!isNaN(dt)) flows.push({ amount: -amt, date: dt });
+            if (units > 0) lots.push({ units, costPerUnit: amt / units });
+          } else if (isSell && (units > 0 || amt > 0)) {
+            const sellUnits = units > 0 ? units : (nav > 0 ? amt / nav : 0);
+            const proceeds = amt > 0 ? amt : sellUnits * nav;
+            if (!isNaN(dt) && proceeds > 0) flows.push({ amount: proceeds, date: dt });
 
-function renderSchemesTable() {
-  const orders = db.orders || [];
-  const sips = (db.sips || []).filter(s => String(s.status || '').toUpperCase() === 'ACTIVE');
-  const map = {};
+            let rem = sellUnits;
+            let cost = 0;
+            while (rem > 1e-6 && lots.length > 0) {
+              const lot = lots[0];
+              const take = Math.min(rem, lot.units);
+              cost += take * lot.costPerUnit;
+              lot.units -= take;
+              rem -= take;
+              if (lot.units <= 1e-6) lots.shift();
+            }
+            if (cost > 0) realizedGain += (proceeds - cost);
+          }
+        });
+      });
 
-  orders.forEach(o => {
-    const sc = o.scheme || 'Unspecified Scheme';
-    if (!map[sc]) map[sc] = { orders: 0, clients: new Set(), vol: 0, sip: 0 };
-    map[sc].orders += 1;
-    if (o.client_id) map[sc].clients.add(o.client_id);
-    map[sc].vol += Number(o.amount || 0);
-  });
+      const activeH = cHoldings.filter(h =>
+        Number(h.units) > 0.0001 &&
+        Number(h.current_value) > 0 &&
+        String(h.scheme_name || '').trim().toLowerCase() !== 'unspecified scheme'
+      );
 
-  sips.forEach(s => {
-    const sc = s.scheme_name || 'Unspecified Scheme';
-    if (!map[sc]) map[sc] = { orders: 0, clients: new Set(), vol: 0, sip: 0 };
-    if (s.client_id) map[sc].clients.add(s.client_id);
-    map[sc].sip += Number(s.installment_amount || 0);
-  });
+      const activeValue = activeH.reduce((s, h) => s + Number(h.current_value || 0), 0);
+      const activeCost = activeH.reduce((s, h) => {
+        const inv = Number(h.invested_amount || 0);
+        const u = Number(h.units || 0);
+        const nav = Number(h.current_nav || 0);
+        return s + (inv > 0 ? inv : u * nav);
+      }, 0);
+      const unrealizedGain = activeValue - activeCost;
 
-  const rows = Object.entries(map).sort((a, b) => b[1].vol - a[1].vol);
-  document.getElementById('schemesTableBody').innerHTML = rows.map(([sc, d]) => `
-    <tr>
-      <td><strong>${sc}</strong></td>
-      <td style="font-family:var(--fm)">${d.orders}</td>
-      <td style="font-family:var(--fm)">${d.clients.size}</td>
-      <td><strong>${fmtINR(d.vol)}</strong></td>
-      <td class="up"><strong>${fmtINR(d.sip)}/mo</strong></td>
-    </tr>
-  `).join('') || '<tr><td colspan="5">No scheme data available.</td></tr>';
-}
+      if (activeValue > 0) flows.push({ amount: activeValue, date: new Date() });
+      const xirr = computeXirr(flows);
 
-function generateAllocation() {
-  const cid = document.getElementById('allocClient').value;
-  const amt = Number(document.getElementById('allocAmount').value || 10000);
-  const hor = document.getElementById('allocHorizon').value;
-  const c = (db.summary || []).find(x => x.client_id === cid) || { client_name: 'Investor', phone: '' };
+      return {
+        activeValue,
+        unrealizedGain,
+        realizedGain,
+        grossInflow: grossInflow || Number(client.gross_inflow || 0),
+        xirr,
+        hasActive: activeValue > 0.5
+      };
+    }
 
-  let split = [];
-  if (hor === 'short') {
-    split = [
-      { cat: 'Liquid / Overnight Fund', pct: 70, val: amt * 0.7, reason: 'Capital stability & T+1 liquidity' },
-      { cat: 'Arbitrage Fund', pct: 30, val: amt * 0.3, reason: 'Low-volatility short-term parking' }
-    ];
-  } else if (hor === 'medium') {
-    split = [
-      { cat: 'Balanced Advantage / Hybrid', pct: 60, val: amt * 0.6, reason: 'Dynamic equity-debt management' },
-      { cat: 'Nifty 50 Index Fund', pct: 40, val: amt * 0.4, reason: 'Core large-cap compounding' }
-    ];
-  } else {
-    split = [
-      { cat: 'Flexi Cap Fund', pct: 50, val: amt * 0.5, reason: 'Multi-cap allocation across market cycles' },
-      { cat: 'Nifty 50 Index / Large & Midcap', pct: 30, val: amt * 0.3, reason: 'Core portfolio anchor' },
-      { cat: 'Midcap / Smallcap Allocation', pct: 20, val: amt * 0.2, reason: 'Long-term growth booster (7+ yrs)' }
-    ];
-  }
+    function computeXirr(flows) {
+      if (!flows || flows.length < 2) return null;
+      flows.sort((a, b) => a.date - b.date);
+      const t0 = flows[0].date.getTime();
+      const yrs = flows.map(f => (f.date.getTime() - t0) / (365.25 * 24 * 3600 * 1000));
+      let r = 0.12;
+      for (let i = 0; i < 40; i++) {
+        let f = 0, df = 0;
+        for (let k = 0; k < flows.length; k++) {
+          const b = Math.pow(1 + r, yrs[k]);
+          f += flows[k].amount / b;
+          if (yrs[k] > 0) df -= yrs[k] * flows[k].amount / (b * (1 + r));
+        }
+        if (Math.abs(df) < 1e-8) break;
+        const next = r - f / df;
+        if (!isFinite(next) || next <= -0.95 || next > 5) break;
+        if (Math.abs(next - r) < 1e-6) { r = next; break; }
+        r = next;
+      }
+      return isFinite(r) ? r * 100 : null;
+    }
 
-  const waText = `Hi ${c.client_name}, here is an illustrative allocation for ${fmtINR(amt)} from Universal Money Mart (ARN-288927):\n` +
-    split.map(s => `• ${s.cat}: ${fmtINR(s.val)} (${s.pct}%)`).join('\n') +
-    `\n\nMutual fund investments are subject to market risks.`;
+    function fmtRs(n) {
+      const v = Number(n || 0);
+      return (v < 0 ? '-' : '') + '₹' + Math.round(Math.abs(v)).toLocaleString('en-IN');
+    }
 
-  document.getElementById('allocOutput').innerHTML = `
-    <div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:14px;padding:18px">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-        <strong>Suggested Asset Allocation for ${c.client_name} (${fmtINR(amt)})</strong>
-        ${c.phone ? `<a href="${waLink(c.phone, waText)}" target="_blank" class="btn-wa">💬 Send Proposal on WhatsApp</a>` : ''}
-      </div>
-      <table>
-        <thead><tr><th>Scheme Category</th><th>Allocation %</th><th>Amount (₹)</th><th>Rationale</th></tr></thead>
-        <tbody>${split.map(s => `<tr><td><strong>${s.cat}</strong></td><td>${s.pct}%</td><td><strong>${fmtINR(s.val)}</strong></td><td>${s.reason}</td></tr>`).join('')}</tbody>
-      </table>
-      <p style="font-size:11.5px;color:var(--t3);margin-top:10px">Mutual fund investments are subject to market risks. Read all scheme related documents carefully before investing.</p>
-    </div>
-  `;
-}
+    function fmtPct(v) {
+      return (v === null || v === undefined || !isFinite(v)) ? '—' : ((v >= 0 ? '+' : '') + v.toFixed(2) + '%');
+    }
 
-/* 360° CLIENT DRAWER */
-function openClient360(cid) {
-  const c = (db.summary || []).find(x => x.client_id === cid);
-  if (!c) return;
-  const cOrders = (db.orders || []).filter(o => o.client_id === cid);
-  const cSips = (db.sips || []).filter(s => s.client_id === cid);
-  const cNotes = (db.notes && db.notes[cid]) || [];
-  const safeName = String(c.client_name || '').replace(/'/g, "\\'");
+    function renderAll() {
+      const q = (document.getElementById('searchBox').value || '').toLowerCase().trim();
+      const flt = document.getElementById('clientFilter').value;
 
-  document.getElementById('drawerContent').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
-      <div>
-        <span class="badge b-blue">${c.pan || '-'} · UCC: ${c.client_code || '-'}</span>
-        <h2 style="font-size:21px;margin:6px 0">${c.client_name}</h2>
-        <div style="color:var(--t3);font-size:12.5px">📱 ${c.phone || '-'} · ✉️ ${c.email || '-'} · KYC: <strong>${c.kyc || 'Validated'}</strong></div>
-      </div>
-      <button class="btn-outline" onclick="closeDrawer()">✕ Close</button>
-    </div>
+      const items = store.clients
+        .filter(c => !q || [c.name, c.pan, c.code, c.email, c.phone].some(x => String(x || '').toLowerCase().includes(q)))
+        .map(c => ({ client: c, m: calcFifoMetrics(c) }));
 
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0">
-      <div class="kpi" style="padding:12px"><div class="lbl">GROSS INFLOW</div><div class="val" style="font-size:17px">${fmtINR(c.gross_inflow)}</div></div>
-      <div class="kpi" style="padding:12px"><div class="lbl">NET FLOW</div><div class="val up" style="font-size:17px">${fmtINR(c.net_amount)}</div></div>
-      <div class="kpi" style="padding:12px"><div class="lbl">LIVE MONTHLY SIP</div><div class="val" style="font-size:16px">${fmtINR(c.live_monthly_sip)}/mo (${Number(c.active_sip_count || 0)})</div></div>
-    </div>
+      const activeOnly = items.filter(x => x.m.hasActive).sort((a, b) => b.m.activeValue - a.m.activeValue);
 
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
-      <button class="btn-report" style="padding:9px 14px;font-size:12.5px" onclick="sendManualPdfReport(this, '${c.client_id}', '${safeName}')">✉ Send PDF Report</button>
-      ${c.phone ? `<a href="${waLink(c.phone, `Hi ${c.client_name}, portfolio update from Universal Money Mart (ARN-288927): Gross Inflow ${fmtINR(c.gross_inflow)}, Live Monthly SIP ${fmtINR(c.live_monthly_sip)}/mo.`)}" target="_blank" class="btn-wa">💬 WhatsApp Client</a>` : ''}
-      <button class="btn-primary" onclick="printClientReport('${c.client_id}')">🖨️ Print Client Summary</button>
-    </div>
+      const totActive = items.reduce((s, x) => s + x.m.activeValue, 0);
+      const totUnr = items.reduce((s, x) => s + x.m.unrealizedGain, 0);
+      const totReal = items.reduce((s, x) => s + x.m.realizedGain, 0);
+      const totGross = items.reduce((s, x) => s + x.m.grossInflow, 0);
 
-    <h3 style="margin-bottom:8px">🔁 SIP Registrations (${cSips.length})</h3>
-    <div class="tbl-wrap" style="margin-bottom:18px">
-      <table>
-        <thead><tr><th>Status</th><th>Scheme</th><th>Amount</th><th>Start</th></tr></thead>
-        <tbody>${cSips.map(s => `<tr><td><span class="badge ${String(s.status).toUpperCase()==='ACTIVE'?'b-green':'b-red'}">${s.status}</span></td><td>${s.scheme_name}</td><td><strong>${fmtINR(s.installment_amount)}</strong></td><td style="font-family:var(--fm)">${s.start_date || '-'}</td></tr>`).join('') || '<tr><td colspan="4">No SIPs found for this client.</td></tr>'}</tbody>
-      </table>
-    </div>
+      document.getElementById('kpiActiveValue').textContent = fmtRs(totActive);
+      document.getElementById('kpiActiveClientsSub').textContent = `${activeOnly.length} Active Holding Clients`;
+      document.getElementById('kpiUnrealized').textContent = (totUnr >= 0 ? '+' : '') + fmtRs(totUnr);
+      document.getElementById('kpiRealized').textContent = (totReal >= 0 ? '+' : '') + fmtRs(totReal);
+      document.getElementById('kpiGrossInflowSub').textContent = `Gross Inflow: ${fmtRs(totGross)}`;
+      document.getElementById('kpiOrders').textContent = store.orders.length.toLocaleString('en-IN');
 
-    <h3 style="margin-bottom:8px">📋 Recent Orders (${cOrders.length})</h3>
-    <div class="tbl-wrap" style="margin-bottom:18px">
-      <table>
-        <thead><tr><th>Date</th><th>Type</th><th>Scheme</th><th>Amount</th><th>Status</th></tr></thead>
-        <tbody>${cOrders.slice(0, 20).map(o => `<tr><td style="font-family:var(--fm)">${o.order_date || '-'}</td><td>${o.type || '-'}</td><td>${o.scheme || '-'}</td><td><strong>${fmtINR(o.amount)}</strong></td><td>${o.status || '-'}</td></tr>`).join('') || '<tr><td colspan="5">No orders found for this client.</td></tr>'}</tbody>
-      </table>
-    </div>
+      const xirrs = items.map(x => x.m.xirr).filter(v => typeof v === 'number' && isFinite(v));
+      document.getElementById('kpiXirr').textContent = fmtPct(xirrs.length ? xirrs.reduce((a, b) => a + b, 0) / xirrs.length : null);
 
-    <h3 style="margin-bottom:8px">📝 Activity &amp; Call Notes</h3>
-    <div style="display:flex;gap:8px;margin-bottom:12px">
-      <input type="text" id="newNoteInput" placeholder="Log call summary or SIP follow-up..." style="flex:1;padding:9px 12px;border:1px solid var(--bdr);border-radius:10px">
-      <button class="btn-primary" onclick="addClientNote('${c.client_id}')">Add Note</button>
-    </div>
-    <div>${cNotes.map(n => `<div class="note-item"><div style="font-family:var(--fm);font-size:11px;color:var(--t3)">${n.time}</div><div>${n.text}</div></div>`).join('') || '<p style="color:var(--t3)">No notes logged yet.</p>'}</div>
-  `;
-  document.getElementById('clientDrawer').style.display = 'flex';
-}
+      renderBirthdays();
+      renderAllocator();
 
-function closeDrawer() {
-  document.getElementById('clientDrawer').style.display = 'none';
-}
+      // Top Active Table (excludes zero-holding clients)
+      document.getElementById('topActiveBody').innerHTML = activeOnly.slice(0, 8).map(({ client, m }) => `
+        <tr>
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${esc(client.name)}</td>
+          <td class="py-2.5 px-3 text-slate-600">${esc(client.pan || '-')}</td>
+          <td class="py-2.5 px-3 text-right font-semibold">${fmtRs(m.activeValue)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold ${m.unrealizedGain >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${(m.unrealizedGain >= 0 ? '+' : '') + fmtRs(m.unrealizedGain)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold ${m.realizedGain >= 0 ? 'text-indigo-700' : 'text-rose-700'}">${(m.realizedGain >= 0 ? '+' : '') + fmtRs(m.realizedGain)}</td>
+          <td class="py-2.5 px-3 text-right">${fmtPct(m.xirr)}</td>
+          <td class="py-2.5 px-3 text-right">${reportBtn(client)}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="7" class="py-4 px-3 text-center text-slate-400">No active holdings found.</td></tr>`;
 
-function addClientNote(cid) {
-  const inp = document.getElementById('newNoteInput');
-  if (!inp || !inp.value.trim()) return;
-  if (!db.notes[cid]) db.notes[cid] = [];
-  db.notes[cid].unshift({ time: new Date().toLocaleString('en-IN'), text: inp.value.trim() });
-  saveLocalDB();
-  openClient360(cid);
-}
+      // All Clients Table
+      const listView = items.filter(x => flt === 'active' ? x.m.hasActive : flt === 'zero' ? !x.m.hasActive : true);
+      document.getElementById('allClientsBody').innerHTML = listView.map(({ client, m }) => `
+        <tr>
+          <td class="py-2.5 px-3">
+            <div class="font-semibold text-slate-900">${esc(client.name)}</div>
+            <span class="inline-block mt-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold ${m.hasActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+              ${m.hasActive ? 'Active Holding' : 'Zero / Redeemed'}
+            </span>
+          </td>
+          <td class="py-2.5 px-3 text-slate-600">
+            <div>${esc(client.pan || '-')}</div>
+            <div class="text-[11px] text-slate-400">${esc(client.email || '')}</div>
+          </td>
+          <td class="py-2.5 px-3 text-right">${fmtRs(m.grossInflow)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold">${fmtRs(m.activeValue)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold ${m.unrealizedGain >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${(m.unrealizedGain >= 0 ? '+' : '') + fmtRs(m.unrealizedGain)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold ${m.realizedGain >= 0 ? 'text-indigo-700' : 'text-rose-700'}">${(m.realizedGain >= 0 ? '+' : '') + fmtRs(m.realizedGain)}</td>
+          <td class="py-2.5 px-3 text-right">${fmtPct(m.xirr)}</td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+            ${reportBtn(client)}
+            ${client.phone ? `<a target="_blank" href="https://wa.me/91${String(client.phone).replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${client.name}, portfolio update from Universal Money Mart (ARN-288927).`)}" class="inline-block rounded-lg bg-emerald-600 text-white px-2.5 py-1.5 text-xs font-semibold hover:bg-emerald-700">WA</a>` : ''}
+          </td>
+        </tr>
+      `).join('');
 
-function openAddClientModal() {
-  const name = prompt('Client Full Name:');
-  if (!name) return;
-  const pan = prompt('PAN Number (10 Characters):', 'ABCPS1234K').toUpperCase().trim();
-  const code = prompt('NSE Client Code / UCC:', pan).trim();
-  const phone = prompt('Mobile Number (10 digits):', '').trim();
-  const email = prompt('Email Address:', '').trim();
-  const cid = 'PAN_' + (pan || Date.now());
-  db.summary.unshift({
-    client_id: cid,
-    client_name: name.trim(),
-    pan,
-    client_code: code,
-    phone,
-    email,
-    kyc: 'Validated',
-    status: 'Active',
-    total_orders: 0,
-    gross_inflow: 0,
-    gross_outflow: 0,
-    net_amount: 0,
-    active_sip_count: 0,
-    live_monthly_sip: 0,
-    cancelled_sip_count: 0,
-    last_order_date: null
-  });
-  saveLocalDB();
-  renderAll();
-}
+      // Orders Table
+      document.getElementById('ordersBody').innerHTML = store.orders.slice(0, 50).map(o => `
+        <tr>
+          <td class="py-2 px-3">${esc(String(o.order_date || '').slice(0, 10))}</td>
+          <td class="py-2 px-3">${esc(o.client_name || o.pan || o.client_id || '-')}</td>
+          <td class="py-2 px-3">${esc(o.scheme_name || '-')}</td>
+          <td class="py-2 px-3">${esc(o.order_type || o.transaction_type || '-')}</td>
+          <td class="py-2 px-3 text-right font-semibold">${fmtRs(o.amount || o.order_amount || 0)}</td>
+        </tr>
+      `).join('');
 
-function exportClientsCSV() {
-  const rows = [
-    ['Client Name','PAN','Code','Phone','Email','Total Orders','Gross Inflow','Net Flow','Live Monthly SIP','Active SIPs','Last Order'],
-    ...(db.summary || []).map(c => [
-      c.client_name, c.pan || '', c.client_code || '', c.phone || '', c.email || '',
-      c.total_orders || 0, c.gross_inflow || 0, c.net_amount || 0,
-      c.live_monthly_sip || 0, c.active_sip_count || 0, c.last_order_date || ''
-    ])
-  ];
-  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-  const a = document.createElement('a');
-  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
-  a.download = 'UMM_Client_Portfolio_Summary.csv';
-  a.click();
-}
+      // Schemes Table
+      const schMap = {};
+      store.holdings.filter(h => Number(h.units) > 0.0001 && Number(h.current_value) > 0).forEach(h => {
+        const k = String(h.scheme_name || 'Scheme').trim();
+        if (!schMap[k]) schMap[k] = { units: 0, val: 0 };
+        schMap[k].units += Number(h.units || 0);
+        schMap[k].val += Number(h.current_value || 0);
+      });
+      document.getElementById('schemesBody').innerHTML = Object.entries(schMap)
+        .sort((a, b) => b[1].val - a[1].val)
+        .map(([name, s]) => `
+          <tr>
+            <td class="py-2 px-3 font-medium">${esc(name)}</td>
+            <td class="py-2 px-3 text-right">${s.units.toFixed(3)}</td>
+            <td class="py-2 px-3 text-right font-semibold">${fmtRs(s.val)}</td>
+          </tr>
+        `).join('');
+    }
 
-function printClientReport(cid) {
-  const c = (db.summary || []).find(x => x.client_id === cid);
-  if (!c) return;
-  const cSips = (db.sips || []).filter(s => s.client_id === cid);
-  const cOrders = (db.orders || []).filter(o => o.client_id === cid);
+    function renderBirthdays() {
+      const today = new Date();
+      const base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const due = [];
 
-  const pa = document.getElementById('printArea');
-  pa.style.display = 'block';
-  pa.innerHTML = `
-    <div style="border-bottom:2px solid #090910;padding-bottom:12px;margin-bottom:18px;display:flex;justify-content:space-between">
-      <div>
-        <h1 style="font-size:20px;margin:0">Universal Money Mart</h1>
-        <div style="font-size:12px;color:#475569">Vignesh Dhayalan · AMFI Registered Mutual Fund Distributor (ARN-288927 · EUIN: E543710)</div>
-      </div>
-      <div style="text-align:right;font-size:12px">
-        <strong>Client Portfolio &amp; SIP Summary</strong><br>Generated: ${new Date().toLocaleDateString('en-IN')}
-      </div>
-    </div>
-    <p style="margin-bottom:14px">
-      <strong>Investor:</strong> ${c.client_name} &nbsp;|&nbsp;
-      <strong>PAN:</strong> ${c.pan || '-'} &nbsp;|&nbsp;
-      <strong>Code:</strong> ${c.client_code || '-'} &nbsp;|&nbsp;
-      <strong>Live Monthly SIP:</strong> ${fmtINR(c.live_monthly_sip)}/mo
-    </p>
-    <table style="width:100%;border-collapse:collapse;margin-bottom:16px;font-size:12.5px" border="1" cellpadding="8">
-      <tr style="background:#090910;color:#fff"><th>Total Orders</th><th>Gross Inflow</th><th>Gross Outflow</th><th>Net Flow</th><th>Active SIPs</th><th>Last Order</th></tr>
-      <tr>
-        <td>${Number(c.total_orders || 0)}</td>
-        <td>${fmtINR(c.gross_inflow)}</td>
-        <td>${fmtINR(c.gross_outflow)}</td>
-        <td>${fmtINR(c.net_amount)}</td>
-        <td>${Number(c.active_sip_count || 0)} (${fmtINR(c.live_monthly_sip)}/mo)</td>
-        <td>${c.last_order_date || '-'}</td>
-      </tr>
-    </table>
-    <p style="font-size:11px;color:#475569"><strong>Disclaimer:</strong> Mutual Fund investments are subject to market risks, read all scheme related documents carefully. SIPs listed: ${cSips.length} | Orders listed: ${cOrders.length}.</p>
-  `;
-  window.print();
-  pa.style.display = 'none';
-}
-</script>
+      store.clients.forEach(c => {
+        const raw = c.dob || c.birth_date || c.date_of_birth;
+        if (!raw) return;
+        const d = new Date(raw);
+        if (isNaN(d)) return;
+        let nextBday = new Date(base.getFullYear(), d.getMonth(), d.getDate());
+        if (nextBday < base) nextBday.setFullYear(base.getFullYear() + 1);
+        const days = Math.round((nextBday - base) / 86400000);
+        if (days >= 0 && days <= 14) {
+          due.push({ c, days, label: nextBday.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) });
+        }
+      });
+
+      due.sort((a, b) => a.days - b.days);
+      document.getElementById('bdayBadge').textContent = `${due.length} Due`;
+      document.getElementById('birthdayBox').innerHTML = due.length
+        ? due.map(({ c, days, label }) => {
+            const ph = String(c.phone || '').replace(/\D/g, '').slice(-10);
+            const wish = encodeURIComponent(`Happy Birthday ${c.name}! Warm wishes from Universal Money Mart (ARN-288927).`);
+            return `<div class="flex items-center justify-between rounded-xl border border-pink-100 bg-pink-50/50 px-3 py-2">
+              <div><div class="font-semibold text-slate-900">${esc(c.name)}</div><div class="text-[11px] text-slate-500">${label} · ${days === 0 ? 'Today' : `${days}d`}</div></div>
+              ${ph ? `<a target="_blank" href="https://wa.me/91${ph}?text=${wish}" class="rounded-lg bg-pink-600 text-white px-2.5 py-1 text-[11px] font-semibold">Wish</a>` : ''}
+            </div>`;
+          }).join('')
+        : `<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-slate-500">No upcoming birthdays in the next 14 days.</div>`;
+    }
+
+    function renderAllocator() {
+      const amt = Math.max(0, Number(document.getElementById('allocAmount').value || 10000));
+      document.getElementById('allocResult').innerHTML = `
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3"><div class="text-slate-500">Core Equity (50%)</div><div class="text-base font-bold text-indigo-800 mt-1">${fmtRs(amt * 0.5)}/mo</div></div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3"><div class="text-slate-500">Mid / Flexi Growth (30%)</div><div class="text-base font-bold text-emerald-800 mt-1">${fmtRs(amt * 0.3)}/mo</div></div>
+        <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-3"><div class="text-slate-500">Debt / Hybrid Stability (20%)</div><div class="text-base font-bold text-amber-800 mt-1">${fmtRs(amt * 0.2)}/mo</div></div>
+      `;
+    }
+
+    function shareWaNote(topic) {
+      const msg = encodeURIComponent(`Hello, sharing our ${topic} framework from Universal Money Mart (ARN-288927).`);
+      window.open(`https://wa.me/?text=${msg}`, '_blank');
+    }
+
+    function reportBtn(c) {
+      const id = String(c.id || c.pan || '').trim();
+      const done = !!store.queued[id];
+      return `<button onclick='sendReport(${JSON.stringify(id)})' class="rounded-lg px-2.5 py-1.5 text-xs font-semibold ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-900 text-white hover:bg-slate-800'}">${done ? 'Sent ✓' : 'Send Report'}</button>`;
+    }
+
+    async function sendReport(clientId) {
+      const gas = (localStorage.getItem('umm_gas_url') || GAS_URL_DEF).trim();
+      await fetch(gas, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ token: REPORT_TOKEN, action: 'send_report', client_id: clientId })
+      });
+      store.queued[clientId] = true;
+      renderAll();
+      alert(`Report request dispatched for ${clientId}.`);
+    }
+
+    function exportSummaryCsv() {
+      const header = ['Name', 'PAN', 'Email', 'GrossInflow', 'ActiveValue', 'FIFO_Unrealized', 'FIFO_Realized', 'XIRR'];
+      const lines = [header.join(',')];
+      store.clients.forEach(c => {
+        const m = calcFifoMetrics(c);
+        lines.push([c.name, c.pan, c.email, Math.round(m.grossInflow), Math.round(m.activeValue), Math.round(m.unrealizedGain), Math.round(m.realizedGain), m.xirr != null ? m.xirr.toFixed(2) + '%' : '']
+          .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'umm_vault_fifo_report.csv';
+      a.click();
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    if (sessionStorage.getItem('umm_unlocked') === '1') {
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      loadSettingsInputs();
+      syncFromSupabase(false);
+    }
+  </script>
 </body>
 </html>
