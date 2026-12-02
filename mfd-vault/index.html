@@ -13,7 +13,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- PIN Lock Screen (No Default PIN Hint) -->
+  <!-- PIN Lock Screen (No Default PIN Hint Shown) -->
   <div id="lockScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl bg-white p-7 shadow-2xl border border-slate-200">
       <div class="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 border border-indigo-200">
@@ -84,7 +84,7 @@
 
     <!-- Main Column -->
     <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Header -->
+      <!-- Top Header (Sample Data button removed) -->
       <header class="bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
         <div class="flex-1 min-w-[220px] max-w-md">
           <input id="searchBox" oninput="renderAll()" type="text" placeholder="Search Client Name, PAN, Email, or Mobile (incl. history)..."
@@ -104,7 +104,6 @@
       <main class="p-4 lg:p-6 space-y-6 flex-1">
         <!-- EXECUTIVE OVERVIEW -->
         <section id="tab-overview" class="space-y-6">
-          <!-- KPI Row -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
             <div class="card p-4 border-t-4 border-t-slate-800">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Invested Value (Active)</div>
@@ -133,7 +132,6 @@
             </div>
           </div>
 
-          <!-- Visual Portfolio Mix Bar -->
           <div class="card p-5">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div class="text-sm font-bold text-slate-900">Portfolio Capital &amp; Gain Snapshot</div>
@@ -149,9 +147,7 @@
             </div>
           </div>
 
-          <!-- Birthday Reminder + Advisory Links -->
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
-            <!-- Birthday Wishes Card -->
             <div class="card p-5 xl:col-span-1">
               <div class="flex items-center justify-between">
                 <h2 class="text-base font-bold text-slate-900">🎂 Birthday Wishes Reminder</h2>
@@ -161,7 +157,6 @@
               <div id="birthdayBox" class="mt-3.5 space-y-2 text-xs"></div>
             </div>
 
-            <!-- Rebalancing, Step-Up SIP & STP Links -->
             <div class="card p-5 xl:col-span-2">
               <div class="flex items-center justify-between flex-wrap gap-2">
                 <div>
@@ -199,7 +194,6 @@
             </div>
           </div>
 
-          <!-- Top Active Holding Clients (Zero-Holding Excluded Here) -->
           <div class="card p-5">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
@@ -455,38 +449,67 @@
       syncFromSupabase(true);
     }
 
-    async function sbGet(path) {
+    // Fetches ALL rows in 1,000-row pages automatically (unlimited scale for future orders)
+    async function sbGetAll(path) {
       const url = (localStorage.getItem('umm_sb_url') || SB_URL_DEF).replace(/\/$/, '');
       const key = (localStorage.getItem('umm_sb_key') || SB_KEY_DEF).trim();
-      const res = await fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
-      if (!res.ok) throw new Error(`${path} -> HTTP ${res.status}`);
-      return res.json();
+      const pageSize = 1000;
+      let offset = 0;
+      let allRows = [];
+
+      while (true) {
+        const res = await fetch(`${url}/rest/v1/${path}`, {
+          headers: {
+            apikey: key,
+            Authorization: `Bearer ${key}`,
+            Range: `${offset}-${offset + pageSize - 1}`,
+            Prefer: 'count=exact'
+          }
+        });
+        if (!res.ok && res.status !== 206) {
+          throw new Error(`${path} -> HTTP ${res.status}`);
+        }
+        const batch = await res.json();
+        if (!Array.isArray(batch) || batch.length === 0) break;
+        allRows = allRows.concat(batch);
+        if (batch.length < pageSize) break;
+        offset += pageSize;
+      }
+      return allRows;
     }
 
     async function syncFromSupabase(showAlert) {
       try {
         const [clients, holdings, orders] = await Promise.all([
-          sbGet('clients?select=*&limit=500'),
-          sbGet('portfolio_holdings?select=*&limit=3000'),
-          sbGet('orders?select=*&order=order_date.desc&limit=2000')
+          sbGetAll('clients?select=*&order=name.asc'),
+          sbGetAll('portfolio_holdings?select=*&order=id.asc'),
+          sbGetAll('orders?select=*&order=order_date.asc,id.asc')
         ]);
-        store.clients = Array.isArray(clients) ? clients : [];
-        store.holdings = Array.isArray(holdings) ? holdings : [];
-        store.orders = Array.isArray(orders) ? orders : [];
+        store.clients = clients;
+        store.holdings = holdings;
+        store.orders = orders;
 
         const banner = document.getElementById('syncBanner');
         banner.className = 'rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 text-xs font-semibold';
-        banner.textContent = `Live Supabase · ${store.clients.length} Clients · ${store.orders.length} Orders`;
+        banner.textContent = `Live Supabase · ${store.clients.length} Clients · ${store.orders.length.toLocaleString('en-IN')} Orders`;
         document.getElementById('cntClients').textContent = store.clients.length;
 
         renderAll();
-        if (showAlert) alert('Synced & computed Invested, Current, Unrealized, Realized & XIRR.');
+        if (showAlert) alert(`Synced all ${store.clients.length} clients & ${store.orders.length.toLocaleString('en-IN')} orders.`);
       } catch (e) {
         alert('Sync error: ' + e.message);
       }
     }
 
-    // Reconciles active holdings with FIFO order cost basis (handles STP / switch / partial sell)
+    function normSchemeKey(s) {
+      return String(s || '')
+        .toLowerCase()
+        .replace(/\(formerly.*?\)/g, '')
+        .replace(/regular\s*plan|growth\s*option|growth/g, '')
+        .replace(/[^a-z0-9]/g, '')
+        .slice(0, 36) || 'SCH';
+    }
+
     function calcClientMetrics(client) {
       const cid = String(client.id || '').trim();
       const pan = String(client.pan || '').trim().toUpperCase();
@@ -505,7 +528,7 @@
 
       const groups = {};
       cOrders.forEach(o => {
-        const k = `${String(o.scheme_name || o.scheme_code || 'SCH').trim()}|${String(o.folio_no || '').trim()}`;
+        const k = normSchemeKey(o.scheme_name || o.scheme || o.scheme_code);
         if (!groups[k]) groups[k] = [];
         groups[k].push(o);
       });
@@ -521,7 +544,7 @@
           const amt = Math.abs(Number(o.amount || o.order_amount || 0));
           const units = Math.abs(Number(o.units || 0));
           const nav = Number(o.nav || o.price || (units > 0 ? amt / units : 0));
-          const side = String(o.order_type || o.transaction_type || o.side || '').toLowerCase();
+          const side = String(o.order_type || o.type || o.transaction_type || o.side || '').toLowerCase();
           const dt = new Date(o.order_date || o.created_at || Date.now());
           const isOut = side.includes('sell') || side.includes('red') || side.includes('swp') || side.includes('out') || side.includes('switch');
 
@@ -544,7 +567,9 @@
               rem -= take;
               if (lot.units <= 1e-6) lots.shift();
             }
-            if (cost > 0) realizedGain += (proceeds - cost);
+            if (cost > 0 && proceeds > 0) {
+              realizedGain += (proceeds - cost);
+            }
           }
         });
       });
@@ -576,6 +601,8 @@
         }
       }
 
+      const cOrdersDesc = [...cOrders].reverse();
+
       return {
         investedValue,
         currentValue,
@@ -585,7 +612,7 @@
         xirr,
         hasActive: currentValue > 0.5,
         cHoldings: activeH,
-        cOrders
+        cOrders: cOrdersDesc
       };
     }
 
@@ -650,7 +677,7 @@
       document.getElementById('kpiGrossSub').textContent = `Gross Inflow: ${fmtRs(totGross)}`;
       document.getElementById('kpiUnrealized').textContent = (totUnr >= 0 ? '+' : '') + fmtRs(totUnr);
       document.getElementById('kpiRealized').textContent = (totReal >= 0 ? '+' : '') + fmtRs(totReal);
-      document.getElementById('kpiOrdersSub').textContent = `${store.orders.length} Orders Logged`;
+      document.getElementById('kpiOrdersSub').textContent = `${store.orders.length.toLocaleString('en-IN')} Orders Logged`;
 
       const xirrs = baseSet.map(x => x.m.xirr).filter(v => typeof v === 'number' && isFinite(v));
       document.getElementById('kpiXirr').textContent = fmtPct(xirrs.length ? xirrs.reduce((a, b) => a + b, 0) / xirrs.length : null);
@@ -697,14 +724,14 @@
       `).join('');
 
       const ordView = searched.length && q
-        ? store.orders.filter(o => [o.client_name, o.pan, o.client_id, o.scheme_name].some(v => String(v || '').toLowerCase().includes(q)))
-        : store.orders;
+        ? store.orders.filter(o => [o.client_name, o.pan, o.client_id, o.scheme_name, o.scheme].some(v => String(v || '').toLowerCase().includes(q)))
+        : [...store.orders].reverse();
       document.getElementById('ordersBody').innerHTML = ordView.slice(0, 60).map(o => `
         <tr>
           <td class="py-2 px-3">${esc(String(o.order_date || '').slice(0, 10))}</td>
           <td class="py-2 px-3">${esc(o.client_name || o.pan || o.client_id || '-')}</td>
-          <td class="py-2 px-3">${esc(o.scheme_name || '-')}</td>
-          <td class="py-2 px-3">${esc(o.order_type || o.transaction_type || '-')}</td>
+          <td class="py-2 px-3">${esc(o.scheme_name || o.scheme || '-')}</td>
+          <td class="py-2 px-3">${esc(o.order_type || o.type || o.transaction_type || '-')}</td>
           <td class="py-2 px-3 text-right font-semibold">${fmtRs(o.amount || o.order_amount || 0)}</td>
         </tr>
       `).join('');
@@ -753,7 +780,7 @@
 
       document.getElementById('modalOrders').innerHTML = m.cOrders.length
         ? `<table class="w-full text-left border-collapse"><thead><tr class="border-b text-slate-500"><th class="py-1.5 pr-2">Date</th><th class="py-1.5 px-2">Scheme</th><th class="py-1.5 px-2">Type</th><th class="py-1.5 pl-2 text-right">Amount</th></tr></thead><tbody>${
-            m.cOrders.slice(0, 40).map(o => `<tr class="border-b border-slate-100"><td class="py-1.5 pr-2">${esc(String(o.order_date || '').slice(0, 10))}</td><td class="py-1.5 px-2">${esc(o.scheme_name || '-')}</td><td class="py-1.5 px-2">${esc(o.order_type || o.transaction_type || '-')}</td><td class="py-1.5 pl-2 text-right font-semibold">${fmtRs(o.amount || o.order_amount || 0)}</td></tr>`).join('')
+            m.cOrders.slice(0, 50).map(o => `<tr class="border-b border-slate-100"><td class="py-1.5 pr-2">${esc(String(o.order_date || '').slice(0, 10))}</td><td class="py-1.5 px-2">${esc(o.scheme_name || o.scheme || '-')}</td><td class="py-1.5 px-2">${esc(o.order_type || o.type || o.transaction_type || '-')}</td><td class="py-1.5 pl-2 text-right font-semibold">${fmtRs(o.amount || o.order_amount || 0)}</td></tr>`).join('')
           }</tbody></table>`
         : `<p class="text-slate-500 bg-slate-50 rounded-xl p-3">No order rows found for this client.</p>`;
 
@@ -851,73 +878,5 @@
       syncFromSupabase(false);
     }
   </script>
-<footer>
-  <div class="ft-grid">
-    <div>
-      <div class="logo" style="gap:10px">
-        <div class="logo-box"><img src="/Logo.png" alt="UMM" style="width:36px;height:36px;border-radius:8px;object-fit:cover" onerror="this.parentElement.innerHTML='₹'"></div>
-        <div class="ft-logo-name">Universal <span>Money</span> Mart</div>
-      </div>
-      <p class="ft-desc">Tamil Finance Education & Business Compliance. SIP, Tax, GST, Documentation & Free Investment Consultation — Vignesh Dhayalan & Ramya, Bangalore.</p>
-      <div class="ft-badges">
-        <span class="ft-badge">AMFI MFD</span>
-        <span class="ft-badge">ARN 288927</span>
-        <span class="ft-badge">EUIN E543710</span>
-        <span class="ft-badge">GST 29BWRPV6671C1ZQ</span>
-        <span class="ft-badge">Bangalore</span>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Finance Guides</div>
-      <div class="ft-links">
-        <a href="/blog/what-is-mutual-fund.html">Mutual Fund Basics</a>
-        <a href="/blog/what-is-sip.html">SIP Guide</a>
-        <a href="/blog/new-vs-old-tax-regime.html">New vs Old Tax Regime</a>
-        <a href="/blog/epf-vs-ppf-difference.html">EPF vs PPF</a>
-        <a href="/blog/credit-score-guide.html">Credit Score 750+</a>
-        <a href="/blog/index.html" style="color:var(--gold)">→ All Articles</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Tools & Services</div>
-      <div class="ft-links">
-        <a href="/tools/nism-series-va-mock-test.html">NISM V-A Mock Test</a>
-        <a href="/daily-quiz.html">🧠 Daily Finance Quiz</a>
-        <a href="/gold-rate-today.html">🥇 Gold Rate Today</a>
-        <a href="/tools/irdai-ic38-mock-test.html">IRDAI IC38 Mock Test</a>
-        <a href="/tools/sip-calculator.html">SIP Calculator</a>
-        <a href="/tools/fd-calculator.html">FD Calculator</a>
-        <a href="/tools/rd-calculator.html">RD Calculator</a>
-        <a href="/tools/budget-calculator.html">Budget Planner</a>
-        <a href="#consultation" style="color:var(--green)">🎯 Free Consultation</a>
-        <a href="/prompt-library.html">AI Prompt Library</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Quick Links</div>
-      <div class="ft-links">
-        <a href="/about.html">About Us</a>
-        <a href="/contact.html">Contact Us</a>
-        <a href="/privacy-policy.html">Privacy Policy</a>
-        <a href="/disclaimer.html">Disclaimer</a>
-        <a href="/terms-and-conditions.html">Terms & Rules</a>
-        <a href="https://wa.me/917200752628" target="_blank" rel="noopener" style="color:var(--wa)">💬 WhatsApp</a>
-      </div>
-      <div style="margin-top:20px;padding:14px;background:rgba(255,255,255,.05);border-radius:10px;border:1px solid var(--bdrw)">
-        <div style="font-family:var(--fm);font-size:10px;color:var(--tw3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Disclaimer</div>
-        <div style="font-size:11px;color:var(--tw3);line-height:1.6">Mutual Fund investments are subject to market risks. Universal Money Mart is a private business consultancy and financial services facilitation platform — not a government body or affiliated with any government agency. GST: 29BWRPV6671C1ZQ</div>
-      </div>
-    </div>
-  </div>
-  <div class="ft-bottom">
-    <div class="ft-copy">© 2024–2026 Universal Money Mart · Vignesh Dhayalan & Ramya · ARN 288927 · Bangalore, India</div>
-    <div class="ft-legal">
-      <a href="/privacy-policy.html">Privacy Policy</a>
-      <a href="/disclaimer.html">Disclaimer</a>
-      <a href="/terms-and-conditions.html">Terms & Rules</a>
-      <a href="/contact.html">Contact</a>
-    </div>
-  </div>
-</footer>
 </body>
 </html>
