@@ -7,69 +7,97 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5033705011229814" crossorigin="anonymous"></script>
   <style>
-    body { font-family: Inter, system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
-    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 18px; box-shadow: 0 1px 3px rgba(15,23,42,0.05); }
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #eef2ff 0%, #f8fafc 42%, #f1f5f9 100%);
+      color: #0f172a;
+    }
+    .pro-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px -15px rgba(15, 23, 42, 0.12);
+    }
+    .pill-active {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.55);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Header -->
-  <header class="bg-slate-950 text-white border-b border-slate-800 sticky top-0 z-30">
+  <!-- Top Navbar -->
+  <header class="bg-slate-950/95 backdrop-blur text-white border-b border-slate-800/90 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="/index.html" class="flex items-center gap-2.5">
-        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 font-bold text-sm">M</span>
+      <a href="/index.html" class="flex items-center gap-3 group">
+        <span class="relative inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 border border-indigo-400/40 overflow-hidden shrink-0">
+          <img src="/assets/logo.png" alt="Universal Money Mart Logo"
+            class="h-full w-full object-contain relative z-10"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <span class="hidden absolute inset-0 items-center justify-center text-indigo-300 font-extrabold text-sm">M</span>
+        </span>
         <div>
-          <div class="text-sm font-bold tracking-tight">Universal Money Mart</div>
-          <div class="text-[10px] text-slate-400">ARN-288927 · EUIN E543710</div>
+          <div class="text-sm font-bold tracking-tight group-hover:text-indigo-200 transition">Universal Money Mart</div>
+          <div class="text-[10px] text-slate-400">ARN-288927 · EUIN E543710 · Vignesh &amp; Ramya</div>
         </div>
       </a>
-      <nav class="hidden md:flex items-center gap-5 text-xs font-medium text-slate-300">
+
+      <nav class="hidden md:flex items-center gap-6 text-xs font-medium text-slate-300">
         <a href="/index.html" class="hover:text-white transition">Home</a>
         <a href="/tools/lumpsum-calculator.html" class="hover:text-white transition">Lumpsum</a>
         <a href="/tools/swp-calculator.html" class="hover:text-white transition">SWP</a>
         <a href="/tools/nism-series-va-mock-test.html" class="hover:text-white transition">NISM V-A</a>
         <a href="/articles.html" class="hover:text-white transition">Guides</a>
       </nav>
+
       <a id="headerWaLink" href="https://wa.me/917200752628" target="_blank"
-        class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 text-xs font-semibold transition">
+        class="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 text-xs font-semibold shadow-sm transition">
         WhatsApp Help
       </a>
     </div>
   </header>
 
-  <!-- Hero -->
-  <section class="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white py-10 px-4 lg:px-8">
-    <div class="max-w-7xl mx-auto">
-      <div class="inline-flex items-center gap-2 rounded-full bg-indigo-500/20 border border-indigo-400/30 px-3 py-1 text-[11px] font-semibold text-indigo-200">
-        MUTUAL FUND CALCULATOR · BEGINNER FRIENDLY
+  <!-- Hero Banner -->
+  <section class="bg-gradient-to-br from-slate-950 via-[#0b132b] to-indigo-950 text-white py-10 px-4 lg:px-8 border-b border-indigo-900/40">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div>
+        <div class="inline-flex items-center gap-2 rounded-full bg-indigo-500/20 border border-indigo-400/30 px-3 py-1 text-[11px] font-semibold text-indigo-200">
+          ● WEALTH PLANNER · MUTUAL FUND DISTRIBUTION (ARN-288927)
+        </div>
+        <h1 class="mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight">SIP &amp; Step-Up SIP Calculator</h1>
+        <p class="mt-2 text-sm text-slate-300 max-w-2xl leading-relaxed">
+          Visualize monthly SIP compounding, annual Step-Up boosts, inflation-adjusted value, and year-by-year growth with beginner-friendly clarity.
+        </p>
       </div>
-      <h1 class="mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight">SIP &amp; Step-Up SIP Calculator</h1>
-      <p class="mt-2 text-sm text-slate-300 max-w-2xl">
-        Plan monthly investments, see how yearly Step-Up boosts wealth, and inspect year-by-year compounding before investing.
-      </p>
+      <div class="flex flex-wrap gap-2 text-[11px] text-indigo-200">
+        <span class="rounded-lg bg-white/5 border border-white/10 px-3 py-1.5">✓ Step-Up Projection</span>
+        <span class="rounded-lg bg-white/5 border border-white/10 px-3 py-1.5">✓ Inflation Toggle</span>
+        <span class="rounded-lg bg-white/5 border border-white/10 px-3 py-1.5">✓ Year-by-Year Table</span>
+      </div>
     </div>
   </section>
 
-  <!-- Main Calculator Workspace -->
+  <!-- Main Workspace -->
   <main class="max-w-7xl w-full mx-auto px-4 lg:px-8 py-8 space-y-8 flex-1">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Left Inputs -->
-      <div class="lg:col-span-5 card p-6 space-y-5">
-        <div class="flex items-center justify-between">
+      <div class="lg:col-span-5 pro-card p-6 space-y-5">
+        <div class="flex items-center justify-between gap-2">
           <h2 class="text-base font-bold text-slate-900">Investment Inputs</h2>
           <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
-            <button id="btnNormal" onclick="setMode('normal')" class="rounded-lg px-3 py-1.5 bg-indigo-600 text-white">Standard SIP</button>
-            <button id="btnStepup" onclick="setMode('stepup')" class="rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900">Step-Up SIP</button>
+            <button id="btnNormal" onclick="setMode('normal')" class="rounded-lg px-3 py-1.5 pill-active transition">Standard SIP</button>
+            <button id="btnStepup" onclick="setMode('stepup')" class="rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900 transition">Step-Up SIP</button>
           </div>
         </div>
 
-        <!-- Presets -->
+        <!-- Quick Presets -->
         <div>
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Quick Examples</div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Quick Examples</div>
           <div class="flex flex-wrap gap-2 text-xs">
-            <button onclick="applyPreset(5000, 12, 10, 0)" class="rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 px-2.5 py-1.5 font-medium">₹5k · 10Y · 12%</button>
-            <button onclick="applyPreset(10000, 12, 15, 10)" class="rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 px-2.5 py-1.5 font-medium">₹10k · 15Y · +10% Step-Up</button>
-            <button onclick="applyPreset(25000, 13, 20, 15)" class="rounded-lg border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 px-2.5 py-1.5 font-medium">₹25k · 20Y · +15% Step-Up</button>
+            <button onclick="applyPreset(5000, 12, 10, 0)" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 px-3 py-1.5 font-medium transition">₹5k · 10Y · 12%</button>
+            <button onclick="applyPreset(10000, 12, 15, 10)" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 px-3 py-1.5 font-medium transition">₹10k · 15Y · +10% Step-Up</button>
+            <button onclick="applyPreset(25000, 13, 20, 15)" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 px-3 py-1.5 font-medium transition">₹25k · 20Y · +15% Step-Up</button>
           </div>
         </div>
 
@@ -79,17 +107,17 @@
             <label for="sipAmount" class="text-slate-700">Monthly SIP Amount</label>
             <span id="sipAmountLbl" class="text-indigo-700 font-bold">₹10,000</span>
           </div>
-          <input id="sipAmount" type="range" min="500" max="200000" step="500" value="10000" oninput="syncFromSlider('sip')" class="w-full accent-indigo-600" />
-          <input id="sipAmountNum" type="number" min="100" max="10000000" step="100" value="10000" oninput="syncFromInput('sip')" class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+          <input id="sipAmount" type="range" min="500" max="200000" step="500" value="10000" oninput="syncFromSlider('sip')" class="w-full accent-indigo-600 cursor-pointer" />
+          <input id="sipAmountNum" type="number" min="100" max="10000000" step="100" value="10000" oninput="syncFromInput('sip')" class="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white px-3.5 py-2 text-sm font-semibold focus:border-indigo-600 focus:outline-none" />
         </div>
 
         <!-- Annual Step-Up -->
-        <div id="stepupBox" class="hidden rounded-xl bg-indigo-50/60 border border-indigo-200 p-3.5">
+        <div id="stepupBox" class="hidden rounded-2xl bg-indigo-50/70 border border-indigo-200 p-4">
           <div class="flex justify-between text-xs font-semibold mb-1.5">
-            <label for="stepupRate" class="text-indigo-900">Annual Step-Up (% per year)</label>
-            <span id="stepupRateLbl" class="text-indigo-700 font-bold">10%</span>
+            <label for="stepupRate" class="text-indigo-950">Annual Step-Up (% per year)</label>
+            <span id="stepupRateLbl" class="text-indigo-700 font-extrabold">10%</span>
           </div>
-          <input id="stepupRate" type="range" min="0" max="50" step="1" value="10" oninput="calculateSip()" class="w-full accent-indigo-600" />
+          <input id="stepupRate" type="range" min="0" max="50" step="1" value="10" oninput="calculateSip()" class="w-full accent-indigo-600 cursor-pointer" />
         </div>
 
         <!-- Expected Return -->
@@ -98,8 +126,8 @@
             <label for="expectedReturn" class="text-slate-700">Expected Annual Return (% p.a. — Indicative)</label>
             <span id="expectedReturnLbl" class="text-emerald-700 font-bold">12.0%</span>
           </div>
-          <input id="expectedReturn" type="range" min="4" max="25" step="0.5" value="12" oninput="syncFromSlider('rate')" class="w-full accent-emerald-600" />
-          <input id="expectedReturnNum" type="number" min="1" max="40" step="0.5" value="12" oninput="syncFromInput('rate')" class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+          <input id="expectedReturn" type="range" min="4" max="25" step="0.5" value="12" oninput="syncFromSlider('rate')" class="w-full accent-emerald-600 cursor-pointer" />
+          <input id="expectedReturnNum" type="number" min="1" max="40" step="0.5" value="12" oninput="syncFromInput('rate')" class="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white px-3.5 py-2 text-sm font-semibold focus:border-emerald-600 focus:outline-none" />
         </div>
 
         <!-- Tenure -->
@@ -108,66 +136,72 @@
             <label for="tenureYears" class="text-slate-700">Investment Tenure (Years)</label>
             <span id="tenureYearsLbl" class="text-slate-900 font-bold">15 Years</span>
           </div>
-          <input id="tenureYears" type="range" min="1" max="40" step="1" value="15" oninput="syncFromSlider('yrs')" class="w-full accent-slate-800" />
-          <input id="tenureYearsNum" type="number" min="1" max="50" step="1" value="15" oninput="syncFromInput('yrs')" class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+          <input id="tenureYears" type="range" min="1" max="40" step="1" value="15" oninput="syncFromSlider('yrs')" class="w-full accent-slate-800 cursor-pointer" />
+          <input id="tenureYearsNum" type="number" min="1" max="50" step="1" value="15" oninput="syncFromInput('yrs')" class="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white px-3.5 py-2 text-sm font-semibold focus:border-slate-800 focus:outline-none" />
         </div>
 
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          Assumed return rates are illustrative only. Mutual fund returns are market-linked and not guaranteed.
-        </p>
+        <!-- Inflation Toggle (Today's Purchasing Power) -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-slate-800">Adjust for 6% Inflation ("Today's Value")</div>
+            <div id="inflationNote" class="text-[11px] text-slate-500 mt-0.5">Showing nominal maturity value</div>
+          </div>
+          <input id="inflationToggle" type="checkbox" onchange="calculateSip()" class="h-4 w-4 accent-indigo-600 rounded cursor-pointer" />
+        </div>
       </div>
 
       <!-- Right Results + Visual Chart -->
       <div class="lg:col-span-7 space-y-6">
-        <div class="card p-6 space-y-5">
+        <div class="pro-card p-6 space-y-5">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
               <div class="text-[11px] font-bold uppercase text-slate-500">Total Invested</div>
               <div id="resInvested" class="mt-1 text-xl font-extrabold text-slate-900">₹0</div>
             </div>
-            <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4">
+            <div class="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4">
               <div class="text-[11px] font-bold uppercase text-emerald-700">Est. Wealth Gain</div>
               <div id="resGain" class="mt-1 text-xl font-extrabold text-emerald-700">₹0</div>
             </div>
-            <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-4">
-              <div class="text-[11px] font-bold uppercase text-indigo-700">Est. Maturity Value</div>
-              <div id="resMaturity" class="mt-1 text-xl font-extrabold text-indigo-800">₹0</div>
+            <div class="rounded-2xl bg-indigo-50/80 border border-indigo-200 p-4">
+              <div id="maturityLabel" class="text-[11px] font-bold uppercase text-indigo-700">Est. Maturity Value</div>
+              <div id="resMaturity" class="mt-1 text-xl font-extrabold text-indigo-900">₹0</div>
             </div>
           </div>
 
-          <!-- Clean SVG Bar Chart -->
-          <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
+          <!-- Clean SVG Chart -->
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
             <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-3">
               <span>Invested Principal vs Estimated Gain</span>
-              <span id="resMultiple" class="text-indigo-700 font-bold">0.0x</span>
+              <span id="resMultiple" class="rounded-full bg-indigo-100 text-indigo-800 px-2.5 py-0.5 text-[11px] font-extrabold">0.0x</span>
             </div>
-            <svg id="sipChart" viewBox="0 0 600 180" class="w-full h-44"></svg>
+            <svg id="sipChart" viewBox="0 0 600 175" class="w-full h-44"></svg>
           </div>
 
           <!-- Action CTA -->
-          <div class="rounded-2xl bg-slate-900 text-white p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="text-xs">
-              <div class="font-bold text-sm">Need help structuring your SIP or goal plan?</div>
-              <div class="text-slate-300 mt-0.5">Speak with Vignesh Dhayalan · AMFI Registered MFD (ARN-288927)</div>
+              <div class="font-bold text-sm">Want a personalized mutual fund plan for this goal?</div>
+              <div class="text-slate-300 mt-0.5">Vignesh Dhayalan · AMFI Registered MFD (ARN-288927) · Free Guidance</div>
             </div>
             <a id="ctaWaBtn" href="https://wa.me/917200752628" target="_blank"
-              class="rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 text-xs font-bold transition">
+              class="rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-4 py-2.5 text-xs font-extrabold transition">
               Discuss Plan on WhatsApp →
             </a>
           </div>
         </div>
 
         <!-- Beginner Explanation -->
-        <div class="card p-6 space-y-2 text-xs text-slate-600 leading-relaxed">
-          <h3 class="text-sm font-bold text-slate-900">How SIP &amp; Step-Up SIP Work (Simple Guide)</h3>
-          <p><strong>SIP (Systematic Investment Plan):</strong> Investing a fixed amount every month builds discipline and averages out market ups and downs over time.</p>
-          <p><strong>Step-Up SIP:</strong> Increasing your monthly SIP slightly every year (for example 10% when salary grows) significantly boosts long-term wealth without heavy pressure on day one.</p>
+        <div class="pro-card p-6 space-y-2.5 text-xs text-slate-600 leading-relaxed">
+          <h3 class="text-sm font-bold text-slate-900">Beginner Guide: SIP vs Step-Up SIP</h3>
+          <p><strong>SIP (Systematic Investment Plan):</strong> Investing a fixed amount every month creates disciplined saving habits and averages purchase NAV across market cycles.</p>
+          <p><strong>Step-Up SIP:</strong> Increasing monthly SIP by 10%–15% every year as your income grows helps reach bigger goals much faster without straining your budget early on.</p>
+          <p class="text-[11px] text-slate-500">Illustrative figures only. Mutual fund investments are subject to market risks; past performance does not guarantee future returns.</p>
         </div>
       </div>
     </div>
 
     <!-- AdSense Slot (Public Page Only) -->
-    <div class="card p-3 text-center">
+    <div class="pro-card p-3 text-center">
       <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">Advertisement</div>
       <ins class="adsbygoogle"
            style="display:block"
@@ -179,7 +213,7 @@
     </div>
 
     <!-- Year-by-Year Schedule Table -->
-    <div class="card p-6">
+    <div class="pro-card p-6">
       <h3 class="text-base font-bold text-slate-900 mb-3">Year-by-Year Projection Table</h3>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-xs">
@@ -198,23 +232,39 @@
     </div>
   </main>
 
-  <!-- Dark Multi-Column Footer -->
-  <footer class="bg-[#060b16] text-slate-300 border-t border-slate-800 px-4 lg:px-8 pt-10 pb-6 text-xs">
+  <!-- Single Clean Dark Footer -->
+  <footer data-umm-footer="true" class="bg-[#060b16] text-slate-300 border-t border-slate-800 px-4 lg:px-8 pt-10 pb-6 text-xs">
     <div class="max-w-7xl mx-auto space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-6 pb-6 border-b border-slate-800">
-        <div class="space-y-2 max-w-md">
-          <div class="text-base font-bold text-white">Universal Money Mart</div>
+        <div class="space-y-2.5 max-w-md">
+          <div class="flex items-center gap-2.5">
+            <span class="relative inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/20 border border-indigo-400/40 overflow-hidden shrink-0">
+              <img src="/assets/logo.png" alt="Universal Money Mart"
+                class="h-full w-full object-contain relative z-10"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <span class="hidden absolute inset-0 items-center justify-center text-indigo-300 font-bold text-sm">M</span>
+            </span>
+            <span class="text-base font-bold text-white">Universal Money Mart</span>
+          </div>
           <p class="text-[11px] text-slate-400 leading-relaxed">
             Tamil Finance Education &amp; Business Compliance — Vignesh Dhayalan &amp; Ramya, Bangalore.
           </p>
-          <div class="text-[11px] text-slate-400">AMFI MFD ARN-288927 · EUIN E543710 · GST 29BWRPV6671C1ZQ</div>
+          <div class="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+            <span class="rounded bg-slate-800/90 border border-slate-700 px-2 py-0.5 text-slate-200">AMFI MFD</span>
+            <span class="rounded bg-slate-800/90 border border-slate-700 px-2 py-0.5 text-indigo-300">ARN-288927</span>
+            <span class="rounded bg-slate-800/90 border border-slate-700 px-2 py-0.5 text-slate-200">EUIN E543710</span>
+            <span class="rounded bg-slate-800/90 border border-slate-700 px-2 py-0.5 text-slate-300">GST 29BWRPV6671C1ZQ</span>
+          </div>
         </div>
-        <div class="rounded-xl bg-slate-900 border border-slate-800 p-3.5 max-w-lg text-[11px] text-slate-400 leading-relaxed">
-          <strong class="text-slate-200">Disclaimer:</strong> Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Calculations are for educational illustration only and do not guarantee future returns.
+
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-4 max-w-lg text-[11px] text-slate-400 leading-relaxed">
+          <div class="font-bold uppercase tracking-wider text-slate-300 text-[10px] mb-1">Disclaimer</div>
+          Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Calculations are illustrative educational tools and do not guarantee returns.
         </div>
       </div>
+
       <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-        <span>© 2024–2026 Universal Money Mart · Vignesh Dhayalan &amp; Ramya · ARN-288927</span>
+        <span>© 2024–2026 Universal Money Mart · Vignesh Dhayalan &amp; Ramya · ARN-288927 · Bangalore, India</span>
         <div class="flex gap-4">
           <a href="/privacy-policy.html" class="hover:text-white">Privacy Policy</a>
           <a href="/disclaimer.html" class="hover:text-white">Disclaimer</a>
@@ -236,11 +286,11 @@
     function setMode(m) {
       mode = m;
       document.getElementById('btnNormal').className = m === 'normal'
-        ? 'rounded-lg px-3 py-1.5 bg-indigo-600 text-white'
-        : 'rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900';
+        ? 'rounded-lg px-3 py-1.5 pill-active transition'
+        : 'rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900 transition';
       document.getElementById('btnStepup').className = m === 'stepup'
-        ? 'rounded-lg px-3 py-1.5 bg-indigo-600 text-white'
-        : 'rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900';
+        ? 'rounded-lg px-3 py-1.5 pill-active transition'
+        : 'rounded-lg px-3 py-1.5 text-slate-600 hover:text-slate-900 transition';
       document.getElementById('stepupBox').classList.toggle('hidden', m !== 'stepup');
       if (m === 'normal') document.getElementById('stepupRate').value = 0;
       else if (Number(document.getElementById('stepupRate').value) === 0) document.getElementById('stepupRate').value = 10;
@@ -281,11 +331,15 @@
       const ratePct = Math.max(0.1, Number(document.getElementById('expectedReturnNum').value || 0));
       const years = Math.min(50, Math.max(1, Number(document.getElementById('tenureYearsNum').value || 1)));
       const stepPct = mode === 'stepup' ? Math.max(0, Number(document.getElementById('stepupRate').value || 0)) : 0;
+      const adjInflation = document.getElementById('inflationToggle').checked;
+      const inflFactor = adjInflation ? Math.pow(1.06, years) : 1;
 
       document.getElementById('sipAmountLbl').textContent = fmtRs(baseSip);
       document.getElementById('expectedReturnLbl').textContent = ratePct.toFixed(1) + '%';
       document.getElementById('tenureYearsLbl').textContent = years + (years === 1 ? ' Year' : ' Years');
       document.getElementById('stepupRateLbl').textContent = stepPct + '%';
+      document.getElementById('inflationNote').textContent = adjInflation ? "Adjusted to today's value (@6% inflation)" : 'Showing nominal maturity value';
+      document.getElementById('maturityLabel').textContent = adjInflation ? "Maturity (Today's Value)" : 'Est. Maturity Value';
 
       const monthlyRate = ratePct / 100 / 12;
       let corpus = 0;
@@ -298,38 +352,41 @@
           invested += currentMonthlySip;
           corpus = (corpus + currentMonthlySip) * (1 + monthlyRate);
         }
+        const yInfl = adjInflation ? Math.pow(1.06, y) : 1;
         rows.push({
           year: y,
           monthlySip: currentMonthlySip,
           invested,
-          gain: corpus - invested,
-          value: corpus
+          gain: (corpus - invested) / yInfl,
+          value: corpus / yInfl
         });
         if (stepPct > 0) {
           currentMonthlySip = currentMonthlySip * (1 + stepPct / 100);
         }
       }
 
-      const gain = corpus - invested;
+      const displayCorpus = corpus / inflFactor;
+      const displayGain = displayCorpus - invested;
+
       document.getElementById('resInvested').textContent = fmtRs(invested);
-      document.getElementById('resGain').textContent = '+' + fmtRs(gain);
-      document.getElementById('resMaturity').textContent = fmtRs(corpus);
-      document.getElementById('resMultiple').textContent = (invested > 0 ? (corpus / invested).toFixed(2) : '0.00') + 'x';
+      document.getElementById('resGain').textContent = (displayGain >= 0 ? '+' : '') + fmtRs(displayGain);
+      document.getElementById('resMaturity').textContent = fmtRs(displayCorpus);
+      document.getElementById('resMultiple').textContent = (invested > 0 ? (displayCorpus / invested).toFixed(2) : '0.00') + 'x';
 
       const msg = encodeURIComponent(
-        `Hi Vignesh, I checked a ${mode === 'stepup' ? stepPct + '% Step-Up ' : ''}SIP of ${fmtRs(baseSip)}/mo for ${years} yrs @ ${ratePct}% -> Est. Maturity ${fmtRs(corpus)}. Need guidance.`
+        `Hi Vignesh, I checked a ${mode === 'stepup' ? stepPct + '% Step-Up ' : ''}SIP of ${fmtRs(baseSip)}/mo for ${years} yrs @ ${ratePct}% -> Est. Value ${fmtRs(displayCorpus)}. Need guidance.`
       );
       document.getElementById('ctaWaBtn').href = `https://wa.me/917200752628?text=${msg}`;
       document.getElementById('headerWaLink').href = `https://wa.me/917200752628?text=${msg}`;
       document.getElementById('floatWaBtn').href = `https://wa.me/917200752628?text=${msg}`;
 
-      renderSvgChart(invested, Math.max(0, gain), corpus);
+      renderSvgChart(invested, Math.max(0, displayGain), displayCorpus);
       document.getElementById('scheduleBody').innerHTML = rows.map(r => `
-        <tr class="hover:bg-slate-50">
+        <tr class="hover:bg-slate-50/80">
           <td class="py-2 px-3 font-semibold">Year ${r.year}</td>
           <td class="py-2 px-3 text-right">${fmtRs(r.monthlySip)}</td>
           <td class="py-2 px-3 text-right">${fmtRs(r.invested)}</td>
-          <td class="py-2 px-3 text-right text-emerald-700 font-semibold">+${fmtRs(r.gain)}</td>
+          <td class="py-2 px-3 text-right ${r.gain >= 0 ? 'text-emerald-700' : 'text-rose-700'} font-semibold">${(r.gain >= 0 ? '+' : '') + fmtRs(r.gain)}</td>
           <td class="py-2 px-3 text-right font-bold text-slate-900">${fmtRs(r.value)}</td>
         </tr>
       `).join('');
@@ -338,92 +395,41 @@
     function renderSvgChart(invested, gain, total) {
       const svg = document.getElementById('sipChart');
       const maxVal = Math.max(total, 1);
-      const invW = Math.max(10, Math.round((invested / maxVal) * 380));
-      const gainW = Math.max(10, Math.round((gain / maxVal) * 380));
+      const invW = Math.max(10, Math.round((invested / maxVal) * 370));
+      const gainW = Math.max(10, Math.round((gain / maxVal) * 370));
       svg.innerHTML = `
-        <text x="16" y="46" font-size="12" font-weight="600" fill="#334155">Invested</text>
-        <rect x="105" y="30" width="${invW}" height="24" rx="6" fill="#4f46e5" />
-        <text x="${115 + invW}" y="47" font-size="12" font-weight="700" fill="#0f172a">${fmtRs(invested)}</text>
+        <text x="16" y="44" font-size="12" font-weight="600" fill="#334155">Invested</text>
+        <rect x="105" y="28" width="${invW}" height="24" rx="7" fill="#4f46e5" />
+        <text x="${115 + invW}" y="45" font-size="12" font-weight="700" fill="#0f172a">${fmtRs(invested)}</text>
 
-        <text x="16" y="92" font-size="12" font-weight="600" fill="#334155">Est. Gain</text>
-        <rect x="105" y="76" width="${gainW}" height="24" rx="6" fill="#10b981" />
-        <text x="${115 + gainW}" y="93" font-size="12" font-weight="700" fill="#047857">+${fmtRs(gain)}</text>
+        <text x="16" y="88" font-size="12" font-weight="600" fill="#334155">Est. Gain</text>
+        <rect x="105" y="72" width="${gainW}" height="24" rx="7" fill="#10b981" />
+        <text x="${115 + gainW}" y="89" font-size="12" font-weight="700" fill="#047857">+${fmtRs(gain)}</text>
 
-        <text x="16" y="138" font-size="12" font-weight="600" fill="#334155">Total Value</text>
-        <rect x="105" y="122" width="380" height="24" rx="6" fill="#0f172a" />
-        <text x="495" y="139" font-size="12" font-weight="700" fill="#0f172a">${fmtRs(total)}</text>
+        <text x="16" y="132" font-size="12" font-weight="600" fill="#334155">Total Value</text>
+        <rect x="105" y="116" width="370" height="24" rx="7" fill="#0f172a" />
+        <text x="485" y="133" font-size="12" font-weight="700" fill="#0f172a">${fmtRs(total)}</text>
       `;
     }
 
+    // Removes any extra footer injected after our main dark footer
+    (function purgeInjectedFooter() {
+      const clean = () => {
+        document.querySelectorAll('footer').forEach((f) => {
+          if (f.getAttribute('data-umm-footer') !== 'true') {
+            f.remove();
+          }
+        });
+      };
+      document.addEventListener('DOMContentLoaded', clean);
+      window.addEventListener('load', clean);
+      setTimeout(clean, 400);
+      setTimeout(clean, 1500);
+      const obs = new MutationObserver(clean);
+      obs.observe(document.documentElement, { childList: true, subtree: true });
+    })();
+
     calculateSip();
   </script>
-<footer>
-  <div class="ft-grid">
-    <div>
-      <div class="logo" style="gap:10px">
-        <div class="logo-box"><img src="/Logo.png" alt="UMM" style="width:36px;height:36px;border-radius:8px;object-fit:cover" onerror="this.parentElement.innerHTML='₹'"></div>
-        <div class="ft-logo-name">Universal <span>Money</span> Mart</div>
-      </div>
-      <p class="ft-desc">Tamil Finance Education & Business Compliance. SIP, Tax, GST, Documentation & Free Investment Consultation — Vignesh Dhayalan & Ramya, Bangalore.</p>
-      <div class="ft-badges">
-        <span class="ft-badge">AMFI MFD</span>
-        <span class="ft-badge">ARN 288927</span>
-        <span class="ft-badge">EUIN E543710</span>
-        <span class="ft-badge">GST 29BWRPV6671C1ZQ</span>
-        <span class="ft-badge">Bangalore</span>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Finance Guides</div>
-      <div class="ft-links">
-        <a href="/blog/what-is-mutual-fund.html">Mutual Fund Basics</a>
-        <a href="/blog/what-is-sip.html">SIP Guide</a>
-        <a href="/blog/new-vs-old-tax-regime.html">New vs Old Tax Regime</a>
-        <a href="/blog/epf-vs-ppf-difference.html">EPF vs PPF</a>
-        <a href="/blog/credit-score-guide.html">Credit Score 750+</a>
-        <a href="/blog/index.html" style="color:var(--gold)">→ All Articles</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Tools & Services</div>
-      <div class="ft-links">
-        <a href="/tools/nism-series-va-mock-test.html">NISM V-A Mock Test</a>
-        <a href="/daily-quiz.html">🧠 Daily Finance Quiz</a>
-        <a href="/gold-rate-today.html">🥇 Gold Rate Today</a>
-        <a href="/tools/irdai-ic38-mock-test.html">IRDAI IC38 Mock Test</a>
-        <a href="/tools/sip-calculator.html">SIP Calculator</a>
-        <a href="/tools/fd-calculator.html">FD Calculator</a>
-        <a href="/tools/rd-calculator.html">RD Calculator</a>
-        <a href="/tools/budget-calculator.html">Budget Planner</a>
-        <a href="#consultation" style="color:var(--green)">🎯 Free Consultation</a>
-        <a href="/prompt-library.html">AI Prompt Library</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Quick Links</div>
-      <div class="ft-links">
-        <a href="/about.html">About Us</a>
-        <a href="/contact.html">Contact Us</a>
-        <a href="/privacy-policy.html">Privacy Policy</a>
-        <a href="/disclaimer.html">Disclaimer</a>
-        <a href="/terms-and-conditions.html">Terms & Rules</a>
-        <a href="https://wa.me/917200752628" target="_blank" rel="noopener" style="color:var(--wa)">💬 WhatsApp</a>
-      </div>
-      <div style="margin-top:20px;padding:14px;background:rgba(255,255,255,.05);border-radius:10px;border:1px solid var(--bdrw)">
-        <div style="font-family:var(--fm);font-size:10px;color:var(--tw3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Disclaimer</div>
-        <div style="font-size:11px;color:var(--tw3);line-height:1.6">Mutual Fund investments are subject to market risks. Universal Money Mart is a private business consultancy and financial services facilitation platform — not a government body or affiliated with any government agency. GST: 29BWRPV6671C1ZQ</div>
-      </div>
-    </div>
-  </div>
-  <div class="ft-bottom">
-    <div class="ft-copy">© 2024–2026 Universal Money Mart · Vignesh Dhayalan & Ramya · ARN 288927 · Bangalore, India</div>
-    <div class="ft-legal">
-      <a href="/privacy-policy.html">Privacy Policy</a>
-      <a href="/disclaimer.html">Disclaimer</a>
-      <a href="/terms-and-conditions.html">Terms & Rules</a>
-      <a href="/contact.html">Contact</a>
-    </div>
-  </div>
-</footer>
 </body>
 </html>
