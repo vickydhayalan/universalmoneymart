@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vignesh & Ramya | Wedding Invitation</title>
+
+    <!-- OpenGraph Meta Tags for WhatsApp / Social Share Preview -->
+    <meta property="og:title" content="Vignesh & Ramya - Wedding Invitation">
+    <meta property="og:description" content="Join us in celebrating the wedding of Vignesh Dhayalan & Ramya on 7th & 8th February 2027. Save the date!">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://universalmoneymart.com/invites/vignesh-ramya-wedding.html">
+    <!-- Replace with actual couple/engagement photo URL later -->
+    <meta property="og:image" content="https://universalmoneymart.com/invites/preview-image.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#5C0E1E">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cormorant Garamond, Great Vibes, Poppins, Noto Sans Tamil -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        maroon: {
+                            DEFAULT: '#5C0E1E',
+                            dark: '#3D0712',
+                            light: '#7A1A2E'
+                        },
+                        gold: {
+                            DEFAULT: '#D4AF37',
+                            light: '#F3E5AB',
+                            dark: '#AA820A'
+                        },
+                        ivory: '#FCF8F2'
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        script: ['"Great Vibes"', 'cursive'],
+                        sans: ['"Poppins"', 'sans-serif'],
+                        tamil: ['"Noto Sans Tamil"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FCF8F2;
+            color: #3D0712;
+            background-image: radial-gradient(rgba(212, 175, 55, 0.14) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .lang-ta {
+            font-family: 'Noto Sans Tamil', sans-serif;
+        }
+        .gold-text {
+            background: linear-gradient(to right, #AA820A, #D4AF37, #F3E5AB, #D4AF37, #AA820A);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .gold-border-card {
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 10px 30px -10px rgba(92, 14, 30, 0.12);
+        }
+        .mandala-spin {
+            animation: spinSlow 45s linear infinite;
+        }
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .pulse-soft {
+            animation: pulseSoft 2.5s infinite;
+        }
+        @keyframes pulseSoft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold/30 selection:text-maroon-dark">
+
+    <!-- Optional Background Music (Muted by default) -->
+    <!-- Add your own MP3 link in the src attribute below (e.g., Nadaswaram / Instrumental) -->
+    <audio id="bgMusic" loop preload="none">
+        <source src="assets/wedding-instrumental.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Floating Controls: Language Toggle (Top) & Music Toggle (Bottom Left) -->
+    <div class="fixed top-4 right-4 z-50 flex items-center gap-2 bg-white/90 backdrop-blur-md border border-gold/50 rounded-full p-1 shadow-lg">
+        <button id="btnEn" onclick="setLanguage('en')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all bg-maroon text-gold-light">
+            EN
+        </button>
+        <button id="btnTa" onclick="setLanguage('ta')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold font-tamil transition-all text-maroon hover:bg-maroon/10">
+            தமிழ்
+        </button>
+    </div>
+
+    <button id="musicToggle" onclick="toggleMusic()" aria-label="Toggle Background Music"
+        class="fixed bottom-5 left-5 z-50 w-12 h-12 rounded-full bg-maroon text-gold border-2 border-gold shadow-xl flex items-center justify-center hover:bg-maroon-light transition-all">
+        <i id="musicIcon" class="fa-solid fa-volume-xmark text-lg"></i>
+    </button>
+
+    <!-- Floating WhatsApp RSVP Quick Button -->
+    <a href="https://wa.me/917200752628?text=Hi%20Vignesh%20%26%20Ramya!%20Warmest%20congratulations%20on%20your%20wedding!%20%F0%9F%92%90"
+       target="_blank" rel="noopener noreferrer"
+       aria-label="Send Wishes on WhatsApp"
+       class="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-full bg-[#25D366] text-white shadow-xl flex items-center justify-center hover:scale-110 transition-transform pulse-soft">
+        <i class="fa-brands fa-whatsapp text-2xl"></i>
+    </a>
+
+    <!-- HERO SECTION -->
+    <section class="relative min-h-screen flex flex-col items-center justify-center text-center px-5 py-16 bg-gradient-to-b from-maroon-dark via-maroon to-maroon-dark text-ivory overflow-hidden">
+        <!-- Decorative Background Mandala SVG -->
+        <svg class="absolute w-[520px] h-[520px] md:w-[720px] md:h-[720px] text-gold/10 mandala-spin pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.6">
+            <circle cx="100" cy="100" r="95" stroke-dasharray="4 3"/>
+            <circle cx="100" cy="100" r="80"/>
+            <circle cx="100" cy="100" r="65" stroke-dasharray="2 2"/>
+            <circle cx="100" cy="100" r="50"/>
+            <path d="M100 5 L115 40 L150 25 L135 60 L175 60 L145 85 L180 100 L145 115 L175 140 L135 140 L150 175 L115 160 L100 195 L85 160 L50 175 L65 140 L25 140 L55 115 L20 100 L55 85 L25 60 L65 60 L50 25 L85 40 Z"/>
+        </svg>
+
+        <div class="relative z-10 max-w-2xl mx-auto">
+            <!-- Auspicious Symbol / Blessing Line -->
+            <div class="text-gold text-2xl mb-2">
+                <i class="fa-solid fa-om"></i>
+            </div>
+            <p class="text-xs md:text-sm tracking-[0.22em] uppercase text-gold-light/90 mb-5" data-en="With the blessings of Almighty &amp; Elders" data-ta="இறைவன் மற்றும் பெரியோர்களின் நல்லாசியுடன்">
+                With the blessings of Almighty &amp; Elders
+            </p>
+
+            <!-- Decorative Divider -->
+            <div class="flex items-center justify-center gap-3 mb-6">
+                <span class="h-[1px] w-12 bg-gold/60"></span>
+                <i class="fa-solid fa-lotus text-gold text-sm"></i>
+                <i class="fa-solid fa-heart text-gold text-xs"></i>
+                <span class="h-[1px] w-12 bg-gold/60"></span>
+            </div>
+
+            <!-- Names -->
+            <h1 class="font-script text-5xl sm:text-6xl md:text-7xl gold-text py-2 leading-tight">
+                Vignesh Dhayalan
+            </h1>
+            <p class="font-serif italic text-gold-light/80 text-lg md:text-xl -mt-1 mb-2" data-en="(Vicky)" data-ta="(விக்கி)">
+                (Vicky)
+            </p>
+
+            <div class="font-script text-4xl text-gold my-1">&amp;</div>
+
+            <h1 class="font-script text-5xl sm:text-6xl md:text-7xl gold-text py-2 leading-tight">
+                Ramya
+            </h1>
+
+            <!-- Invitation Tagline -->
+            <p class="font-serif text-lg md:text-xl text-ivory/90 mt-4 mb-8 max-w-lg mx-auto"
+               data-en="We joyfully invite you and your family to celebrate our wedding and bless us as we begin our forever journey."
+               data-ta="எங்கள் திருமண வைபவத்தில் தாங்கள் குடும்பத்துடன் கலந்து கொண்டு, எங்களை ஆசீர்வதிக்குமாறு அன்புடன் அழைக்கிறோம்.">
+                We joyfully invite you and your family to celebrate our wedding and bless us as we begin our forever journey.
+            </p>
+
+            <!-- Date Highlight Pill -->
+            <div class="inline-flex items-center gap-3 px-6 py-2.5 rounded-full border border-gold/60 bg-maroon-dark/60 backdrop-blur-sm text-gold-light text-sm md:text-base font-medium tracking-wider mb-10">
+                <i class="fa-regular fa-calendar-heart text-gold"></i>
+                <span data-en="8th February 2027" data-ta="பிப்ரவரி 8, 2027">8th February 2027</span>
+            </div>
+
+            <!-- LIVE COUNTDOWN TIMER -->
+            <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto">
+                <div class="bg-white/10 backdrop-blur-sm border border-gold/40 rounded-xl py-3 px-2">
+                    <div id="cd-days" class="font-serif text-2xl sm:text-3xl font-bold text-gold">00</div>
+                    <div class="text-[10px] sm:text-xs uppercase tracking-widest text-ivory/80 mt-0.5" data-en="Days" data-ta="நாட்கள்">Days</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm border border-gold/40 rounded-xl py-3 px-2">
+                    <div id="cd-hours" class="font-serif text-2xl sm:text-3xl font-bold text-gold">00</div>
+                    <div class="text-[10px] sm:text-xs uppercase tracking-widest text-ivory/80 mt-0.5" data-en="Hours" data-ta="மணி">Hours</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm border border-gold/40 rounded-xl py-3 px-2">
+                    <div id="cd-minutes" class="font-serif text-2xl sm:text-3xl font-bold text-gold">00</div>
+                    <div class="text-[10px] sm:text-xs uppercase tracking-widest text-ivory/80 mt-0.5" data-en="Mins" data-ta="நிமிடம்">Mins</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm border border-gold/40 rounded-xl py-3 px-2">
+                    <div id="cd-seconds" class="font-serif text-2xl sm:text-3xl font-bold text-gold">00</div>
+                    <div class="text-[10px] sm:text-xs uppercase tracking-widest text-ivory/80 mt-0.5" data-en="Secs" data-ta="நொடி">Secs</div>
+                </div>
+            </div>
+
+            <!-- Save the Date CTA -->
+            <div class="mt-8">
+                <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Vignesh+%26+Ramya+Wedding+%28Muhurtham%29&dates=20270208T013000Z/20270208T053000Z&details=Wedding+ceremony+of+Vignesh+Dhayalan+%26+Ramya.+Reception+on+7th+Feb+2027+evening.&location=Tamil+Nadu%2C+India"
+                   target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gold text-maroon-dark font-semibold text-sm shadow-lg hover:bg-gold-light transition-colors">
+                    <i class="fa-regular fa-calendar-plus"></i>
+                    <span data-en="Save the Date (Google Calendar)" data-ta="தேதியை சேமிக்கவும் (Google Calendar)">Save the Date (Google Calendar)</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ENGAGEMENT MILESTONE BAR -->
+    <section class="py-8 px-5 bg-white border-b border-gold/30 text-center">
+        <div class="max-w-xl mx-auto">
+            <span class="inline-block px-3 py-1 rounded-full bg-maroon/10 text-maroon text-[11px] font-semibold uppercase tracking-widest mb-2"
+                  data-en="Completed Milestone" data-ta="நிறைவடைந்த நல்நிகழ்வு">
+                Completed Milestone
+            </span>
+            <h2 class="font-serif text-2xl font-bold text-maroon" data-en="Engagement Ceremony" data-ta="நிச்சயதார்த்தம்">
+                Engagement Ceremony
+            </h2>
+            <p class="text-sm text-maroon/80 mt-1" data-en="4th December 2026 • Tiruverkadu, Chennai" data-ta="டிசம்பர் 4, 2026 • திருவேற்காடு, சென்னை">
+                4th December 2026 • Tiruverkadu, Chennai
+            </p>
+        </div>
+    </section>
+
+    <!-- EVENTS SCHEDULE SECTION -->
+    <section id="events" class="py-16 px-5 max-w-4xl mx-auto">
+        <div class="text-center mb-12">
+            <p class="text-xs uppercase tracking-[0.25em] text-gold-dark font-semibold mb-1" data-en="Wedding Celebrations" data-ta="திருமண நிகழ்வுகள்">
+                Wedding Celebrations
+            </p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-maroon" data-en="When &amp; Where" data-ta="நிகழ்வு விவரங்கள்">
+                When &amp; Where
+            </h2>
+            <div class="w-20 h-[2px] bg-gold mx-auto mt-3"></div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <!-- Reception Card -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 gold-border-card text-center flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-maroon via-gold to-maroon"></div>
+                <div>
+                    <div class="w-14 h-14 mx-auto rounded-full bg-maroon/5 border border-gold/50 flex items-center justify-center text-maroon text-2xl mb-4">
+                        <i class="fa-solid fa-champagne-glasses"></i>
+                    </div>
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-maroon mb-1" data-en="Reception" data-ta="வரவேற்பு நிகழ்ச்சி">
+                        Reception
+                    </h3>
+                    <p class="text-gold-dark font-semibold text-sm tracking-wide uppercase mb-4" data-en="Sunday, 7th February 2027" data-ta="ஞாயிற்றுக்கிழமை, பிப்ரவரி 7, 2027">
+                        Sunday, 7th February 2027
+                    </p>
+
+                    <div class="space-y-2.5 text-sm text-maroon/85 mb-6">
+                        <p class="flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-clock text-gold-dark"></i>
+                            <span data-en="Time: 6:00 PM onwards (Update here)" data-ta="நேரம்: மாலை 6:00 மணி முதல்">Time: 6:00 PM onwards (Update here)</span>
+                        </p>
+                        <p class="flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-location-dot text-gold-dark"></i>
+                            <span data-en="Venue: [Mahal Name &amp; Address Placeholder]" data-ta="இடம்: [திருமண மண்டபம் பெயர் &amp; முகவரி]">Venue: [Mahal Name &amp; Address Placeholder]</span>
+                        </p>
+                    </div>
+                </div>
+
+                <a href="https://maps.google.com/?q=Tamil+Nadu" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-maroon text-maroon font-medium text-sm hover:bg-maroon hover:text-gold-light transition-colors">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span data-en="Open in Google Maps" data-ta="Google Maps-ல் பார்க்க">Open in Google Maps</span>
+                </a>
+            </div>
+
+            <!-- Wedding / Muhurtham Card -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 gold-border-card text-center flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-gold via-maroon to-gold"></div>
+                <div>
+                    <div class="w-14 h-14 mx-auto rounded-full bg-maroon/5 border border-gold/50 flex items-center justify-center text-maroon text-2xl mb-4">
+                        <i class="fa-solid fa-rings-wedding"></i>
+                        <i class="fa-solid fa-heart text-xl"></i>
+                    </div>
+                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-maroon mb-1" data-en="Muhurtham" data-ta="முகூர்த்தம்">
+                        Muhurtham
+                    </h3>
+                    <p class="text-gold-dark font-semibold text-sm tracking-wide uppercase mb-4" data-en="Monday, 8th February 2027" data-ta="திங்கட்கிழமை, பிப்ரவரி 8, 2027">
+                        Monday, 8th February 2027
+                    </p>
+
+                    <div class="space-y-2.5 text-sm text-maroon/85 mb-6">
+                        <p class="flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-clock text-gold-dark"></i>
+                            <span data-en="Time: 7:30 AM – 9:00 AM (Update here)" data-ta="நேரம்: காலை 7:30 – 9:00 மணி">Time: 7:30 AM – 9:00 AM (Update here)</span>
+                        </p>
+                        <p class="flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-location-dot text-gold-dark"></i>
+                            <span data-en="Venue: [Mahal Name &amp; Address Placeholder]" data-ta="இடம்: [திருமண மண்டபம் பெயர் &amp; முகவரி]">Venue: [Mahal Name &amp; Address Placeholder]</span>
+                        </p>
+                    </div>
+                </div>
+
+                <a href="https://maps.google.com/?q=Tamil+Nadu" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-maroon text-gold-light font-medium text-sm hover:bg-maroon-light transition-colors">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span data-en="Open in Google Maps" data-ta="Google Maps-ல் பார்க்க">Open in Google Maps</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- GALLERY SECTION (Placeholders) -->
+    <section id="gallery" class="py-16 px-5 bg-white/70 border-y border-gold/25">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-10">
+                <p class="text-xs uppercase tracking-[0.25em] text-gold-dark font-semibold mb-1" data-en="Moments Together" data-ta="இனிய நினைவுகள்">
+                    Moments Together
+                </p>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-maroon" data-en="Our Gallery" data-ta="புகைப்பட தொகுப்பு">
+                    Our Gallery
+                </h2>
+                <div class="w-20 h-[2px] bg-gold mx-auto mt-3"></div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <!-- Replace these placeholder divs with <img src="..." class="w-full h-full object-cover"> -->
+                <div class="aspect-[4/5] rounded-xl bg-maroon/5 border border-dashed border-gold/70 flex flex-col items-center justify-center text-center p-4 text-maroon/60">
+                    <i class="fa-regular fa-image text-3xl text-gold-dark/70 mb-2"></i>
+                    <span class="text-xs font-medium" data-en="Engagement Photo 1" data-ta="நிச்சயதார்த்த புகைப்படம் 1">Engagement Photo 1</span>
+                </div>
+                <div class="aspect-[4/5] rounded-xl bg-maroon/5 border border-dashed border-gold/70 flex flex-col items-center justify-center text-center p-4 text-maroon/60">
+                    <i class="fa-regular fa-image text-3xl text-gold-dark/70 mb-2"></i>
+                    <span class="text-xs font-medium" data-en="Couple Portrait" data-ta="ஜோடி புகைப்படம்">Couple Portrait</span>
+                </div>
+                <div class="aspect-[4/5] rounded-xl bg-maroon/5 border border-dashed border-gold/70 flex flex-col items-center justify-center text-center p-4 text-maroon/60 col-span-2 md:col-span-1">
+                    <i class="fa-regular fa-image text-3xl text-gold-dark/70 mb-2"></i>
+                    <span class="text-xs font-medium" data-en="Engagement Ring Moment" data-ta="மோதிரம் மாற்றும் தருணம்">Engagement Ring Moment</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RSVP & WISHES SECTION -->
+    <section class="py-16 px-5 text-center max-w-2xl mx-auto">
+        <i class="fa-solid fa-envelope-open-text text-3xl text-gold-dark mb-3"></i>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-maroon mb-3" data-en="RSVP &amp; Wishes" data-ta="வாழ்த்துக்கள் &amp; வருகை உறுதிப்படுத்தல்">
+            RSVP &amp; Wishes
+        </h2>
+        <p class="text-sm sm:text-base text-maroon/80 mb-7"
+           data-en="Your presence and blessings mean the world to us. Tap below to send your wishes or confirm your attendance on WhatsApp."
+           data-ta="உங்கள் வருகையும் ஆசீர்வாதமும் எங்களுக்கு மிகவும் முக்கியம். WhatsApp-ல் உங்கள் வாழ்த்துக்களை தெரிவிக்க கீழே கிளிக் செய்யவும்.">
+            Your presence and blessings mean the world to us. Tap below to send your wishes or confirm your attendance on WhatsApp.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <a href="https://wa.me/917200752628?text=Hi%20Vignesh%20%26%20Ramya!%20Warmest%20congratulations%20on%20your%20wedding.%20We%20will%20be%20happy%20to%20attend%20and%20bless%20you%20both!%20%F0%9F%92%90"
+               target="_blank" rel="noopener noreferrer"
+               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#25D366] text-white font-semibold text-sm shadow-lg hover:brightness-95 transition-all">
+                <i class="fa-brands fa-whatsapp text-lg"></i>
+                <span data-en="Send Wishes on WhatsApp" data-ta="WhatsApp-ல் வாழ்த்து தெரிவிக்க">Send Wishes on WhatsApp</span>
+            </a>
+
+            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Vignesh+%26+Ramya+Wedding+%28Muhurtham%29&dates=20270208T013000Z/20270208T053000Z&details=Wedding+ceremony+of+Vignesh+Dhayalan+%26+Ramya.+Reception+on+7th+Feb+2027+evening.&location=Tamil+Nadu%2C+India"
+               target="_blank" rel="noopener noreferrer"
+               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-maroon text-gold-light font-semibold text-sm shadow-lg hover:bg-maroon-light transition-all">
+                <i class="fa-regular fa-calendar-check"></i>
+                <span data-en="Add to Calendar" data-ta="Calendar-ல் சேர்க்க">Add to Calendar</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- SIMPLE STANDALONE FOOTER -->
+    <footer class="py-8 px-5 bg-maroon-dark text-center text-gold-light/80 border-t border-gold/30">
+        <p class="font-script text-3xl text-gold mb-1">Vignesh &amp; Ramya</p>
+        <p class="text-xs tracking-widest uppercase">8.2.2027</p>
+        <p class="text-[11px] text-ivory/50 mt-3" data-en="With love from both families" data-ta="இரு வீட்டாரின் அன்புடன்">
+            With love from both families
+        </p>
+    </footer>
+
+    <!-- JAVASCRIPT: Countdown, Language Toggle & Music Control -->
+    <script>
+        // 1. Live Countdown Timer to 8th February 2027, 07:30 AM IST
+        const weddingDate = new Date('2027-02-08T07:30:00+05:30').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+
+            if (distance < 0) {
+                document.getElementById('cd-days').textContent = '00';
+                document.getElementById('cd-hours').textContent = '00';
+                document.getElementById('cd-minutes').textContent = '00';
+                document.getElementById('cd-seconds').textContent = '00';
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // 2. Bilingual Toggle (English / Tamil)
+        function setLanguage(lang) {
+            const btnEn = document.getElementById('btnEn');
+            const btnTa = document.getElementById('btnTa');
+            const elements = document.querySelectorAll('[data-en][data-ta]');
+
+            elements.forEach(el => {
+                el.innerHTML = el.getAttribute('data-' + lang);
+                if (lang === 'ta') {
+                    el.classList.add('lang-ta');
+                } else {
+                    el.classList.remove('lang-ta');
+                }
+            });
+
+            if (lang === 'en') {
+                btnEn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all bg-maroon text-gold-light';
+                btnTa.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold font-tamil transition-all text-maroon hover:bg-maroon/10';
+            } else {
+                btnTa.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold font-tamil transition-all bg-maroon text-gold-light';
+                btnEn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all text-maroon hover:bg-maroon/10';
+            }
+        }
+
+        // 3. Background Music Toggle (Muted by default)
+        const bgMusic = document.getElementById('bgMusic');
+        const musicIcon = document.getElementById('musicIcon');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (!isPlaying) {
+                bgMusic.play().then(() => {
+                    isPlaying = true;
+                    musicIcon.className = 'fa-solid fa-volume-high text-lg';
+                }).catch(() => {
+                    alert('Please add a valid MP3 file path (assets/wedding-instrumental.mp3) to enable background music.');
+                });
+            } else {
+                bgMusic.pause();
+                isPlaying = false;
+                musicIcon.className = 'fa-solid fa-volume-xmark text-lg';
+            }
+        }
+    </script>
+</body>
+</html>
