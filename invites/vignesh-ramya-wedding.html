@@ -79,6 +79,15 @@
             color: transparent;
             animation: foilShine 6s linear infinite;
         }
+        .script-name {
+            display: inline-block;
+            padding-top: 0.24em;
+            padding-bottom: 0.14em;
+            padding-left: 0.08em;
+            padding-right: 0.08em;
+            line-height: 1.25;
+            transform: translateY(4px);
+        }
         @keyframes foilShine {
             0% { background-position: 0% center; }
             100% { background-position: 200% center; }
@@ -179,25 +188,29 @@
                 With the divine blessings of Almighty &amp; Elders
             </p>
 
-            <div class="flex items-center justify-center gap-3 mb-5">
+            <div class="flex items-center justify-center gap-3 mb-4">
                 <span class="h-[1px] w-14 bg-gradient-to-r from-transparent to-gold/80"></span>
                 <i class="fa-solid fa-gem text-gold text-xs"></i>
                 <span class="h-[1px] w-14 bg-gradient-to-l from-transparent to-gold/80"></span>
             </div>
 
-            <!-- Couple Names -->
-            <h1 class="font-script text-6xl sm:text-7xl md:text-8xl gold-foil py-1 leading-none" data-en="Vignesh" data-ta="விக்னேஷ்">
-                Vignesh
-            </h1>
+            <!-- Couple Names (Top padding added so capital swirl never clips) -->
+            <div>
+                <h1 class="font-script script-name text-6xl sm:text-7xl md:text-8xl gold-foil" data-en="Vignesh" data-ta="விக்னேஷ்">
+                    Vignesh
+                </h1>
+            </div>
 
-            <div class="font-serif italic text-2xl sm:text-3xl text-gold/90 my-2">&amp;</div>
+            <div class="font-serif italic text-2xl sm:text-3xl text-gold/90 my-1">&amp;</div>
 
-            <h1 class="font-script text-6xl sm:text-7xl md:text-8xl gold-foil py-1 leading-none" data-en="Ramya" data-ta="ரம்யா">
-                Ramya
-            </h1>
+            <div>
+                <h1 class="font-script script-name text-6xl sm:text-7xl md:text-8xl gold-foil" data-en="Ramya" data-ta="ரம்யா">
+                    Ramya
+                </h1>
+            </div>
 
             <!-- Invitation Line -->
-            <p class="font-serif italic text-lg sm:text-xl text-ivory/90 mt-6 mb-7 max-w-md mx-auto leading-relaxed"
+            <p class="font-serif italic text-lg sm:text-xl text-ivory/90 mt-5 mb-7 max-w-md mx-auto leading-relaxed"
                data-en="“Two hearts, one promise forever — we warmly invite you and your family to bless us on our auspicious wedding.”"
                data-ta="“இரு இதயங்கள், ஒரே பயணம் — எங்கள் திருமண வரவேற்பு மற்றும் சுபமுகூர்த்த வைபவங்களில் கலந்து கொண்டு வாழ்த்தி அருளுங்கள்.”">
                 “Two hearts, one promise forever — we warmly invite you and your family to bless us on our auspicious wedding.”
@@ -273,18 +286,17 @@
         </div>
 
         <div id="invitationScrollBox" class="royal-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
-            <!-- Top Gold Accent Bar -->
             <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-plum via-gold-bright to-plum"></div>
 
             <div class="grid md:grid-cols-2 gap-6 sm:gap-8">
                 <!-- Groom -->
                 <div class="p-5 sm:p-6 rounded-2xl bg-ivory/90 border border-gold/35">
-                    <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center justify-between mb-1">
                         <span class="text-[11px] uppercase tracking-[0.2em] text-gold-antique font-bold" data-en="Groom" data-ta="மணமகன்">Groom</span>
                         <i class="fa-solid fa-mars text-plum/40"></i>
                     </div>
-                    <h3 class="font-script text-4xl sm:text-5xl text-plum" data-en="Vignesh" data-ta="விக்னேஷ்">Vignesh</h3>
-                    <p class="font-serif text-lg text-plum-deep/90 mt-2 leading-snug"
+                    <h3 class="font-script script-name text-4xl sm:text-5xl text-plum" data-en="Vignesh" data-ta="விக்னேஷ்">Vignesh</h3>
+                    <p class="font-serif text-lg text-plum-deep/90 mt-1 leading-snug"
                        data-en="Son of Mr. K. Dhayalan &amp; Mrs. D. Malar"
                        data-ta="திரு. K. தயாளன் – திருமதி. D. மலர் அவர்களின் இளைய குமாரர்">
                         Son of Mr. K. Dhayalan &amp; Mrs. D. Malar
@@ -298,12 +310,12 @@
 
                 <!-- Bride -->
                 <div class="p-5 sm:p-6 rounded-2xl bg-ivory/90 border border-gold/35">
-                    <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center justify-between mb-1">
                         <span class="text-[11px] uppercase tracking-[0.2em] text-gold-antique font-bold" data-en="Bride" data-ta="மணமகள்">Bride</span>
                         <i class="fa-solid fa-venus text-plum/40"></i>
                     </div>
-                    <h3 class="font-script text-4xl sm:text-5xl text-plum" data-en="Ramya" data-ta="ரம்யா">Ramya</h3>
-                    <p class="font-serif text-lg text-plum-deep/90 mt-2 leading-snug"
+                    <h3 class="font-script script-name text-4xl sm:text-5xl text-plum" data-en="Ramya" data-ta="ரம்யா">Ramya</h3>
+                    <p class="font-serif text-lg text-plum-deep/90 mt-1 leading-snug"
                        data-en="Daughter of Mr. L. Mani &amp; Mrs. M. Alamelu"
                        data-ta="திரு. L. மணி – திருமதி. M. அலமேலு அவர்களின் புதல்வி">
                         Daughter of Mr. L. Mani &amp; Mrs. M. Alamelu
@@ -316,7 +328,6 @@
                 </div>
             </div>
 
-            <!-- Engagement Note & Travel Info -->
             <div class="mt-7 pt-5 border-t border-gold/30 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs sm:text-sm text-plum-deep/85">
                 <div class="inline-flex items-center gap-2">
                     <span class="w-6 h-6 rounded-full bg-gold/20 text-gold-antique flex items-center justify-center">
@@ -434,7 +445,7 @@
         </div>
     </section>
 
-    <!-- GALLERY SECTION (Ready for freeimage.host links) -->
+    <!-- AUTO-SCROLL GALLERY CAROUSEL -->
     <section id="gallery" class="py-16 px-5 bg-plum/[0.03] border-y border-gold/25">
         <div class="max-w-4xl mx-auto">
             <div class="text-center mb-10">
@@ -447,31 +458,57 @@
                 <div class="w-24 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mt-3"></div>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
-                <!-- Paste your freeimage.host direct link inside src="..." -->
-                <div class="aspect-[4/5] rounded-2xl bg-white border border-dashed border-gold/75 shadow-sm overflow-hidden flex flex-col items-center justify-center text-center p-4 text-plum-deep/65">
-                    <img src="" alt="Engagement Photo 1" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
-                    <div class="flex flex-col items-center">
-                        <i class="fa-regular fa-image text-3xl text-gold-antique/75 mb-2"></i>
-                        <span class="text-xs font-medium" data-en="Photo 1 (freeimage.host)" data-ta="புகைப்படம் 1">Photo 1 (freeimage.host)</span>
+            <div class="relative max-w-md sm:max-w-lg mx-auto">
+                <div class="overflow-hidden rounded-3xl royal-card border border-gold/55 shadow-2xl">
+                    <div id="galleryTrack" class="flex transition-transform duration-700 ease-out">
+                        <div class="w-full shrink-0 aspect-[4/5] bg-gradient-to-b from-plum-deep/5 to-plum/10 flex flex-col items-center justify-center relative">
+                            <img src="" alt="Engagement Photo 1" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
+                            <div class="flex flex-col items-center text-plum-deep/65 p-6 text-center">
+                                <i class="fa-regular fa-image text-4xl text-gold-antique/80 mb-3"></i>
+                                <span class="text-sm font-medium" data-en="Engagement Moment 1" data-ta="நிச்சயதார்த்த தருணம் 1">Engagement Moment 1</span>
+                                <span class="text-[11px] opacity-70 mt-1">Paste freeimage.host link in src</span>
+                            </div>
+                        </div>
+
+                        <div class="w-full shrink-0 aspect-[4/5] bg-gradient-to-b from-plum-deep/5 to-plum/10 flex flex-col items-center justify-center relative">
+                            <img src="" alt="Couple Portrait" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
+                            <div class="flex flex-col items-center text-plum-deep/65 p-6 text-center">
+                                <i class="fa-regular fa-image text-4xl text-gold-antique/80 mb-3"></i>
+                                <span class="text-sm font-medium" data-en="Couple Portrait" data-ta="ஜோடி புகைப்படம்">Couple Portrait</span>
+                                <span class="text-[11px] opacity-70 mt-1">Paste freeimage.host link in src</span>
+                            </div>
+                        </div>
+
+                        <div class="w-full shrink-0 aspect-[4/5] bg-gradient-to-b from-plum-deep/5 to-plum/10 flex flex-col items-center justify-center relative">
+                            <img src="" alt="Ring Exchange" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
+                            <div class="flex flex-col items-center text-plum-deep/65 p-6 text-center">
+                                <i class="fa-regular fa-image text-4xl text-gold-antique/80 mb-3"></i>
+                                <span class="text-sm font-medium" data-en="Ring Exchange" data-ta="மோதிரம் மாற்றும் தருணம்">Ring Exchange</span>
+                                <span class="text-[11px] opacity-70 mt-1">Paste freeimage.host link in src</span>
+                            </div>
+                        </div>
+
+                        <div class="w-full shrink-0 aspect-[4/5] bg-gradient-to-b from-plum-deep/5 to-plum/10 flex flex-col items-center justify-center relative">
+                            <img src="" alt="Family Blessing" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
+                            <div class="flex flex-col items-center text-plum-deep/65 p-6 text-center">
+                                <i class="fa-regular fa-image text-4xl text-gold-antique/80 mb-3"></i>
+                                <span class="text-sm font-medium" data-en="Family Moments" data-ta="குடும்ப தருணங்கள்">Family Moments</span>
+                                <span class="text-[11px] opacity-70 mt-1">Paste freeimage.host link in src</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="aspect-[4/5] rounded-2xl bg-white border border-dashed border-gold/75 shadow-sm overflow-hidden flex flex-col items-center justify-center text-center p-4 text-plum-deep/65">
-                    <img src="" alt="Couple Portrait" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
-                    <div class="flex flex-col items-center">
-                        <i class="fa-regular fa-image text-3xl text-gold-antique/75 mb-2"></i>
-                        <span class="text-xs font-medium" data-en="Photo 2 (freeimage.host)" data-ta="புகைப்படம் 2">Photo 2 (freeimage.host)</span>
-                    </div>
-                </div>
+                <button onclick="moveSlide(-1)" aria-label="Previous Photo"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-plum-deep/75 text-gold border border-gold/50 flex items-center justify-center hover:bg-plum-deep transition-all">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+                <button onclick="moveSlide(1)" aria-label="Next Photo"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-plum-deep/75 text-gold border border-gold/50 flex items-center justify-center hover:bg-plum-deep transition-all">
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
 
-                <div class="aspect-[4/5] rounded-2xl bg-white border border-dashed border-gold/75 shadow-sm overflow-hidden flex flex-col items-center justify-center text-center p-4 text-plum-deep/65 col-span-2 md:col-span-1">
-                    <img src="" alt="Engagement Moment" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
-                    <div class="flex flex-col items-center">
-                        <i class="fa-regular fa-image text-3xl text-gold-antique/75 mb-2"></i>
-                        <span class="text-xs font-medium" data-en="Photo 3 (freeimage.host)" data-ta="புகைப்படம் 3">Photo 3 (freeimage.host)</span>
-                    </div>
-                </div>
+                <div id="galleryDots" class="flex items-center justify-center gap-2 mt-4"></div>
             </div>
         </div>
     </section>
@@ -506,7 +543,7 @@
 
     <!-- STANDALONE ROYAL FOOTER -->
     <footer data-wedding-footer="true" class="py-10 px-5 bg-plum-deep text-center text-gold-champagne/85 border-t border-gold/35">
-        <p class="font-script text-4xl gold-foil mb-1" data-en="Vignesh &amp; Ramya" data-ta="விக்னேஷ் &amp; ரம்யா">Vignesh &amp; Ramya</p>
+        <p class="font-script script-name text-4xl gold-foil mb-1" data-en="Vignesh &amp; Ramya" data-ta="விக்னேஷ் &amp; ரம்யா">Vignesh &amp; Ramya</p>
         <p class="text-xs tracking-[0.25em] uppercase text-gold/80">8.2.2027</p>
         <p class="text-[11px] text-ivory/55 mt-3" data-en="With love &amp; gratitude from both families" data-ta="இரு வீட்டாரின் அன்பும் நன்றியும்">
             With love &amp; gratitude from both families
@@ -613,74 +650,51 @@
                 musicIcon.className = 'fa-solid fa-volume-xmark text-base';
             }
         }
+
+        // 5. Auto-Scroll Gallery Carousel
+        const track = document.getElementById('galleryTrack');
+        const dotsWrap = document.getElementById('galleryDots');
+        const totalSlides = track ? track.children.length : 0;
+        let currentSlide = 0;
+        let autoSlideTimer;
+
+        function renderDots() {
+            if (!dotsWrap) return;
+            dotsWrap.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('button');
+                dot.className = i === currentSlide
+                    ? 'w-6 h-2 rounded-full bg-plum transition-all'
+                    : 'w-2 h-2 rounded-full bg-gold/50 hover:bg-gold transition-all';
+                dot.onclick = () => goToSlide(i);
+                dotsWrap.appendChild(dot);
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = (index + totalSlides) % totalSlides;
+            track.style.transform = `translateX(-${currentSlide * 100}%)`;
+            renderDots();
+            resetAutoSlide();
+        }
+
+        function moveSlide(step) {
+            goToSlide(currentSlide + step);
+        }
+
+        function resetAutoSlide() {
+            clearInterval(autoSlideTimer);
+            autoSlideTimer = setInterval(() => {
+                currentSlide = (currentSlide + 1) % totalSlides;
+                track.style.transform = `translateX(-${currentSlide * 100}%)`;
+                renderDots();
+            }, 3500);
+        }
+
+        if (track && totalSlides > 0) {
+            renderDots();
+            resetAutoSlide();
+        }
     </script>
-<footer>
-  <div class="ft-grid">
-    <div>
-      <div class="logo" style="gap:10px">
-        <div class="logo-box"><img src="/Logo.png" alt="UMM" style="width:36px;height:36px;border-radius:8px;object-fit:cover" onerror="this.parentElement.innerHTML='₹'"></div>
-        <div class="ft-logo-name">Universal <span>Money</span> Mart</div>
-      </div>
-      <p class="ft-desc">Tamil Finance Education & Business Compliance. SIP, Tax, GST, Documentation & Free Investment Consultation — Vignesh Dhayalan & Ramya, Bangalore.</p>
-      <div class="ft-badges">
-        <span class="ft-badge">AMFI MFD</span>
-        <span class="ft-badge">ARN 288927</span>
-        <span class="ft-badge">EUIN E543710</span>
-        <span class="ft-badge">GST 29BWRPV6671C1ZQ</span>
-        <span class="ft-badge">Bangalore</span>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Finance Guides</div>
-      <div class="ft-links">
-        <a href="/blog/what-is-mutual-fund.html">Mutual Fund Basics</a>
-        <a href="/blog/what-is-sip.html">SIP Guide</a>
-        <a href="/blog/new-vs-old-tax-regime.html">New vs Old Tax Regime</a>
-        <a href="/blog/epf-vs-ppf-difference.html">EPF vs PPF</a>
-        <a href="/blog/credit-score-guide.html">Credit Score 750+</a>
-        <a href="/blog/index.html" style="color:var(--gold)">→ All Articles</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Tools & Services</div>
-      <div class="ft-links">
-        <a href="/tools/nism-series-va-mock-test.html">NISM V-A Mock Test</a>
-        <a href="/daily-quiz.html">🧠 Daily Finance Quiz</a>
-        <a href="/gold-rate-today.html">🥇 Gold Rate Today</a>
-        <a href="/tools/irdai-ic38-mock-test.html">IRDAI IC38 Mock Test</a>
-        <a href="/tools/sip-calculator.html">SIP Calculator</a>
-        <a href="/tools/fd-calculator.html">FD Calculator</a>
-        <a href="/tools/rd-calculator.html">RD Calculator</a>
-        <a href="/tools/budget-calculator.html">Budget Planner</a>
-        <a href="#consultation" style="color:var(--green)">🎯 Free Consultation</a>
-        <a href="/prompt-library.html">AI Prompt Library</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Quick Links</div>
-      <div class="ft-links">
-        <a href="/about.html">About Us</a>
-        <a href="/contact.html">Contact Us</a>
-        <a href="/privacy-policy.html">Privacy Policy</a>
-        <a href="/disclaimer.html">Disclaimer</a>
-        <a href="/terms-and-conditions.html">Terms & Rules</a>
-        <a href="https://wa.me/917200752628" target="_blank" rel="noopener" style="color:var(--wa)">💬 WhatsApp</a>
-      </div>
-      <div style="margin-top:20px;padding:14px;background:rgba(255,255,255,.05);border-radius:10px;border:1px solid var(--bdrw)">
-        <div style="font-family:var(--fm);font-size:10px;color:var(--tw3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Disclaimer</div>
-        <div style="font-size:11px;color:var(--tw3);line-height:1.6">Mutual Fund investments are subject to market risks. Universal Money Mart is a private business consultancy and financial services facilitation platform — not a government body or affiliated with any government agency. GST: 29BWRPV6671C1ZQ</div>
-      </div>
-    </div>
-  </div>
-  <div class="ft-bottom">
-    <div class="ft-copy">© 2024–2026 Universal Money Mart · Vignesh Dhayalan & Ramya · ARN 288927 · Bangalore, India</div>
-    <div class="ft-legal">
-      <a href="/privacy-policy.html">Privacy Policy</a>
-      <a href="/disclaimer.html">Disclaimer</a>
-      <a href="/terms-and-conditions.html">Terms & Rules</a>
-      <a href="/contact.html">Contact</a>
-    </div>
-  </div>
-</footer>
 </body>
 </html>
