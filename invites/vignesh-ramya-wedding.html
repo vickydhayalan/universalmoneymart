@@ -10,9 +10,10 @@
     <meta property="og:description" content="Reception on 07.02.2027 at SMS Mahal & Muhurtham on 08.02.2027 at Arulmigu Sri Murugan Temple, R. Kunnathur.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://universalmoneymart.com/invites/vignesh-ramya-wedding.html">
-    <meta property="og:image" content="https://freeimage.host/i/oALJ9uR">
+    <!-- Replace with direct iili.io / image URL once copied from freeimage.host -->
+    <meta property="og:image" content="https://universalmoneymart.com/invites/preview-image.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#2D0A31">
+    <meta name="theme-color" content="#220526">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -61,28 +62,28 @@
             background-color: #FDF9F3;
             color: #220526;
             background-image:
-                radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.11), transparent 35%),
-                radial-gradient(circle at 85% 30%, rgba(82, 20, 89, 0.06), transparent 40%),
+                radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 30%, rgba(82, 20, 89, 0.07), transparent 40%),
                 radial-gradient(rgba(168, 127, 25, 0.14) 1px, transparent 1px);
             background-size: 100% 100%, 100% 100%, 26px 26px;
         }
-        /* Finger Touch / Pointer Glow Aura */
-        #touchGlow {
+        /* Mouse & Finger Touch Glow Aura */
+        #cursorGlow {
             position: fixed;
             top: 0;
             left: 0;
-            width: 240px;
-            height: 240px;
+            width: 280px;
+            height: 280px;
             border-radius: 9999px;
             pointer-events: none;
             z-index: 40;
             opacity: 0;
             transform: translate(-50%, -50%) scale(0.75);
-            background: radial-gradient(circle, rgba(244, 213, 114, 0.34) 0%, rgba(212, 175, 55, 0.16) 42%, rgba(106, 29, 115, 0.08) 65%, transparent 75%);
-            filter: blur(10px);
-            transition: opacity 0.25s ease, transform 0.12s ease-out;
+            background: radial-gradient(circle, rgba(244, 213, 114, 0.38) 0%, rgba(212, 175, 55, 0.18) 42%, rgba(106, 29, 115, 0.08) 65%, transparent 75%);
+            filter: blur(12px);
+            transition: opacity 0.25s ease, transform 0.1s ease-out;
         }
-        #touchGlow.active {
+        #cursorGlow.active {
             opacity: 1;
             transform: translate(-50%, -50%) scale(1);
         }
@@ -146,8 +147,47 @@
 </head>
 <body class="antialiased selection:bg-gold/30 selection:text-plum-deep overflow-x-hidden">
 
-    <!-- Finger Touch / Scroll Glow Element -->
-    <div id="touchGlow" aria-hidden="true"></div>
+    <!-- TAP TO OPEN INVITATION OVERLAY (Triggers Background MP3 Audio on Tap) -->
+    <div id="openOverlay"
+         class="fixed inset-0 z-[60] bg-gradient-to-b from-plum-deep via-plum to-plum-deep text-ivory flex flex-col items-center justify-center px-6 text-center transition-all duration-700">
+        <svg class="absolute w-[520px] h-[520px] text-gold/10 mandala-spin pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.6">
+            <circle cx="100" cy="100" r="95" stroke-dasharray="3 3"/>
+            <circle cx="100" cy="100" r="78"/>
+            <path d="M100 5 L115 40 L150 25 L135 60 L175 60 L145 85 L180 100 L145 115 L175 140 L135 140 L150 175 L115 160 L100 195 L85 160 L50 175 L65 140 L25 140 L55 115 L20 100 L55 85 L25 60 L65 60 L50 25 L85 40 Z"/>
+        </svg>
+
+        <div class="relative z-10 max-w-md mx-auto">
+            <div class="w-20 h-20 mx-auto rounded-full border border-gold/70 bg-plum-royal/70 flex items-center justify-center font-display text-xl text-gold shadow-2xl mb-4">
+                V &amp; R
+            </div>
+            <p class="text-[11px] uppercase tracking-[0.26em] text-gold-champagne/85 mb-2"
+               data-en="Wedding Invitation" data-ta="திருமண அழைப்பிதழ்">
+                Wedding Invitation
+            </p>
+            <h2 class="font-script script-name text-5xl sm:text-6xl gold-foil mb-2" data-en="Vignesh &amp; Ramya" data-ta="விக்னேஷ் &amp; ரம்யா">
+                Vignesh &amp; Ramya
+            </h2>
+            <p class="font-serif italic text-ivory/85 text-lg mb-8"
+               data-en="07 &amp; 08 February 2027 • R. Kunnathur"
+               data-ta="07 &amp; 08 பிப்ரவரி 2027 • R. குன்னத்தூர்">
+                07 &amp; 08 February 2027 • R. Kunnathur
+            </p>
+
+            <button onclick="openInvitation()"
+                class="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-gold via-gold-bright to-gold text-plum-deep font-bold text-sm tracking-wide shadow-[0_0_30px_rgba(244,213,114,0.4)] hover:scale-105 transition-transform">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <span data-en="Tap to Open Invitation" data-ta="அழைப்பிதழை திறக்க தட்டவும்">Tap to Open Invitation</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Direct MP3 Audio Element (Upload song.mp3 inside invites/ and set src="song.mp3") -->
+    <audio id="bgAudio" loop preload="auto">
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Mouse & Finger Touch Glow Element -->
+    <div id="cursorGlow" aria-hidden="true"></div>
 
     <!-- Top Floating Language Switcher -->
     <div class="fixed top-4 right-4 z-50 flex items-center gap-1 bg-plum-deep/85 backdrop-blur-md border border-gold/50 rounded-full p-1 shadow-xl">
@@ -159,12 +199,11 @@
         </button>
     </div>
 
-    <!-- Bottom Left Song Button -->
-    <a href="https://youtu.be/6A-Amn5fK58?si=kToOQQDo3uNMaPxU" target="_blank" rel="noopener noreferrer"
-       aria-label="Play Wedding Song on YouTube"
-       class="fixed bottom-5 left-5 z-50 w-12 h-12 rounded-full bg-plum-deep/95 text-gold border border-gold/70 shadow-2xl flex items-center justify-center hover:bg-plum-royal transition-all">
-        <i class="fa-solid fa-music text-base"></i>
-    </a>
+    <!-- Bottom Left Audio / YouTube Song Button -->
+    <button id="audioToggleBtn" onclick="toggleBackgroundAudio()" aria-label="Toggle Music"
+        class="fixed bottom-5 left-5 z-50 w-12 h-12 rounded-full bg-plum-deep/95 text-gold border border-gold/70 shadow-2xl flex items-center justify-center hover:bg-plum-royal transition-all">
+        <i id="audioToggleIcon" class="fa-solid fa-music text-base"></i>
+    </button>
 
     <!-- Bottom Right WhatsApp Quick Button -->
     <a href="https://wa.me/917200752628?text=Hi%20Vignesh%20%26%20Ramya!%20Warmest%20congratulations%20on%20your%20wedding!%20%F0%9F%92%90"
@@ -191,7 +230,6 @@
 
         <!-- Ornate Arch Container -->
         <div class="relative z-10 w-full max-w-2xl mx-auto arch-frame border border-gold/40 bg-plum-deep/45 backdrop-blur-[2px] px-6 sm:px-12 py-14 sm:py-16 shadow-[0_0_80px_rgba(212,175,55,0.12)]">
-            <!-- Monogram Crest -->
             <div class="inline-flex items-center justify-center w-16 h-16 rounded-full border border-gold/60 bg-plum-royal/70 text-gold font-display text-lg tracking-wider shadow-inner mb-3">
                 V &amp; R
             </div>
@@ -227,14 +265,12 @@
                 </h1>
             </div>
 
-            <!-- Invitation Line -->
             <p class="font-serif italic text-lg sm:text-xl text-ivory/90 mt-5 mb-7 max-w-md mx-auto leading-relaxed"
                data-en="“Two hearts, one promise forever — we warmly invite you and your family to bless us on our auspicious wedding.”"
                data-ta="“இரு இதயங்கள், ஒரே பயணம் — எங்கள் திருமண வரவேற்பு மற்றும் சுபமுகூர்த்த வைபவங்களில் கலந்து கொண்டு வாழ்த்தி அருளுங்கள்.”">
                 “Two hearts, one promise forever — we warmly invite you and your family to bless us on our auspicious wedding.”
             </p>
 
-            <!-- Dates Pill -->
             <div class="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full border border-gold/65 bg-plum-royal/60 text-gold-bright text-xs sm:text-sm font-semibold tracking-[0.16em] uppercase mb-8">
                 <i class="fa-regular fa-calendar-heart text-gold"></i>
                 <span data-en="07 &amp; 08 February 2027" data-ta="பிப்ரவரி 07 &amp; 08, 2027">07 &amp; 08 February 2027</span>
@@ -260,7 +296,7 @@
                 </div>
             </div>
 
-            <!-- Hero CTAs: Default Save the Date = Reception (07.02.2027) + Muhurtham option -->
+            <!-- Hero CTAs: Default Save the Date = Reception (07.02.2027) -->
             <div class="flex flex-wrap items-center justify-center gap-3">
                 <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Vignesh+%26+Ramya+Wedding+Reception&dates=20270207T123000Z/20270207T153000Z&details=Reception+at+SMS+Mahal%2C+R.+Kunnathur%2C+Polur.+Map%3A+https%3A%2F%2Fmaps.app.goo.gl%2FFX4ZZouoLZtwcPm37&location=https://maps.app.goo.gl/FX4ZZouoLZtwcPm37"
                    target="_blank" rel="noopener noreferrer"
@@ -287,7 +323,7 @@
         </div>
     </header>
 
-    <!-- FAMILY & STORY SCROLL SECTION -->
+    <!-- FAMILY & INVITATION CARD -->
     <section class="py-16 px-5 max-w-4xl mx-auto">
         <div class="text-center mb-8">
             <p class="text-[11px] uppercase tracking-[0.28em] text-gold-antique font-semibold mb-1" data-en="Union of Two Families" data-ta="இரு குடும்பங்களின் சங்கமம்">
@@ -315,7 +351,6 @@
             <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-plum via-gold-bright to-plum"></div>
 
             <div class="grid md:grid-cols-2 gap-6 sm:gap-8">
-                <!-- Groom -->
                 <div class="p-5 sm:p-6 rounded-2xl bg-ivory/90 border border-gold/35">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-[11px] uppercase tracking-[0.2em] text-gold-antique font-bold" data-en="Groom" data-ta="மணமகன்">Groom</span>
@@ -334,7 +369,6 @@
                     </p>
                 </div>
 
-                <!-- Bride -->
                 <div class="p-5 sm:p-6 rounded-2xl bg-ivory/90 border border-gold/35">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-[11px] uppercase tracking-[0.2em] text-gold-antique font-bold" data-en="Bride" data-ta="மணமகள்">Bride</span>
@@ -363,10 +397,10 @@
                         Engagement blessed on 04.12.2026 at Tiruverkadu, Chennai
                     </span>
                 </div>
-                <div class="text-xs text-plum-deep/70"
-                     data-en="Bus Route: Arni – Polur Rd • Alight: R. Kunnathur Koot Road"
+                <div class="text-xs text-plum-deep/75 font-medium"
+                     data-en="Route: Arni – Polur Rd • Alight: R. Kunnathur Koot Road"
                      data-ta="பஸ் ரூட்: ஆரணி – போளூர் ரோடு • R. குன்னத்தூர் கூட்ரோடு">
-                    Bus Route: Arni – Polur Rd • Alight: R. Kunnathur Koot Road
+                    Route: Arni – Polur Rd • Alight: R. Kunnathur Koot Road
                 </div>
             </div>
         </div>
@@ -389,7 +423,11 @@
             <div class="royal-card rounded-3xl p-7 sm:p-8 text-center flex flex-col justify-between relative overflow-hidden">
                 <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-plum-royal via-gold-bright to-plum-royal"></div>
                 <div>
-                    <div class="w-16 h-16 mx-auto rounded-2xl rotate-3 bg-plum/5 border border-gold/50 flex items-center justify-center text-plum text-2xl mb-5">
+                    <span class="inline-block px-3 py-1 rounded-full bg-gold/15 text-gold-antique text-[10px] font-bold uppercase tracking-widest mb-3"
+                          data-en="Evening Celebration • Traditional Silk" data-ta="மாலை வரவேற்பு">
+                        Evening Celebration • Traditional Silk
+                    </span>
+                    <div class="w-16 h-16 mx-auto rounded-2xl rotate-3 bg-plum/5 border border-gold/50 flex items-center justify-center text-plum text-2xl mb-4">
                         <i class="fa-solid fa-champagne-glasses -rotate-3"></i>
                     </div>
                     <h3 class="font-display text-xl sm:text-2xl font-bold text-plum-deep mb-1" data-en="Wedding Reception" data-ta="திருமண வரவேற்பு">
@@ -418,12 +456,19 @@
                         <i class="fa-solid fa-map-location-dot"></i>
                         <span data-en="SMS Mahal Directions" data-ta="SMS மஹால் வழித்தடம்">SMS Mahal Directions</span>
                     </a>
-                    <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Vignesh+%26+Ramya+Wedding+Reception&dates=20270207T123000Z/20270207T153000Z&details=Reception+at+SMS+Mahal%2C+R.+Kunnathur%2C+Polur.+Map%3A+https%3A%2F%2Fmaps.app.goo.gl%2FFX4ZZouoLZtwcPm37&location=https://maps.app.goo.gl/FX4ZZouoLZtwcPm37"
-                       target="_blank" rel="noopener noreferrer"
-                       class="inline-flex items-center justify-center gap-1.5 text-xs text-plum-deep/75 hover:text-plum underline">
-                        <i class="fa-regular fa-calendar-plus"></i>
-                        <span data-en="Add Reception to Calendar" data-ta="வரவேற்பை Calendar-ல் சேர்க்க">Add Reception to Calendar</span>
-                    </a>
+                    <div class="flex items-center justify-center gap-4 text-xs">
+                        <button onclick="copyText('SMS Mahal, R. Kunnathur, Polur - https://maps.app.goo.gl/FX4ZZouoLZtwcPm37', this)"
+                                class="text-plum-deep/75 hover:text-plum underline inline-flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i>
+                            <span data-en="Copy Address" data-ta="முகவரியை நகலெடுக்க">Copy Address</span>
+                        </button>
+                        <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Vignesh+%26+Ramya+Wedding+Reception&dates=20270207T123000Z/20270207T153000Z&details=Reception+at+SMS+Mahal%2C+R.+Kunnathur%2C+Polur.+Map%3A+https%3A%2F%2Fmaps.app.goo.gl%2FFX4ZZouoLZtwcPm37&location=https://maps.app.goo.gl/FX4ZZouoLZtwcPm37"
+                           target="_blank" rel="noopener noreferrer"
+                           class="text-plum-deep/75 hover:text-plum underline inline-flex items-center gap-1">
+                            <i class="fa-regular fa-calendar-plus"></i>
+                            <span data-en="Calendar" data-ta="Calendar">Calendar</span>
+                        </a>
+                    </div>
                 </div>
             </div>
 
@@ -431,7 +476,11 @@
             <div class="royal-card rounded-3xl p-7 sm:p-8 text-center flex flex-col justify-between relative overflow-hidden">
                 <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-gold-bright via-plum-royal to-gold-bright"></div>
                 <div>
-                    <div class="w-16 h-16 mx-auto rounded-2xl -rotate-3 bg-plum/5 border border-gold/50 flex items-center justify-center text-plum text-2xl mb-5">
+                    <span class="inline-block px-3 py-1 rounded-full bg-gold/15 text-gold-antique text-[10px] font-bold uppercase tracking-widest mb-3"
+                          data-en="Sacred Morning • Temple Blessing" data-ta="காலை சுபமுகூர்த்தம்">
+                        Sacred Morning • Temple Blessing
+                    </span>
+                    <div class="w-16 h-16 mx-auto rounded-2xl -rotate-3 bg-plum/5 border border-gold/50 flex items-center justify-center text-plum text-2xl mb-4">
                         <i class="fa-solid fa-heart rotate-3"></i>
                     </div>
                     <h3 class="font-display text-xl sm:text-2xl font-bold text-plum-deep mb-1" data-en="Suba Muhurtham" data-ta="சுபமுகூர்த்தம்">
@@ -460,12 +509,19 @@
                         <i class="fa-solid fa-map-location-dot"></i>
                         <span data-en="Murugan Temple Directions" data-ta="முருகன் கோவில் வழித்தடம்">Murugan Temple Directions</span>
                     </a>
-                    <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Vignesh+%26+Ramya+Muhurtham&dates=20270208T000000Z/20270208T020000Z&details=Muhurtham+at+Arulmigu+Sri+Murugan+Temple%2C+R.+Kunnathur.+Map%3A+https%3A%2F%2Fmaps.app.goo.gl%2FwHcrD8k9tEshW9HZ7&location=https://maps.app.goo.gl/wHcrD8k9tEshW9HZ7"
-                       target="_blank" rel="noopener noreferrer"
-                       class="inline-flex items-center justify-center gap-1.5 text-xs text-plum-deep/75 hover:text-plum underline">
-                        <i class="fa-regular fa-calendar-plus"></i>
-                        <span data-en="Add Muhurtham to Calendar" data-ta="முகூர்த்தத்தை Calendar-ல் சேர்க்க">Add Muhurtham to Calendar</span>
-                    </a>
+                    <div class="flex items-center justify-center gap-4 text-xs">
+                        <button onclick="copyText('Arulmigu Sri Murugan Temple, R. Kunnathur - https://maps.app.goo.gl/wHcrD8k9tEshW9HZ7', this)"
+                                class="text-plum-deep/75 hover:text-plum underline inline-flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i>
+                            <span data-en="Copy Address" data-ta="முகவரியை நகலெடுக்க">Copy Address</span>
+                        </button>
+                        <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Vignesh+%26+Ramya+Muhurtham&dates=20270208T000000Z/20270208T020000Z&details=Muhurtham+at+Arulmigu+Sri+Murugan+Temple%2C+R.+Kunnathur.+Map%3A+https%3A%2F%2Fmaps.app.goo.gl%2FwHcrD8k9tEshW9HZ7&location=https://maps.app.goo.gl/wHcrD8k9tEshW9HZ7"
+                           target="_blank" rel="noopener noreferrer"
+                           class="text-plum-deep/75 hover:text-plum underline inline-flex items-center gap-1">
+                            <i class="fa-regular fa-calendar-plus"></i>
+                            <span data-en="Calendar" data-ta="Calendar">Calendar</span>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -482,71 +538,83 @@
                     Our Gallery
                 </h2>
                 <div class="w-24 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mt-3"></div>
+                <p class="text-[11px] text-plum-deep/65 mt-2"
+                   data-en="Tip: Replace /i/... links with direct iili.io image URLs from freeimage.host so photos render directly inside frames."
+                   data-ta="குறிப்பு: புகைப்படங்கள் நேரடியாக தெரிய freeimage.host-ல் Direct Link (iili.io) இணைக்கவும்.">
+                    Tip: Replace /i/... links with direct iili.io image URLs from freeimage.host so photos render directly inside frames.
+                </p>
             </div>
 
             <div class="relative max-w-md sm:max-w-lg mx-auto">
                 <div class="overflow-hidden rounded-3xl royal-card border border-gold/55 shadow-2xl">
                     <div id="galleryTrack" class="flex transition-transform duration-700 ease-out">
                         <!-- Slide 1 -->
-                        <div class="w-full shrink-0 aspect-[4/5] bg-plum-deep/5 relative overflow-hidden">
-                            <img src="https://freeimage.host/i/oALJ9uR" alt="Engagement Moment 1" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-                            <div class="hidden w-full h-full flex-col items-center justify-center text-center p-6 text-plum-deep/70">
-                                <i class="fa-regular fa-image text-3xl text-gold-antique mb-2"></i>
-                                <a href="https://freeimage.host/i/oALJ9uR" target="_blank" class="text-xs underline">View Photo 1</a>
+                        <div class="w-full shrink-0 aspect-[4/5] bg-gradient-to-b from-plum-deep/5 to-plum/10 relative overflow-hidden flex items-center justify-center">
+                            <img src="https://freeimage.host/i/oALJ9uR" alt="IMG_20261208_145035" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
+                            <div class="flex flex-col items-center justify-center text-center p-6 text-plum-deep/75">
+                                <i class="fa-regular fa-images text-3xl text-gold-antique mb-2"></i>
+                                <span class="text-xs font-semibold">IMG_20261208_145035.png</span>
+                                <a href="https://freeimage.host/i/oALJ9uR" target="_blank" rel="noopener noreferrer" class="mt-2 px-3 py-1 rounded-full bg-plum text-gold-bright text-[11px]">Open Photo 1</a>
                             </div>
                         </div>
 
                         <!-- Slide 2 -->
-                        <div class="w-full shrink-0 aspect-[4/5] bg-plum-deep/5 relative overflow-hidden">
-                            <img src="https://freeimage.host/i/oALH6TQ" alt="Couple Frame 1" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-                            <div class="hidden w-full h-full flex-col items-center justify-center text-center p-6 text-plum-deep/70">
-                                <i class="fa-regular fa-image text-3xl text-gold-antique mb-2"></i>
-                                <a href="https://freeimage.host/i/oALH6TQ" target="_blank" class="text-xs underline">View Photo 2</a>
+                        <div class="w-full shrink-0 aspect-[4/5] bg-gradient-to-b from-plum-deep/5 to-plum/10 relative overflow-hidden flex items-center justify-center">
+                            <img src="https://freeimage.host/i/oALH6TQ" alt="Picsart_26-12-06_22-27-48-602" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
+                            <div class="flex flex-col items-center justify-center text-center p-6 text-plum-deep/75">
+                                <i class="fa-regular fa-images text-3xl text-gold-antique mb-2"></i>
+                                <span class="text-xs font-semibold">Picsart_26-12-06_22-27-48-602.png</span>
+                                <a href="https://freeimage.host/i/oALH6TQ" target="_blank" rel="noopener noreferrer" class="mt-2 px-3 py-1 rounded-full bg-plum text-gold-bright text-[11px]">Open Photo 2</a>
                             </div>
                         </div>
 
                         <!-- Slide 3 -->
-                        <div class="w-full shrink-0 aspect-[4/5] bg-plum-deep/5 relative overflow-hidden">
-                            <img src="https://freeimage.host/i/oAL3UiB" alt="Couple Frame 2" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-                            <div class="hidden w-full h-full flex-col items-center justify-center text-center p-6 text-plum-deep/70">
-                                <i class="fa-regular fa-image text-3xl text-gold-antique mb-2"></i>
-                                <a href="https://freeimage.host/i/oAL3UiB" target="_blank" class="text-xs underline">View Photo 3</a>
+                        <div class="w-full shrink-0 aspect-[4/5] bg-gradient-to-b from-plum-deep/5 to-plum/10 relative overflow-hidden flex items-center justify-center">
+                            <img src="https://freeimage.host/i/oAL3UiB" alt="Picsart_26-12-06_21-58-33-695" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
+                            <div class="flex flex-col items-center justify-center text-center p-6 text-plum-deep/75">
+                                <i class="fa-regular fa-images text-3xl text-gold-antique mb-2"></i>
+                                <span class="text-xs font-semibold">Picsart_26-12-06_21-58-33-695.jpg</span>
+                                <a href="https://freeimage.host/i/oAL3UiB" target="_blank" rel="noopener noreferrer" class="mt-2 px-3 py-1 rounded-full bg-plum text-gold-bright text-[11px]">Open Photo 3</a>
                             </div>
                         </div>
 
                         <!-- Slide 4 -->
-                        <div class="w-full shrink-0 aspect-[4/5] bg-plum-deep/5 relative overflow-hidden">
-                            <img src="https://freeimage.host/i/oALnOrl" alt="Engagement Moment 2" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-                            <div class="hidden w-full h-full flex-col items-center justify-center text-center p-6 text-plum-deep/70">
-                                <i class="fa-regular fa-image text-3xl text-gold-antique mb-2"></i>
-                                <a href="https://freeimage.host/i/oALnOrl" target="_blank" class="text-xs underline">View Photo 4</a>
+                        <div class="w-full shrink-0 aspect-[4/5] bg-gradient-to-b from-plum-deep/5 to-plum/10 relative overflow-hidden flex items-center justify-center">
+                            <img src="https://freeimage.host/i/oALnOrl" alt="IMG_20261206_214557" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
+                            <div class="flex flex-col items-center justify-center text-center p-6 text-plum-deep/75">
+                                <i class="fa-regular fa-images text-3xl text-gold-antique mb-2"></i>
+                                <span class="text-xs font-semibold">IMG_20261206_214557.png</span>
+                                <a href="https://freeimage.host/i/oALnOrl" target="_blank" rel="noopener noreferrer" class="mt-2 px-3 py-1 rounded-full bg-plum text-gold-bright text-[11px]">Open Photo 4</a>
                             </div>
                         </div>
 
                         <!-- Slide 5 -->
-                        <div class="w-full shrink-0 aspect-[4/5] bg-plum-deep/5 relative overflow-hidden">
-                            <img src="https://freeimage.host/i/oALTtz7" alt="Ramya Portrait 1" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-                            <div class="hidden w-full h-full flex-col items-center justify-center text-center p-6 text-plum-deep/70">
-                                <i class="fa-regular fa-image text-3xl text-gold-antique mb-2"></i>
-                                <a href="https://freeimage.host/i/oALTtz7" target="_blank" class="text-xs underline">View Photo 5</a>
+                        <div class="w-full shrink-0 aspect-[4/5] bg-gradient-to-b from-plum-deep/5 to-plum/10 relative overflow-hidden flex items-center justify-center">
+                            <img src="https://freeimage.host/i/oALTtz7" alt="IMG_20261208_221724" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
+                            <div class="flex flex-col items-center justify-center text-center p-6 text-plum-deep/75">
+                                <i class="fa-regular fa-images text-3xl text-gold-antique mb-2"></i>
+                                <span class="text-xs font-semibold">IMG_20261208_221724.png</span>
+                                <a href="https://freeimage.host/i/oALTtz7" target="_blank" rel="noopener noreferrer" class="mt-2 px-3 py-1 rounded-full bg-plum text-gold-bright text-[11px]">Open Photo 5</a>
                             </div>
                         </div>
 
                         <!-- Slide 6 -->
-                        <div class="w-full shrink-0 aspect-[4/5] bg-plum-deep/5 relative overflow-hidden">
-                            <img src="https://freeimage.host/i/oALA0n1" alt="Ramya Portrait 2" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-                            <div class="hidden w-full h-full flex-col items-center justify-center text-center p-6 text-plum-deep/70">
-                                <i class="fa-regular fa-image text-3xl text-gold-antique mb-2"></i>
-                                <a href="https://freeimage.host/i/oALA0n1" target="_blank" class="text-xs underline">View Photo 6</a>
+                        <div class="w-full shrink-0 aspect-[4/5] bg-gradient-to-b from-plum-deep/5 to-plum/10 relative overflow-hidden flex items-center justify-center">
+                            <img src="https://freeimage.host/i/oALA0n1" alt="IMG_20261208_170512" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
+                            <div class="flex flex-col items-center justify-center text-center p-6 text-plum-deep/75">
+                                <i class="fa-regular fa-images text-3xl text-gold-antique mb-2"></i>
+                                <span class="text-xs font-semibold">IMG_20261208_170512.jpg</span>
+                                <a href="https://freeimage.host/i/oALA0n1" target="_blank" rel="noopener noreferrer" class="mt-2 px-3 py-1 rounded-full bg-plum text-gold-bright text-[11px]">Open Photo 6</a>
                             </div>
                         </div>
 
                         <!-- Slide 7 -->
-                        <div class="w-full shrink-0 aspect-[4/5] bg-plum-deep/5 relative overflow-hidden">
-                            <img src="https://freeimage.host/i/oAL57LP" alt="Ramya Portrait 3" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-                            <div class="hidden w-full h-full flex-col items-center justify-center text-center p-6 text-plum-deep/70">
-                                <i class="fa-regular fa-image text-3xl text-gold-antique mb-2"></i>
-                                <a href="https://freeimage.host/i/oAL57LP" target="_blank" class="text-xs underline">View Photo 7</a>
+                        <div class="w-full shrink-0 aspect-[4/5] bg-gradient-to-b from-plum-deep/5 to-plum/10 relative overflow-hidden flex items-center justify-center">
+                            <img src="https://freeimage.host/i/oAL57LP" alt="IMG_20261208_170336" class="hidden w-full h-full object-cover" onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');">
+                            <div class="flex flex-col items-center justify-center text-center p-6 text-plum-deep/75">
+                                <i class="fa-regular fa-images text-3xl text-gold-antique mb-2"></i>
+                                <span class="text-xs font-semibold">IMG_20261208_170336.jpg</span>
+                                <a href="https://freeimage.host/i/oAL57LP" target="_blank" rel="noopener noreferrer" class="mt-2 px-3 py-1 rounded-full bg-plum text-gold-bright text-[11px]">Open Photo 7</a>
                             </div>
                         </div>
                     </div>
@@ -580,14 +648,22 @@
             Your presence and blessings are our greatest gift. Tap below to send your warm wishes on WhatsApp.
         </p>
 
-        <a href="https://wa.me/917200752628?text=Hi%20Vignesh%20%26%20Ramya!%20Warmest%20congratulations%20on%20your%20wedding.%20We%20will%20be%20happy%20to%20attend%20and%20bless%20you%20both!%20%F0%9F%92%90"
-           target="_blank" rel="noopener noreferrer"
-           class="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-[#25D366] text-white font-semibold text-sm shadow-xl hover:brightness-95 transition-all">
-            <i class="fa-brands fa-whatsapp text-lg"></i>
-            <span data-en="Send Wishes on WhatsApp" data-ta="WhatsApp-ல் வாழ்த்து தெரிவிக்க">Send Wishes on WhatsApp</span>
-        </a>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <a href="https://wa.me/917200752628?text=Hi%20Vignesh%20%26%20Ramya!%20Warmest%20congratulations%20on%20your%20wedding.%20We%20will%20be%20happy%20to%20attend%20and%20bless%20you%20both!%20%F0%9F%92%90"
+               target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#25D366] text-white font-semibold text-sm shadow-xl hover:brightness-95 transition-all">
+                <i class="fa-brands fa-whatsapp text-lg"></i>
+                <span data-en="Send Wishes on WhatsApp" data-ta="WhatsApp-ல் வாழ்த்து தெரிவிக்க">Send Wishes on WhatsApp</span>
+            </a>
 
-        <p class="text-xs text-plum-deep/70 mt-6 tracking-wide"
+            <a href="https://youtu.be/6A-Amn5fK58?si=kToOQQDo3uNMaPxU" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-plum text-gold-bright font-semibold text-sm shadow-md hover:bg-plum-royal transition-all">
+                <i class="fa-brands fa-youtube text-lg"></i>
+                <span data-en="Listen to Our Song" data-ta="எங்கள் பாடல் கேட்க">Listen to Our Song</span>
+            </a>
+        </div>
+
+        <p class="text-xs text-plum-deep/75 mt-6 tracking-wide"
            data-en="Family Contact: 8660301808 • 9343355091"
            data-ta="தொடர்புக்கு: 8660301808 • 9343355091">
             Family Contact: 8660301808 • 9343355091
@@ -613,38 +689,65 @@
         const footerGuard = new MutationObserver(() => removeAutoSyncedFooters());
         footerGuard.observe(document.body, { childList: true, subtree: true });
 
-        // 0.5. Finger Touch / Scroll Glow Follower
-        const touchGlow = document.getElementById('touchGlow');
-        let glowHideTimeout;
+        // 0.5. Mouse & Finger Touch Glow Follower
+        const cursorGlow = document.getElementById('cursorGlow');
+        let glowTimeout;
 
-        function showGlowAt(x, y) {
-            if (!touchGlow) return;
-            touchGlow.style.left = x + 'px';
-            touchGlow.style.top = y + 'px';
-            touchGlow.classList.add('active');
-            clearTimeout(glowHideTimeout);
-            glowHideTimeout = setTimeout(() => {
-                touchGlow.classList.remove('active');
-            }, 900);
+        function triggerGlow(x, y) {
+            if (!cursorGlow) return;
+            cursorGlow.style.left = x + 'px';
+            cursorGlow.style.top = y + 'px';
+            cursorGlow.classList.add('active');
+            clearTimeout(glowTimeout);
+            glowTimeout = setTimeout(() => {
+                cursorGlow.classList.remove('active');
+            }, 1100);
         }
 
+        window.addEventListener('mousemove', (e) => triggerGlow(e.clientX, e.clientY), { passive: true });
+        window.addEventListener('pointermove', (e) => triggerGlow(e.clientX, e.clientY), { passive: true });
         window.addEventListener('touchstart', (e) => {
-            if (e.touches && e.touches[0]) {
-                showGlowAt(e.touches[0].clientX, e.touches[0].clientY);
-            }
+            if (e.touches && e.touches[0]) triggerGlow(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
-
         window.addEventListener('touchmove', (e) => {
-            if (e.touches && e.touches[0]) {
-                showGlowAt(e.touches[0].clientX, e.touches[0].clientY);
-            }
+            if (e.touches && e.touches[0]) triggerGlow(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
 
-        window.addEventListener('pointermove', (e) => {
-            if (e.pointerType === 'touch' || e.pointerType === 'pen') {
-                showGlowAt(e.clientX, e.clientY);
+        // 0.8. Tap to Open Invitation + Background MP3 Trigger
+        const bgAudio = document.getElementById('bgAudio');
+        const audioToggleIcon = document.getElementById('audioToggleIcon');
+        let isAudioPlaying = false;
+
+        function openInvitation() {
+            const overlay = document.getElementById('openOverlay');
+            if (bgAudio) {
+                bgAudio.play().then(() => {
+                    isAudioPlaying = true;
+                    if (audioToggleIcon) audioToggleIcon.className = 'fa-solid fa-volume-high text-base';
+                }).catch(() => {});
             }
-        }, { passive: true });
+            if (overlay) {
+                overlay.style.opacity = '0';
+                overlay.style.pointerEvents = 'none';
+                setTimeout(() => overlay.remove(), 650);
+            }
+        }
+
+        function toggleBackgroundAudio() {
+            if (!bgAudio) return;
+            if (!isAudioPlaying) {
+                bgAudio.play().then(() => {
+                    isAudioPlaying = true;
+                    audioToggleIcon.className = 'fa-solid fa-volume-high text-base';
+                }).catch(() => {
+                    window.open('https://youtu.be/6A-Amn5fK58?si=kToOQQDo3uNMaPxU', '_blank', 'noopener,noreferrer');
+                });
+            } else {
+                bgAudio.pause();
+                isAudioPlaying = false;
+                audioToggleIcon.className = 'fa-solid fa-volume-xmark text-base';
+            }
+        }
 
         // 1. Live Countdown Timer to 8th February 2027, 05:30 AM IST (Muhurtham)
         const weddingDate = new Date('2027-02-08T05:30:00+05:30').getTime();
@@ -713,7 +816,16 @@
             }
         }
 
-        // 4. Auto-Scroll Gallery Carousel
+        // 4. Copy Venue Address Helper
+        function copyText(text, btnEl) {
+            navigator.clipboard.writeText(text).then(() => {
+                const orig = btnEl.innerHTML;
+                btnEl.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                setTimeout(() => { btnEl.innerHTML = orig; }, 1800);
+            }).catch(() => {});
+        }
+
+        // 5. Auto-Scroll Gallery Carousel
         const track = document.getElementById('galleryTrack');
         const dotsWrap = document.getElementById('galleryDots');
         const totalSlides = track ? track.children.length : 0;
@@ -758,73 +870,5 @@
             resetAutoSlide();
         }
     </script>
-<footer>
-  <div class="ft-grid">
-    <div>
-      <div class="logo" style="gap:10px">
-        <div class="logo-box"><img src="/Logo.png" alt="UMM" style="width:36px;height:36px;border-radius:8px;object-fit:cover" onerror="this.parentElement.innerHTML='₹'"></div>
-        <div class="ft-logo-name">Universal <span>Money</span> Mart</div>
-      </div>
-      <p class="ft-desc">Tamil Finance Education & Business Compliance. SIP, Tax, GST, Documentation & Free Investment Consultation — Vignesh Dhayalan & Ramya, Bangalore.</p>
-      <div class="ft-badges">
-        <span class="ft-badge">AMFI MFD</span>
-        <span class="ft-badge">ARN 288927</span>
-        <span class="ft-badge">EUIN E543710</span>
-        <span class="ft-badge">GST 29BWRPV6671C1ZQ</span>
-        <span class="ft-badge">Bangalore</span>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Finance Guides</div>
-      <div class="ft-links">
-        <a href="/blog/what-is-mutual-fund.html">Mutual Fund Basics</a>
-        <a href="/blog/what-is-sip.html">SIP Guide</a>
-        <a href="/blog/new-vs-old-tax-regime.html">New vs Old Tax Regime</a>
-        <a href="/blog/epf-vs-ppf-difference.html">EPF vs PPF</a>
-        <a href="/blog/credit-score-guide.html">Credit Score 750+</a>
-        <a href="/blog/index.html" style="color:var(--gold)">→ All Articles</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Tools & Services</div>
-      <div class="ft-links">
-        <a href="/tools/nism-series-va-mock-test.html">NISM V-A Mock Test</a>
-        <a href="/daily-quiz.html">🧠 Daily Finance Quiz</a>
-        <a href="/gold-rate-today.html">🥇 Gold Rate Today</a>
-        <a href="/tools/irdai-ic38-mock-test.html">IRDAI IC38 Mock Test</a>
-        <a href="/tools/sip-calculator.html">SIP Calculator</a>
-        <a href="/tools/fd-calculator.html">FD Calculator</a>
-        <a href="/tools/rd-calculator.html">RD Calculator</a>
-        <a href="/tools/budget-calculator.html">Budget Planner</a>
-        <a href="#consultation" style="color:var(--green)">🎯 Free Consultation</a>
-        <a href="/prompt-library.html">AI Prompt Library</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Quick Links</div>
-      <div class="ft-links">
-        <a href="/about.html">About Us</a>
-        <a href="/contact.html">Contact Us</a>
-        <a href="/privacy-policy.html">Privacy Policy</a>
-        <a href="/disclaimer.html">Disclaimer</a>
-        <a href="/terms-and-conditions.html">Terms & Rules</a>
-        <a href="https://wa.me/917200752628" target="_blank" rel="noopener" style="color:var(--wa)">💬 WhatsApp</a>
-      </div>
-      <div style="margin-top:20px;padding:14px;background:rgba(255,255,255,.05);border-radius:10px;border:1px solid var(--bdrw)">
-        <div style="font-family:var(--fm);font-size:10px;color:var(--tw3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Disclaimer</div>
-        <div style="font-size:11px;color:var(--tw3);line-height:1.6">Mutual Fund investments are subject to market risks. Universal Money Mart is a private business consultancy and financial services facilitation platform — not a government body or affiliated with any government agency. GST: 29BWRPV6671C1ZQ</div>
-      </div>
-    </div>
-  </div>
-  <div class="ft-bottom">
-    <div class="ft-copy">© 2024–2026 Universal Money Mart · Vignesh Dhayalan & Ramya · ARN 288927 · Bangalore, India</div>
-    <div class="ft-legal">
-      <a href="/privacy-policy.html">Privacy Policy</a>
-      <a href="/disclaimer.html">Disclaimer</a>
-      <a href="/terms-and-conditions.html">Terms & Rules</a>
-      <a href="/contact.html">Contact</a>
-    </div>
-  </div>
-</footer>
 </body>
 </html>
