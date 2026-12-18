@@ -146,7 +146,7 @@
 </head>
 <body class="antialiased selection:bg-gold/30 selection:text-plum-deep overflow-x-hidden">
 
-    <!-- TAP TO OPEN INVITATION OVERLAY (Triggers YouTube Song on Tap) -->
+    <!-- TAP TO OPEN INVITATION OVERLAY (Triggers Background YouTube Audio on Tap) -->
     <div id="openOverlay"
          class="fixed inset-0 z-[60] bg-gradient-to-b from-plum-deep via-plum to-plum-deep text-ivory flex flex-col items-center justify-center px-6 text-center transition-all duration-700">
         <svg class="absolute w-[520px] h-[520px] text-gold/10 mandala-spin pointer-events-none" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="0.6">
@@ -180,24 +180,14 @@
         </div>
     </div>
 
-    <!-- Mini YouTube Player Container for Song: YI0b-QX6JEo -->
-    <div id="ytPlayerWrap" class="fixed bottom-20 left-5 z-50 hidden">
-        <div class="bg-plum-deep/95 border border-gold/60 rounded-2xl p-2 shadow-2xl w-64">
-            <div class="flex items-center justify-between text-[11px] text-gold-champagne px-1 pb-1.5">
-                <span class="truncate pr-2"><i class="fa-brands fa-youtube text-red-400 mr-1"></i>Idhuthaanaa - Saamy</span>
-                <button onclick="pauseYouTubeSong()" aria-label="Close Song Player" class="text-ivory/70 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <iframe id="ytIframe"
-                    class="w-full h-36 rounded-xl"
-                    src=""
-                    title="Idhuthaanaa song | Saamy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowfullscreen></iframe>
-            <div class="mt-1.5 px-1 flex justify-end">
-                <a href="https://www.youtube.com/watch?v=YI0b-QX6JEo" target="_blank" rel="noopener noreferrer"
-                   class="text-[10px] text-gold-bright hover:underline">Open on YouTube</a>
-            </div>
-        </div>
+    <!-- Off-Screen Audio-Only YouTube Player for Song: YI0b-QX6JEo (No visible box on screen) -->
+    <div id="ytAudioHost" aria-hidden="true" class="fixed -left-[9999px] -top-[9999px] w-1 h-1 overflow-hidden opacity-0 pointer-events-none">
+        <iframe id="ytIframe"
+                width="1"
+                height="1"
+                src=""
+                title="Idhuthaanaa song | Saamy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
     </div>
 
     <!-- Subtle Mouse & Finger Glow Element -->
@@ -213,8 +203,8 @@
         </button>
     </div>
 
-    <!-- Bottom Left Play / Pause YouTube Song Button -->
-    <button id="audioToggleBtn" onclick="toggleYouTubeSong()" aria-label="Play or Pause YouTube Song"
+    <!-- Bottom Left Play / Pause Background Song Button -->
+    <button id="audioToggleBtn" onclick="toggleYouTubeSong()" aria-label="Play or Pause Background Song"
         class="fixed bottom-5 left-5 z-50 w-12 h-12 rounded-full bg-plum-deep/95 text-gold border border-gold/70 shadow-2xl flex items-center justify-center hover:bg-plum-royal transition-all">
         <i id="audioToggleIcon" class="fa-solid fa-play text-base ml-0.5"></i>
     </button>
@@ -579,8 +569,23 @@
         </div>
     </section>
 
+    <!-- TRAVEL & BLESSINGS NOTE -->
+    <section class="py-12 px-5 max-w-3xl mx-auto">
+        <div class="royal-card rounded-3xl p-6 sm:p-8 text-center">
+            <p class="text-[11px] uppercase tracking-[0.26em] text-gold-antique font-semibold mb-2"
+               data-en="Journey &amp; Blessings" data-ta="பயண வழிகாட்டி &amp; வாழ்த்து">
+                Journey &amp; Blessings
+            </p>
+            <p class="font-serif text-lg sm:text-xl text-plum-deep/90 leading-relaxed"
+               data-en="Travel along the Arni – Polur Road and alight at R. Kunnathur Koot Road for easy access to SMS Mahal and Arulmigu Sri Murugan Temple."
+               data-ta="ஆரணி – போளூர் சாலையில் பயணித்து R. குன்னத்தூர் கூட்ரோட்டில் இறங்கினால் SMS மஹால் மற்றும் அருள்மிகு ஸ்ரீ முருகன் திருக்கோவிலை எளிதில் அடையலாம்.">
+                Travel along the Arni – Polur Road and alight at R. Kunnathur Koot Road for easy access to SMS Mahal and Arulmigu Sri Murugan Temple.
+            </p>
+        </div>
+    </section>
+
     <!-- RSVP & WISHES SECTION -->
-    <section class="py-16 px-5 text-center max-w-2xl mx-auto">
+    <section class="py-14 px-5 text-center max-w-2xl mx-auto">
         <div class="w-14 h-14 mx-auto rounded-full bg-gold/15 border border-gold/50 flex items-center justify-center text-gold-antique text-2xl mb-4">
             <i class="fa-solid fa-envelope-open-text"></i>
         </div>
@@ -650,9 +655,8 @@
             if (e.touches && e.touches[0]) triggerGlow(e.touches[0].clientX, e.touches[0].clientY);
         }, { passive: true });
 
-        // 0.8. YouTube Song Player (Video ID: YI0b-QX6JEo)
+        // 0.8. Off-Screen YouTube Audio Player (Video ID: YI0b-QX6JEo)
         const YT_VIDEO_ID = 'YI0b-QX6JEo';
-        const ytPlayerWrap = document.getElementById('ytPlayerWrap');
         const ytIframe = document.getElementById('ytIframe');
         const audioToggleIcon = document.getElementById('audioToggleIcon');
         let isYtPlaying = false;
@@ -668,9 +672,6 @@
             if (ytIframe) {
                 ytIframe.src = `https://www.youtube.com/embed/${YT_VIDEO_ID}?autoplay=1&rel=0&playsinline=1`;
             }
-            if (ytPlayerWrap) {
-                ytPlayerWrap.classList.remove('hidden');
-            }
             isYtPlaying = true;
             setYtIcon(true);
         }
@@ -678,9 +679,6 @@
         function pauseYouTubeSong() {
             if (ytIframe) {
                 ytIframe.src = '';
-            }
-            if (ytPlayerWrap) {
-                ytPlayerWrap.classList.add('hidden');
             }
             isYtPlaying = false;
             setYtIcon(false);
@@ -838,73 +836,5 @@
             resetAutoSlide();
         }
     </script>
-<footer>
-  <div class="ft-grid">
-    <div>
-      <div class="logo" style="gap:10px">
-        <div class="logo-box"><img src="/Logo.png" alt="UMM" style="width:36px;height:36px;border-radius:8px;object-fit:cover" onerror="this.parentElement.innerHTML='₹'"></div>
-        <div class="ft-logo-name">Universal <span>Money</span> Mart</div>
-      </div>
-      <p class="ft-desc">Tamil Finance Education & Business Compliance. SIP, Tax, GST, Documentation & Free Investment Consultation — Vignesh Dhayalan & Ramya, Bangalore.</p>
-      <div class="ft-badges">
-        <span class="ft-badge">AMFI MFD</span>
-        <span class="ft-badge">ARN 288927</span>
-        <span class="ft-badge">EUIN E543710</span>
-        <span class="ft-badge">GST 29BWRPV6671C1ZQ</span>
-        <span class="ft-badge">Bangalore</span>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Finance Guides</div>
-      <div class="ft-links">
-        <a href="/blog/what-is-mutual-fund.html">Mutual Fund Basics</a>
-        <a href="/blog/what-is-sip.html">SIP Guide</a>
-        <a href="/blog/new-vs-old-tax-regime.html">New vs Old Tax Regime</a>
-        <a href="/blog/epf-vs-ppf-difference.html">EPF vs PPF</a>
-        <a href="/blog/credit-score-guide.html">Credit Score 750+</a>
-        <a href="/blog/index.html" style="color:var(--gold)">→ All Articles</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Tools & Services</div>
-      <div class="ft-links">
-        <a href="/tools/nism-series-va-mock-test.html">NISM V-A Mock Test</a>
-        <a href="/daily-quiz.html">🧠 Daily Finance Quiz</a>
-        <a href="/gold-rate-today.html">🥇 Gold Rate Today</a>
-        <a href="/tools/irdai-ic38-mock-test.html">IRDAI IC38 Mock Test</a>
-        <a href="/tools/sip-calculator.html">SIP Calculator</a>
-        <a href="/tools/fd-calculator.html">FD Calculator</a>
-        <a href="/tools/rd-calculator.html">RD Calculator</a>
-        <a href="/tools/budget-calculator.html">Budget Planner</a>
-        <a href="#consultation" style="color:var(--green)">🎯 Free Consultation</a>
-        <a href="/prompt-library.html">AI Prompt Library</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Quick Links</div>
-      <div class="ft-links">
-        <a href="/about.html">About Us</a>
-        <a href="/contact.html">Contact Us</a>
-        <a href="/privacy-policy.html">Privacy Policy</a>
-        <a href="/disclaimer.html">Disclaimer</a>
-        <a href="/terms-and-conditions.html">Terms & Rules</a>
-        <a href="https://wa.me/917200752628" target="_blank" rel="noopener" style="color:var(--wa)">💬 WhatsApp</a>
-      </div>
-      <div style="margin-top:20px;padding:14px;background:rgba(255,255,255,.05);border-radius:10px;border:1px solid var(--bdrw)">
-        <div style="font-family:var(--fm);font-size:10px;color:var(--tw3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Disclaimer</div>
-        <div style="font-size:11px;color:var(--tw3);line-height:1.6">Mutual Fund investments are subject to market risks. Universal Money Mart is a private business consultancy and financial services facilitation platform — not a government body or affiliated with any government agency. GST: 29BWRPV6671C1ZQ</div>
-      </div>
-    </div>
-  </div>
-  <div class="ft-bottom">
-    <div class="ft-copy">© 2024–2026 Universal Money Mart · Vignesh Dhayalan & Ramya · ARN 288927 · Bangalore, India</div>
-    <div class="ft-legal">
-      <a href="/privacy-policy.html">Privacy Policy</a>
-      <a href="/disclaimer.html">Disclaimer</a>
-      <a href="/terms-and-conditions.html">Terms & Rules</a>
-      <a href="/contact.html">Contact</a>
-    </div>
-  </div>
-</footer>
 </body>
 </html>
