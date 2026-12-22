@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
-    :root { --bg: #0b1020; --panel: #111827; --ink: #0f172a; --brand: #4f46e5; }
+    :root { --ink: #0f172a; --brand: #4f46e5; }
     body { font-family: Inter, system-ui, -apple-system, sans-serif; background: #f1f5f9; color: var(--ink); }
     .nav-btn.active { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; box-shadow: 0 8px 20px -6px rgba(79,70,229,.45); }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.05); }
@@ -58,6 +58,8 @@
         <span>Client Portfolio</span><span id="clientCountBadge" class="rounded-full bg-slate-200 px-2 py-0.5 text-xs">0</span>
       </button>
       <button data-view="orders" class="nav-btn flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200/70 text-left">Orders &amp; SIP Feed</button>
+      <button data-view="playbook" class="nav-btn flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200/70 text-left">Rebalance &amp; Step-Up SIP</button>
+      <button data-view="schemes" class="nav-btn flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200/70 text-left">Scheme-Wise Activity</button>
       <button data-view="exits" class="nav-btn flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200/70 text-left">Exited Schemes</button>
       <button data-view="sync" class="nav-btn flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200/70 text-left">Supabase &amp; Sync Health</button>
       <div class="mt-4 card p-4 text-xs text-slate-600">
@@ -97,13 +99,40 @@
         </div>
       </section>
 
-      <!-- Overview / Clients View -->
+      <!-- Overview & Clients -->
       <section id="view-overview" class="space-y-6">
+        <div class="grid gap-4 md:grid-cols-2">
+          <div class="card p-5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Birthday Wishes Reminder</h3>
+              <span id="bdayCount" class="badge bg-indigo-50 text-indigo-700">0 Due</span>
+            </div>
+            <div id="bdayList" class="mt-3 text-xs text-slate-500">No upcoming birthdays in the next 14 days.</div>
+          </div>
+          <div class="card p-5">
+            <h3 class="text-sm font-bold text-slate-900">Advisory Playbook Quick Share</h3>
+            <div class="mt-3 grid gap-2 sm:grid-cols-3 text-xs">
+              <button onclick="sharePlaybook('Rebalancing')" class="rounded-xl border border-slate-200 p-3 text-left hover:bg-slate-50">
+                <div class="font-semibold text-slate-900">Rebalance</div>
+                <div class="text-slate-500 mt-0.5">Share WA note</div>
+              </button>
+              <button onclick="sharePlaybook('Step-Up SIP')" class="rounded-xl border border-slate-200 p-3 text-left hover:bg-slate-50">
+                <div class="font-semibold text-slate-900">Step-Up SIP</div>
+                <div class="text-slate-500 mt-0.5">Share WA note</div>
+              </button>
+              <button onclick="sharePlaybook('STP')" class="rounded-xl border border-slate-200 p-3 text-left hover:bg-slate-50">
+                <div class="font-semibold text-slate-900">STP Plan</div>
+                <div class="text-slate-500 mt-0.5">Share WA note</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="card overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-4">
             <div>
               <h2 class="text-base font-bold text-slate-900">Client Portfolio Summary</h2>
-              <p class="text-xs text-slate-500">Click any client for Active Holdings, Exited/Redeemed Schemes, Transaction History &amp; PDF Report.</p>
+              <p class="text-xs text-slate-500">Click any client for Active Holdings, Exited Schemes, Transaction History, WA &amp; PDF Report.</p>
             </div>
             <div class="flex items-center gap-2">
               <select id="clientFilter" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium">
@@ -138,7 +167,7 @@
       <section id="view-orders" class="hidden card overflow-hidden">
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <h2 class="text-base font-bold text-slate-900">Recent Transactions (`orders`)</h2>
-          <span id="orderFilterNote" class="text-xs text-slate-500">Showing latest 100 rows</span>
+          <span id="orderFilterNote" class="text-xs text-slate-500">Showing latest 300 deduped rows</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
@@ -153,6 +182,45 @@
               </tr>
             </thead>
             <tbody id="ordersTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Playbook View -->
+      <section id="view-playbook" class="hidden card p-6 space-y-4">
+        <h2 class="text-base font-bold text-slate-900">Rebalancing, Step-Up SIP &amp; STP Frameworks</h2>
+        <div class="grid gap-4 md:grid-cols-3 text-sm">
+          <div class="rounded-xl border border-slate-200 p-4">
+            <div class="font-bold text-indigo-700">Portfolio Rebalancing</div>
+            <p class="mt-1 text-slate-600 text-xs">Review equity/debt/hybrid drift every 6–12 months or when drift crosses ±5%.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4">
+            <div class="font-bold text-indigo-700">Step-Up SIP</div>
+            <p class="mt-1 text-slate-600 text-xs">Increase SIP by 10%–15% annually aligned with salary/business cash-flow growth.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-4">
+            <div class="font-bold text-indigo-700">STP Execution</div>
+            <p class="mt-1 text-slate-600 text-xs">Deploy lump sum via 6–12 month systematic transfers into core equity funds.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scheme-Wise Activity View -->
+      <section id="view-schemes" class="hidden card overflow-hidden">
+        <div class="border-b border-slate-200 px-5 py-4">
+          <h2 class="text-base font-bold text-slate-900">Scheme-Wise Activity</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-5 py-3">Scheme</th>
+                <th class="px-4 py-3 text-right">Txns</th>
+                <th class="px-4 py-3 text-right">Gross Volume</th>
+                <th class="px-5 py-3 text-right">Latest Date</th>
+              </tr>
+            </thead>
+            <tbody id="schemesTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </section>
@@ -197,6 +265,7 @@
           <p id="modalMeta" class="text-xs text-slate-500 mt-0.5"></p>
         </div>
         <div class="flex items-center gap-2 no-print">
+          <button id="shareWaBtn" class="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700">Share WA</button>
           <button id="downloadPdfBtn" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Download PDF</button>
           <button id="closeModalBtn" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">Close</button>
         </div>
@@ -205,8 +274,8 @@
     </div>
   </div>
 
-  <!-- Clean Single Branded Footer (No Duplicate Plain-Text Injection) -->
-  <footer class="no-print mt-12 bg-slate-950 text-slate-300 border-t border-slate-800">
+  <!-- Single Canonical Branded Footer -->
+  <footer id="ummCanonicalFooter" class="no-print mt-12 bg-slate-950 text-slate-300 border-t border-slate-800">
     <div class="mx-auto max-w-7xl px-4 py-8 grid gap-6 md:grid-cols-3 text-xs">
       <div>
         <div class="text-sm font-bold text-white">Universal Money Mart</div>
@@ -232,20 +301,78 @@
 
   <script>
     const SUPABASE_URL = "https://dqyvwvvwnbeuphfnbxas.supabase.co";
-    // Replace with your browser-safe anon/publishable key if needed
     const SUPABASE_ANON_KEY = "sb_publishable_-RxxFiEfjLDRNIvHeZI39A_WVs-UVlK";
     const VAULT_PIN = "6734";
 
-    const state = { clients: [], orders: [], navMap: new Map(), computed: [], lastSync: null };
+    const state = { clients: [], orders: [], navMap: new Map(), computed: [], activeModalClient: null, lastSync: null };
     const fmtINR = (n) => "₹" + Math.round(Number(n || 0)).toLocaleString("en-IN");
-    const normScheme = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const normScheme = (s) =>
+      String(s || "")
+        .toLowerCase()
+        .replace(/\b(regular|direct|plan|growth|option|idcw|dividend|fund)\b/g, "")
+        .replace(/[^a-z0-9]/g, "");
 
-    async function sbFetch(path) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+    function purgeDuplicateFooters() {
+      const footers = Array.from(document.querySelectorAll("footer"));
+      footers.forEach((f) => {
+        if (f.id !== "ummCanonicalFooter") f.remove();
       });
-      if (!res.ok) throw new Error(`${path} -> HTTP ${res.status}`);
-      return res.json();
+      const canonical = document.getElementById("ummCanonicalFooter");
+      if (canonical) {
+        let sib = canonical.nextElementSibling;
+        while (sib) {
+          const next = sib.nextElementSibling;
+          sib.remove();
+          sib = next;
+        }
+      }
+    }
+
+    async function sbFetchAll(basePath, maxRows = Infinity, pageSize = 1000) {
+      const out = [];
+      let offset = 0;
+      while (offset < maxRows) {
+        const end = offset + pageSize - 1;
+        const sep = basePath.includes("?") ? "&" : "?";
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${basePath}${sep}limit=${pageSize}&offset=${offset}`, {
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            Range: `${offset}-${end}`
+          }
+        });
+        if (!res.ok) throw new Error(`${basePath} -> HTTP ${res.status}`);
+        const batch = await res.json();
+        if (!Array.isArray(batch) || !batch.length) break;
+        out.push(...batch);
+        if (batch.length < pageSize) break;
+        offset += pageSize;
+      }
+      return out;
+    }
+
+    function dedupeOrders(rows) {
+      const seen = new Set();
+      const clean = [];
+      for (const o of rows) {
+        const ext = String(o.external_ref || o.nse_ref || "").trim();
+        const fp = ext || [
+          String(o.client_id || "").trim().toUpperCase(),
+          String(o.order_date || "").slice(0, 10),
+          normScheme(o.scheme),
+          String(o.type || "").trim().toUpperCase(),
+          Math.abs(Number(o.amount || 0)).toFixed(2)
+        ].join("|");
+        if (seen.has(fp)) continue;
+        seen.add(fp);
+        clean.push(o);
+      }
+      return clean;
+    }
+
+    function sharePlaybook(topic) {
+      const msg = `Universal Money Mart (ARN-288927) — ${topic} Guide: Mutual fund investments are subject to market risks. Please review your asset allocation with Vignesh Dhayalan.`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
     }
 
     function computePortfolios() {
@@ -266,7 +393,7 @@
           const type = String(o.type || "").toUpperCase();
           const isSell = /RED|SELL|SWO|EXIT/.test(type) || amt < 0;
           const key = normScheme(o.scheme);
-          if (!byScheme.has(key)) byScheme.set(key, { scheme: o.scheme, lots: [], exited: [] });
+          if (!byScheme.has(key)) byScheme.set(key, { scheme: o.scheme, lots: [], exited: [], lastExitDate: o.order_date });
           const bucket = byScheme.get(key);
 
           if (!isSell) {
@@ -275,21 +402,33 @@
             const units = Number(o.units || 0) || (nav > 0 ? Math.abs(amt) / nav : 0);
             bucket.lots.push({ date: o.order_date, units, cost: Math.abs(amt) });
           } else {
-            let remUnits = Number(o.units || 0) || Math.abs(amt);
+            bucket.lastExitDate = o.order_date;
+            let remUnits = Number(o.units || 0);
+            let remAmt = Math.abs(amt);
             let costBasis = 0;
-            let exitDate = o.order_date;
-            while (remUnits > 1e-6 && bucket.lots.length) {
-              const lot = bucket.lots[0];
-              const take = Math.min(lot.units, remUnits);
-              const ratio = lot.units > 0 ? take / lot.units : 1;
-              costBasis += lot.cost * ratio;
-              lot.units -= take;
-              lot.cost -= lot.cost * ratio;
-              remUnits -= take;
-              if (lot.units <= 1e-6) bucket.lots.shift();
+
+            if (remUnits > 0) {
+              while (remUnits > 0.05 && bucket.lots.length) {
+                const lot = bucket.lots[0];
+                const take = Math.min(lot.units, remUnits);
+                const ratio = lot.units > 0 ? take / lot.units : 1;
+                costBasis += lot.cost * ratio;
+                lot.units -= take;
+                lot.cost -= lot.cost * ratio;
+                remUnits -= take;
+                if (lot.units <= 0.05) bucket.lots.shift();
+              }
+            } else {
+              while (remAmt > 1 && bucket.lots.length) {
+                const lot = bucket.lots[0];
+                const takeCost = Math.min(lot.cost, remAmt);
+                costBasis += takeCost;
+                lot.cost -= takeCost;
+                remAmt -= takeCost;
+                if (lot.cost <= 1) bucket.lots.shift();
+              }
             }
-            const proceeds = Math.abs(amt);
-            bucket.exited.push({ scheme: o.scheme, exitDate, invested: costBasis, redeemed: proceeds, pnl: proceeds - costBasis });
+            bucket.exited.push({ scheme: o.scheme, exitDate: o.order_date, invested: costBasis, redeemed: Math.abs(amt), pnl: Math.abs(amt) - costBasis });
           }
         }
 
@@ -301,16 +440,17 @@
           const units = b.lots.reduce((s, l) => s + l.units, 0);
           const cost = b.lots.reduce((s, l) => s + l.cost, 0);
           const liveNav = state.navMap.get(normScheme(b.scheme))?.nav || 0;
-          if (units > 0.01) {
+          if (units > 0.05 && cost > 10) {
             const curVal = liveNav > 0 ? units * liveNav : cost;
             invested += cost;
             current += curVal;
             active.push({ scheme: b.scheme, units, nav: liveNav, invested: cost, current: curVal });
+          } else if (b.exited.length) {
+            const totalInv = b.exited.reduce((s, e) => s + e.invested, 0);
+            const totalRed = b.exited.reduce((s, e) => s + e.redeemed, 0);
+            exited.push({ scheme: b.scheme, exitDate: b.lastExitDate, invested: totalInv, redeemed: totalRed, pnl: totalRed - totalInv });
           }
-          for (const ex of b.exited) {
-            realized += ex.pnl;
-            exited.push(ex);
-          }
+          for (const ex of b.exited) realized += ex.pnl;
         }
 
         const latestOrderDate = list.length ? list[list.length - 1].order_date : "—";
@@ -341,7 +481,7 @@
       document.getElementById("kpiUnrealized").textContent = (totals.unrealized >= 0 ? "+" : "") + fmtINR(totals.unrealized);
       document.getElementById("kpiRealized").textContent = (totals.realized >= 0 ? "+" : "") + fmtINR(totals.realized);
       document.getElementById("kpiActiveClients").textContent = `${totals.activeClients} Active Clients`;
-      document.getElementById("kpiOrdersCount").textContent = `${state.orders.length} Orders Logged`;
+      document.getElementById("kpiOrdersCount").textContent = `${state.orders.length.toLocaleString("en-IN")} Orders Logged`;
       document.getElementById("clientCountBadge").textContent = state.clients.length;
 
       const maxDate = state.orders.reduce((m, o) => (o.order_date > m ? o.order_date : m), "—");
@@ -355,8 +495,7 @@
         return true;
       });
 
-      const tbody = document.getElementById("clientTableBody");
-      tbody.innerHTML = filtered.map((r) => `
+      document.getElementById("clientTableBody").innerHTML = filtered.map((r) => `
         <tr class="hover:bg-slate-50 cursor-pointer" onclick="openClientModal('${r.client.id}')">
           <td class="px-5 py-3 font-semibold text-slate-900">${r.client.name}</td>
           <td class="px-4 py-3 font-mono text-xs text-slate-500">${r.client.pan || "—"}</td>
@@ -370,7 +509,7 @@
       `).join("");
 
       const clientNameMap = new Map(state.clients.map((c) => [c.id, c.name]));
-      document.getElementById("ordersTableBody").innerHTML = state.orders.slice(0, 100).map((o) => `
+      document.getElementById("ordersTableBody").innerHTML = state.orders.slice(0, 300).map((o) => `
         <tr>
           <td class="px-5 py-2.5 text-xs font-mono">${o.order_date}</td>
           <td class="px-4 py-2.5 font-medium">${clientNameMap.get(o.client_id) || o.client_id}</td>
@@ -380,6 +519,26 @@
           <td class="px-5 py-2.5 text-xs text-slate-500">${o.status || "—"}</td>
         </tr>
       `).join("");
+
+      const schemeStats = new Map();
+      for (const o of state.orders) {
+        const k = String(o.scheme || "Unknown");
+        if (!schemeStats.has(k)) schemeStats.set(k, { scheme: k, txns: 0, volume: 0, latest: o.order_date });
+        const s = schemeStats.get(k);
+        s.txns += 1;
+        s.volume += Math.abs(Number(o.amount || 0));
+        if (o.order_date > s.latest) s.latest = o.order_date;
+      }
+      document.getElementById("schemesTableBody").innerHTML = Array.from(schemeStats.values())
+        .sort((a, b) => b.volume - a.volume)
+        .map((s) => `
+          <tr>
+            <td class="px-5 py-2.5 text-xs font-medium">${s.scheme}</td>
+            <td class="px-4 py-2.5 text-right font-mono text-xs">${s.txns}</td>
+            <td class="px-4 py-2.5 text-right font-semibold">${fmtINR(s.volume)}</td>
+            <td class="px-5 py-2.5 text-right text-xs text-slate-500">${s.latest}</td>
+          </tr>
+        `).join("");
 
       const allExits = state.computed.flatMap((r) => r.exited.map((e) => ({ client: r.client.name, ...e })));
       document.getElementById("exitsTableBody").innerHTML = allExits.map((e) => `
@@ -397,6 +556,7 @@
     window.openClientModal = function(clientId) {
       const r = state.computed.find((x) => x.client.id === clientId);
       if (!r) return;
+      state.activeModalClient = r;
       document.getElementById("modalName").textContent = r.client.name;
       document.getElementById("modalMeta").textContent = `PAN: ${r.client.pan || "—"} · Email: ${r.client.email || "—"} · Phone: ${r.client.phone || "—"}`;
       document.getElementById("modalReportBody").innerHTML = `
@@ -437,29 +597,31 @@
       const pill = document.getElementById("syncPill");
       pill.textContent = "Syncing...";
       try {
-        const [clients, orders, navs] = await Promise.all([
-          sbFetch("clients?select=*&order=name.asc"),
-          sbFetch("orders?select=*&order=order_date.desc&limit=5000"),
-          sbFetch("latest_nav?select=*").catch(() => [])
+        const [clients, rawOrders, navs] = await Promise.all([
+          sbFetchAll("clients?select=*&order=name.asc", Infinity, 1000),
+          sbFetchAll("orders?select=*&order=order_date.desc", Infinity, 1000),
+          sbFetchAll("latest_nav?select=*", Infinity, 1000).catch(() => [])
         ]);
+        const orders = dedupeOrders(rawOrders);
         state.clients = clients;
         state.orders = orders;
         state.navMap.clear();
         for (const n of navs) {
-          const k = normScheme(n.scheme_name || n.scheme || "");
-          if (k) state.navMap.set(k, { nav: Number(n.nav || 0), date: n.nav_date || "" });
+          const k = normScheme(n.scheme_name || n.scheme || n.amfi_scheme_name || "");
+          if (k) state.navMap.set(k, { nav: Number(n.nav || n.latest_nav || 0), date: n.nav_date || "" });
         }
         state.lastSync = new Date().toISOString();
         pill.className = "badge bg-emerald-50 text-emerald-700 border border-emerald-200";
-        pill.textContent = `Live · ${clients.length} Clients · ${orders.length} Orders`;
+        pill.textContent = `Live · ${clients.length} Clients · ${orders.length.toLocaleString("en-IN")} Orders`;
         document.getElementById("syncDiagnostics").innerHTML = `
           <div class="rounded-xl bg-slate-50 p-3">Clients: <b>${clients.length}</b></div>
-          <div class="rounded-xl bg-slate-50 p-3">Orders: <b>${orders.length}</b></div>
-          <div class="rounded-xl bg-slate-50 p-3">Live NAVs: <b>${navs.length}</b></div>
+          <div class="rounded-xl bg-slate-50 p-3">Orders (Deduped): <b>${orders.length.toLocaleString("en-IN")}</b></div>
+          <div class="rounded-xl bg-slate-50 p-3">Live NAVs: <b>${navs.length.toLocaleString("en-IN")}</b></div>
         `;
-        document.getElementById("syncLogBox").textContent = JSON.stringify({ lastSync: state.lastSync, latestOrderDate: orders[0]?.order_date || null, navRows: navs.length }, null, 2);
+        document.getElementById("syncLogBox").textContent = JSON.stringify({ lastSync: state.lastSync, rawOrders: rawOrders.length, dedupedOrders: orders.length, latestOrderDate: orders[0]?.order_date || null, navRows: navs.length }, null, 2);
         computePortfolios();
-        alert(`Synced all ${clients.length} clients, ${orders.length} orders & ${navs.length} live NAVs.`);
+        purgeDuplicateFooters();
+        alert(`Synced all ${clients.length} clients, ${orders.length} deduped orders & ${navs.length} live NAVs.`);
       } catch (err) {
         pill.className = "badge bg-rose-50 text-rose-700 border border-rose-200";
         pill.textContent = "Sync Failed";
@@ -468,6 +630,10 @@
       }
     }
 
+    document.addEventListener("DOMContentLoaded", () => {
+      purgeDuplicateFooters();
+      new MutationObserver(purgeDuplicateFooters).observe(document.body, { childList: true, subtree: false });
+    });
     document.getElementById("unlockBtn").addEventListener("click", () => {
       if (document.getElementById("pinInput").value === VAULT_PIN) {
         document.getElementById("lockScreen").classList.add("hidden");
@@ -484,6 +650,12 @@
       const m = document.getElementById("clientModal");
       m.classList.add("hidden");
       m.classList.remove("flex");
+    });
+    document.getElementById("shareWaBtn").addEventListener("click", () => {
+      const r = state.activeModalClient;
+      if (!r) return;
+      const text = `Portfolio Summary — ${r.client.name} (ARN-288927)\nInvested: ${fmtINR(r.invested)}\nCurrent: ${fmtINR(r.current)}\nUnrealized: ${fmtINR(r.unrealized)}\nRealized: ${fmtINR(r.realized)}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
     });
     document.getElementById("downloadPdfBtn").addEventListener("click", () => {
       const el = document.getElementById("modalReportBody");
@@ -505,79 +677,11 @@
         document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const view = btn.dataset.view;
-        ["overview", "orders", "exits", "sync"].forEach((v) => {
+        ["overview", "orders", "playbook", "schemes", "exits", "sync"].forEach((v) => {
           document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
         });
       });
     });
   </script>
-<footer>
-  <div class="ft-grid">
-    <div>
-      <div class="logo" style="gap:10px">
-        <div class="logo-box"><img src="/Logo.png" alt="UMM" style="width:36px;height:36px;border-radius:8px;object-fit:cover" onerror="this.parentElement.innerHTML='₹'"></div>
-        <div class="ft-logo-name">Universal <span>Money</span> Mart</div>
-      </div>
-      <p class="ft-desc">Tamil Finance Education & Business Compliance. SIP, Tax, GST, Documentation & Free Investment Consultation — Vignesh Dhayalan & Ramya, Bangalore.</p>
-      <div class="ft-badges">
-        <span class="ft-badge">AMFI MFD</span>
-        <span class="ft-badge">ARN 288927</span>
-        <span class="ft-badge">EUIN E543710</span>
-        <span class="ft-badge">GST 29BWRPV6671C1ZQ</span>
-        <span class="ft-badge">Bangalore</span>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Finance Guides</div>
-      <div class="ft-links">
-        <a href="/blog/what-is-mutual-fund.html">Mutual Fund Basics</a>
-        <a href="/blog/what-is-sip.html">SIP Guide</a>
-        <a href="/blog/new-vs-old-tax-regime.html">New vs Old Tax Regime</a>
-        <a href="/blog/epf-vs-ppf-difference.html">EPF vs PPF</a>
-        <a href="/blog/credit-score-guide.html">Credit Score 750+</a>
-        <a href="/blog/index.html" style="color:var(--gold)">→ All Articles</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Tools & Services</div>
-      <div class="ft-links">
-        <a href="/tools/nism-series-va-mock-test.html">NISM V-A Mock Test</a>
-        <a href="/daily-quiz.html">🧠 Daily Finance Quiz</a>
-        <a href="/gold-rate-today.html">🥇 Gold Rate Today</a>
-        <a href="/tools/irdai-ic38-mock-test.html">IRDAI IC38 Mock Test</a>
-        <a href="/tools/sip-calculator.html">SIP Calculator</a>
-        <a href="/tools/fd-calculator.html">FD Calculator</a>
-        <a href="/tools/rd-calculator.html">RD Calculator</a>
-        <a href="/tools/budget-calculator.html">Budget Planner</a>
-        <a href="#consultation" style="color:var(--green)">🎯 Free Consultation</a>
-        <a href="/prompt-library.html">AI Prompt Library</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Quick Links</div>
-      <div class="ft-links">
-        <a href="/about.html">About Us</a>
-        <a href="/contact.html">Contact Us</a>
-        <a href="/privacy-policy.html">Privacy Policy</a>
-        <a href="/disclaimer.html">Disclaimer</a>
-        <a href="/terms-and-conditions.html">Terms & Rules</a>
-        <a href="https://wa.me/917200752628" target="_blank" rel="noopener" style="color:var(--wa)">💬 WhatsApp</a>
-      </div>
-      <div style="margin-top:20px;padding:14px;background:rgba(255,255,255,.05);border-radius:10px;border:1px solid var(--bdrw)">
-        <div style="font-family:var(--fm);font-size:10px;color:var(--tw3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Disclaimer</div>
-        <div style="font-size:11px;color:var(--tw3);line-height:1.6">Mutual Fund investments are subject to market risks. Universal Money Mart is a private business consultancy and financial services facilitation platform — not a government body or affiliated with any government agency. GST: 29BWRPV6671C1ZQ</div>
-      </div>
-    </div>
-  </div>
-  <div class="ft-bottom">
-    <div class="ft-copy">© 2024–2026 Universal Money Mart · Vignesh Dhayalan & Ramya · ARN 288927 · Bangalore, India</div>
-    <div class="ft-legal">
-      <a href="/privacy-policy.html">Privacy Policy</a>
-      <a href="/disclaimer.html">Disclaimer</a>
-      <a href="/terms-and-conditions.html">Terms & Rules</a>
-      <a href="/contact.html">Contact</a>
-    </div>
-  </div>
-</footer>
 </body>
 </html>
