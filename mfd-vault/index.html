@@ -84,7 +84,7 @@
 
     <!-- Main Column -->
     <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Header (Sample Data button removed) -->
+      <!-- Top Header -->
       <header class="bg-white/95 backdrop-blur border-b border-slate-200 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
         <div class="flex-1 min-w-[220px] max-w-md">
           <input id="searchBox" oninput="renderAll()" type="text" placeholder="Search Client Name, PAN, Email, or Mobile (incl. history)..."
@@ -227,7 +227,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <h2 class="text-lg font-bold text-slate-900">Client Portfolio Summary (Invested · Current · Unrealized · Realized · XIRR)</h2>
-                <p class="text-xs text-slate-500">Click any client name to open full holdings &amp; transaction history (including STP/switches &amp; redeemed clients).</p>
+                <p class="text-xs text-slate-500">Click any client name to open full holdings, exited/redeemed schemes &amp; transaction history.</p>
               </div>
               <div class="flex items-center gap-2">
                 <select id="clientFilter" onchange="renderAll()" class="rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold">
@@ -358,7 +358,7 @@
         </section>
       </main>
 
-      <!-- Requested Dark Multi-Column Footer (Single Instance) -->
+      <!-- Dark Multi-Column Footer (Single Instance) -->
       <footer data-vault-footer="true" class="bg-[#060b16] text-slate-300 border-t border-slate-800 px-4 lg:px-8 pt-10 pb-6 text-xs">
         <div class="max-w-7xl mx-auto space-y-8">
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-8 border-b border-slate-800/90">
@@ -459,8 +459,13 @@
       <div id="modalMetrics" class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs"></div>
 
       <div>
-        <h4 class="text-sm font-bold text-slate-900 mb-2">Active Holdings</h4>
+        <h4 class="text-sm font-bold text-slate-900 mb-2">Active Holdings (Live NAV)</h4>
         <div id="modalHoldings" class="overflow-x-auto text-xs"></div>
+      </div>
+
+      <div>
+        <h4 class="text-sm font-bold text-slate-900 mb-2">Exited / Redeemed Schemes (Realized)</h4>
+        <div id="modalExited" class="overflow-x-auto text-xs"></div>
       </div>
 
       <div>
@@ -479,7 +484,7 @@
     const GAS_URL_DEF = 'https://script.google.com/macros/s/AKfycbx1nFDU5qM74h_CdL3Z2M4ghAu2PhXskD0EW4leWWdQvX2Exi-imRKBWmrgTRy_46OZ/exec';
     const REPORT_TOKEN = 'UMM_REPORT_288927_SECURE';
 
-    const store = { clients: [], holdings: [], orders: [], queued: {}, enrichedMap: {} };
+    const store = { clients: [], holdings: [], orders: [], latestNav: [], queued: {}, enrichedMap: {} };
 
     function currentPin() { return localStorage.getItem('umm_pin') || PERMANENT_PIN; }
     function updatePin() {
@@ -558,14 +563,16 @@
 
     async function syncFromSupabase(showAlert) {
       try {
-        const [clients, holdings, orders] = await Promise.all([
+        const [clients, holdings, orders, latestNav] = await Promise.all([
           sbGetAll('clients?select=*&order=name.asc'),
           sbGetAll('portfolio_holdings?select=*&order=id.asc'),
-          sbGetAll('orders?select=*&order=order_date.asc,id.asc')
+          sbGetAll('orders?select=*&order=order_date.asc,id.asc'),
+          sbGetAll('latest_nav?select=*').catch(() => [])
         ]);
         store.clients = clients;
         store.holdings = holdings;
         store.orders = orders;
+        store.latestNav = latestNav;
 
         const banner = document.getElementById('syncBanner');
         banner.className = 'rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 text-xs font-semibold';
@@ -573,7 +580,7 @@
         document.getElementById('cntClients').textContent = store.clients.length;
 
         renderAll();
-        if (showAlert) alert(`Synced all ${store.clients.length} clients & ${store.orders.length.toLocaleString('en-IN')} orders.`);
+        if (showAlert) alert(`Synced all ${store.clients.length} clients, ${store.orders.length.toLocaleString('en-IN')} orders & ${store.latestNav.length} live NAVs.`);
       } catch (e) {
         alert('Sync error: ' + e.message);
       }
@@ -604,6 +611,32 @@
         return (cid && oCid === cid) || (pan && (oPan === pan || oCid === 'PAN_' + pan));
       });
 
+      const navByCode = {};
+      const navByName = {};
+      (store.latestNav || []).forEach(n => {
+        const navVal = Number(n.nav || 0);
+        if (navVal <= 0) return;
+        if (n.scheme_code) navByCode[String(n.scheme_code).trim()] = navVal;
+        if (n.scheme_name) navByName[normSchemeKey(n.scheme_name)] = navVal;
+      });
+
+      const activeH = cHoldings
+        .filter(h =>
+          Number(h.units) > 0.0001 &&
+          (Number(h.current_value) > 0 || Number(h.invested_amount) > 0) &&
+          String(h.scheme_name || '').trim().toLowerCase() !== 'unspecified scheme'
+        )
+        .map(h => {
+          const units = Number(h.units || 0);
+          const codeKey = String(h.scheme_code || '').trim();
+          const nameKey = normSchemeKey(h.scheme_name);
+          const liveNav = navByCode[codeKey] || navByName[nameKey] || Number(h.current_nav || 0);
+          const liveCurrent = liveNav > 0 ? units * liveNav : Number(h.current_value || 0);
+          return { ...h, current_nav: liveNav, current_value: liveCurrent };
+        });
+
+      const activeKeys = new Set(activeH.map(h => normSchemeKey(h.scheme_name)));
+
       const groups = {};
       cOrders.forEach(o => {
         const k = normSchemeKey(o.scheme_name || o.scheme || o.scheme_code);
@@ -614,25 +647,38 @@
       let realizedGain = 0;
       let grossInflow = 0;
       const flows = [];
+      const exitedSchemes = [];
 
-      Object.values(groups).forEach(list => {
+      Object.entries(groups).forEach(([k, list]) => {
         list.sort((a, b) => new Date(a.order_date || a.created_at || 0) - new Date(b.order_date || b.created_at || 0));
         const lots = [];
+        let schemeSoldAmt = 0;
+        let schemeSoldCost = 0;
+        let schemeBuyAmt = 0;
+        let lastExitDate = '';
+        let displayName = list[list.length - 1].scheme_name || list[list.length - 1].scheme || k;
+        let hasSell = false;
+
         list.forEach(o => {
           const amt = Math.abs(Number(o.amount || o.order_amount || 0));
           const units = Math.abs(Number(o.units || 0));
           const nav = Number(o.nav || o.price || (units > 0 ? amt / units : 0));
           const side = String(o.order_type || o.type || o.transaction_type || o.side || '').toLowerCase();
+          const dtRaw = String(o.order_date || o.created_at || '').slice(0, 10);
           const dt = new Date(o.order_date || o.created_at || Date.now());
           const isOut = side.includes('sell') || side.includes('red') || side.includes('swp') || side.includes('out') || side.includes('switch');
 
           if (!isOut && amt > 0) {
             grossInflow += amt;
+            schemeBuyAmt += amt;
             if (!isNaN(dt)) flows.push({ amount: -amt, date: dt });
             if (units > 0) lots.push({ units, costPerUnit: amt / units });
           } else if (isOut && (units > 0 || amt > 0)) {
+            hasSell = true;
+            lastExitDate = dtRaw || lastExitDate;
             const sellUnits = units > 0 ? units : (nav > 0 ? amt / nav : 0);
             const proceeds = amt > 0 ? amt : sellUnits * nav;
+            schemeSoldAmt += proceeds;
             if (!isNaN(dt) && proceeds > 0) flows.push({ amount: proceeds, date: dt });
 
             let rem = sellUnits;
@@ -646,17 +692,24 @@
               if (lot.units <= 1e-6) lots.shift();
             }
             if (cost > 0 && proceeds > 0) {
+              schemeSoldCost += cost;
               realizedGain += (proceeds - cost);
             }
           }
         });
-      });
 
-      const activeH = cHoldings.filter(h =>
-        Number(h.units) > 0.0001 &&
-        Number(h.current_value) > 0 &&
-        String(h.scheme_name || '').trim().toLowerCase() !== 'unspecified scheme'
-      );
+        const remUnits = lots.reduce((s, l) => s + l.units, 0);
+        if (hasSell && !activeKeys.has(k) && remUnits < 0.01) {
+          const gain = schemeSoldCost > 0 ? (schemeSoldAmt - schemeSoldCost) : (schemeBuyAmt > 0 ? schemeSoldAmt - schemeBuyAmt : 0);
+          exitedSchemes.push({
+            scheme_name: displayName,
+            invested: schemeSoldCost > 0 ? schemeSoldCost : schemeBuyAmt,
+            proceeds: schemeSoldAmt,
+            realizedGain: gain,
+            exitDate: lastExitDate || '—'
+          });
+        }
+      });
 
       const investedValue = activeH.reduce((s, h) => {
         const inv = Number(h.invested_amount || 0);
@@ -690,6 +743,7 @@
         xirr,
         hasActive: currentValue > 0.5,
         cHoldings: activeH,
+        exitedSchemes,
         cOrders: cOrdersDesc
       };
     }
@@ -786,7 +840,7 @@
         <tr class="hover:bg-slate-50/80">
           <td class="py-2.5 px-3">
             <button onclick='openClientModal(${JSON.stringify(key)})' class="font-semibold text-indigo-700 hover:underline text-left">${esc(client.name)}</button>
-            <div class="text-[11px] text-slate-400">${esc(client.pan || '-')} · ${m.hasActive ? '<span class="text-emerald-700 font-semibold">Active</span>' : '<span class="text-slate-500">Zero / History</span>'}</div>
+            <div class="text-[11px] text-slate-400">${esc(client.pan || '-')} · ${m.hasActive ? '<span class="text-emerald-700 font-semibold">Active</span>' : '<span class="text-slate-500">Zero / History</span>'}${m.exitedSchemes.length ? ` · <span class="text-violet-700 font-semibold">${m.exitedSchemes.length} Exited</span>` : ''}</div>
           </td>
           <td class="py-2.5 px-3 text-right">${fmtRs(m.grossInflow)}</td>
           <td class="py-2.5 px-3 text-right">${fmtRs(m.investedValue)}</td>
@@ -851,10 +905,16 @@
       `;
 
       document.getElementById('modalHoldings').innerHTML = m.cHoldings.length
-        ? `<table class="w-full text-left border-collapse"><thead><tr class="border-b text-slate-500"><th class="py-1.5 pr-2">Scheme</th><th class="py-1.5 px-2 text-right">Units</th><th class="py-1.5 px-2 text-right">Invested</th><th class="py-1.5 pl-2 text-right">Current</th></tr></thead><tbody>${
-            m.cHoldings.map(h => `<tr class="border-b border-slate-100"><td class="py-1.5 pr-2">${esc(h.scheme_name)}</td><td class="py-1.5 px-2 text-right">${Number(h.units).toFixed(3)}</td><td class="py-1.5 px-2 text-right">${fmtRs(h.invested_amount)}</td><td class="py-1.5 pl-2 text-right font-semibold">${fmtRs(h.current_value)}</td></tr>`).join('')
+        ? `<table class="w-full text-left border-collapse"><thead><tr class="border-b text-slate-500"><th class="py-1.5 pr-2">Scheme</th><th class="py-1.5 px-2 text-right">Units</th><th class="py-1.5 px-2 text-right">NAV</th><th class="py-1.5 px-2 text-right">Invested</th><th class="py-1.5 pl-2 text-right">Current</th></tr></thead><tbody>${
+            m.cHoldings.map(h => `<tr class="border-b border-slate-100"><td class="py-1.5 pr-2">${esc(h.scheme_name)}</td><td class="py-1.5 px-2 text-right">${Number(h.units).toFixed(3)}</td><td class="py-1.5 px-2 text-right">₹${Number(h.current_nav || 0).toFixed(2)}</td><td class="py-1.5 px-2 text-right">${fmtRs(h.invested_amount)}</td><td class="py-1.5 pl-2 text-right font-semibold">${fmtRs(h.current_value)}</td></tr>`).join('')
           }</tbody></table>`
         : `<p class="text-slate-500 bg-slate-50 rounded-xl p-3">No active open holdings (historical transactions shown below).</p>`;
+
+      document.getElementById('modalExited').innerHTML = m.exitedSchemes.length
+        ? `<table class="w-full text-left border-collapse"><thead><tr class="border-b text-slate-500"><th class="py-1.5 pr-2">Scheme (Fully Sold)</th><th class="py-1.5 px-2">Exit Date</th><th class="py-1.5 px-2 text-right">Invested</th><th class="py-1.5 px-2 text-right">Redeemed</th><th class="py-1.5 pl-2 text-right">Realized P&amp;L</th></tr></thead><tbody>${
+            m.exitedSchemes.map(e => `<tr class="border-b border-slate-100 bg-violet-50/40"><td class="py-1.5 pr-2 font-medium">${esc(e.scheme_name)} <span class="ml-1 inline-block rounded bg-violet-100 text-violet-800 px-1.5 py-0.5 text-[10px] font-semibold">Full Exit</span></td><td class="py-1.5 px-2">${esc(e.exitDate)}</td><td class="py-1.5 px-2 text-right">${fmtRs(e.invested)}</td><td class="py-1.5 px-2 text-right">${fmtRs(e.proceeds)}</td><td class="py-1.5 pl-2 text-right font-semibold ${e.realizedGain >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${(e.realizedGain >= 0 ? '+' : '') + fmtRs(e.realizedGain)}</td></tr>`).join('')
+          }</tbody></table>`
+        : `<p class="text-slate-500 bg-slate-50 rounded-xl p-3">No fully redeemed/exited schemes found in order history.</p>`;
 
       document.getElementById('modalOrders').innerHTML = m.cOrders.length
         ? `<table class="w-full text-left border-collapse"><thead><tr class="border-b text-slate-500"><th class="py-1.5 pr-2">Date</th><th class="py-1.5 px-2">Scheme</th><th class="py-1.5 px-2">Type</th><th class="py-1.5 pl-2 text-right">Amount</th></tr></thead><tbody>${
@@ -931,11 +991,11 @@
     }
 
     function exportSummaryCsv() {
-      const header = ['Name', 'PAN', 'GrossInflow', 'Invested', 'CurrentValue', 'UnrealizedGain', 'RealizedGain', 'XIRR'];
+      const header = ['Name', 'PAN', 'GrossInflow', 'Invested', 'CurrentValue', 'UnrealizedGain', 'RealizedGain', 'ExitedSchemesCount', 'XIRR'];
       const lines = [header.join(',')];
       store.clients.forEach(c => {
         const m = calcClientMetrics(c);
-        lines.push([c.name, c.pan, Math.round(m.grossInflow), Math.round(m.investedValue), Math.round(m.currentValue), Math.round(m.unrealizedGain), Math.round(m.realizedGain), m.xirr != null ? m.xirr.toFixed(2) + '%' : '']
+        lines.push([c.name, c.pan, Math.round(m.grossInflow), Math.round(m.investedValue), Math.round(m.currentValue), Math.round(m.unrealizedGain), Math.round(m.realizedGain), m.exitedSchemes.length, m.xirr != null ? m.xirr.toFixed(2) + '%' : '']
           .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
       });
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -949,20 +1009,6 @@
       return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    (function keepSingleDarkFooter() {
-      const prune = () => {
-        const all = Array.from(document.querySelectorAll('footer'));
-        const primary = all.find(f => f.getAttribute('data-vault-footer') === 'true') || all[0];
-        all.forEach(f => {
-          if (f !== primary) f.remove();
-        });
-      };
-      window.addEventListener('DOMContentLoaded', prune);
-      window.addEventListener('load', prune);
-      setTimeout(prune, 500);
-      setTimeout(prune, 1500);
-    })();
-
     if (sessionStorage.getItem('umm_unlocked') === '1') {
       document.getElementById('lockScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
@@ -970,73 +1016,5 @@
       syncFromSupabase(false);
     }
   </script>
-<footer>
-  <div class="ft-grid">
-    <div>
-      <div class="logo" style="gap:10px">
-        <div class="logo-box"><img src="/Logo.png" alt="UMM" style="width:36px;height:36px;border-radius:8px;object-fit:cover" onerror="this.parentElement.innerHTML='₹'"></div>
-        <div class="ft-logo-name">Universal <span>Money</span> Mart</div>
-      </div>
-      <p class="ft-desc">Tamil Finance Education & Business Compliance. SIP, Tax, GST, Documentation & Free Investment Consultation — Vignesh Dhayalan & Ramya, Bangalore.</p>
-      <div class="ft-badges">
-        <span class="ft-badge">AMFI MFD</span>
-        <span class="ft-badge">ARN 288927</span>
-        <span class="ft-badge">EUIN E543710</span>
-        <span class="ft-badge">GST 29BWRPV6671C1ZQ</span>
-        <span class="ft-badge">Bangalore</span>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Finance Guides</div>
-      <div class="ft-links">
-        <a href="/blog/what-is-mutual-fund.html">Mutual Fund Basics</a>
-        <a href="/blog/what-is-sip.html">SIP Guide</a>
-        <a href="/blog/new-vs-old-tax-regime.html">New vs Old Tax Regime</a>
-        <a href="/blog/epf-vs-ppf-difference.html">EPF vs PPF</a>
-        <a href="/blog/credit-score-guide.html">Credit Score 750+</a>
-        <a href="/blog/index.html" style="color:var(--gold)">→ All Articles</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Tools & Services</div>
-      <div class="ft-links">
-        <a href="/tools/nism-series-va-mock-test.html">NISM V-A Mock Test</a>
-        <a href="/daily-quiz.html">🧠 Daily Finance Quiz</a>
-        <a href="/gold-rate-today.html">🥇 Gold Rate Today</a>
-        <a href="/tools/irdai-ic38-mock-test.html">IRDAI IC38 Mock Test</a>
-        <a href="/tools/sip-calculator.html">SIP Calculator</a>
-        <a href="/tools/fd-calculator.html">FD Calculator</a>
-        <a href="/tools/rd-calculator.html">RD Calculator</a>
-        <a href="/tools/budget-calculator.html">Budget Planner</a>
-        <a href="#consultation" style="color:var(--green)">🎯 Free Consultation</a>
-        <a href="/prompt-library.html">AI Prompt Library</a>
-      </div>
-    </div>
-    <div>
-      <div class="ft-col-h">Quick Links</div>
-      <div class="ft-links">
-        <a href="/about.html">About Us</a>
-        <a href="/contact.html">Contact Us</a>
-        <a href="/privacy-policy.html">Privacy Policy</a>
-        <a href="/disclaimer.html">Disclaimer</a>
-        <a href="/terms-and-conditions.html">Terms & Rules</a>
-        <a href="https://wa.me/917200752628" target="_blank" rel="noopener" style="color:var(--wa)">💬 WhatsApp</a>
-      </div>
-      <div style="margin-top:20px;padding:14px;background:rgba(255,255,255,.05);border-radius:10px;border:1px solid var(--bdrw)">
-        <div style="font-family:var(--fm);font-size:10px;color:var(--tw3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Disclaimer</div>
-        <div style="font-size:11px;color:var(--tw3);line-height:1.6">Mutual Fund investments are subject to market risks. Universal Money Mart is a private business consultancy and financial services facilitation platform — not a government body or affiliated with any government agency. GST: 29BWRPV6671C1ZQ</div>
-      </div>
-    </div>
-  </div>
-  <div class="ft-bottom">
-    <div class="ft-copy">© 2024–2026 Universal Money Mart · Vignesh Dhayalan & Ramya · ARN 288927 · Bangalore, India</div>
-    <div class="ft-legal">
-      <a href="/privacy-policy.html">Privacy Policy</a>
-      <a href="/disclaimer.html">Disclaimer</a>
-      <a href="/terms-and-conditions.html">Terms & Rules</a>
-      <a href="/contact.html">Contact</a>
-    </div>
-  </div>
-</footer>
 </body>
 </html>
