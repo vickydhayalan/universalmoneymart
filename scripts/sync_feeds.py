@@ -22,6 +22,7 @@ SB_KEY = get_env("SUPABASE_SERVICE_ROLE_KEY")
 ZIP_PASS = get_env("FEED_ZIP_PASSWORD").encode("utf-8")
 IMAP_USER = get_env("GMAIL_IMAP_USER")
 IMAP_PASS = get_env("GMAIL_IMAP_APP_PASSWORD").replace(" ", "")
+SINCE_IMAP = get_env("FEED_SINCE_IMAP", required=False) or "01-Nov-2026"
 
 SB_HEADERS = {
     "apikey": SB_KEY,
@@ -49,7 +50,31 @@ def load_client_pan_map() -> dict[str, str]:
     return pan_map
 
 
-def extract_zip_bytes(zip_bytes: bytes) -> dict[str, bytes]:
+def resolve_client_id(pan: str, pan_map: dict[str, str]) -> str | None:
+    clean_pan = (pan or "").strip().upper()
+    if not clean_pan or len(clean_pan) < 5:
+        return None
+    if clean_pan in pan_map:
+        return pan_map[clean_pan]
+    p10 = "PAN_" + clean_pan
+    if p10 in pan_map:
+        return pan_map[p10]
+    p9 = "PAN_" + clean_pan[:9]
+    return pan_map.get(p9)
+
+
+def read_csv_smart(raw_bytes: bytes) -> pd.DataFrame:
+    for enc in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
+        try:
+            df = pd.read_csv(io.BytesIO(raw_bytes), encoding=enc, low_memory=False)
+            if df is not None and not df.empty:
+                return df
+        except Exception:
+            continue
+    return pd.DataFrame()
+
+
+def extract_zip_bytes(zip_bytes: bytes, source_name: str = "") -> dict[str, bytes]:
     extracted: dict[str, bytes] = {}
     buf = io.BytesIO(zip_bytes)
 
@@ -63,13 +88,16 @@ def extract_zip_bytes(zip_bytes: bytes) -> dict[str, bytes]:
     except Exception:
         buf.seek(0)
 
-    with zipfile.ZipFile(buf) as zf:
-        for name in zf.namelist():
-            if not name.endswith("/"):
-                try:
-                    extracted[name] = zf.read(name, pwd=ZIP_PASS)
-                except RuntimeError:
-                    extracted[name] = zf.read(name)
+    try:
+        with zipfile.ZipFile(buf) as zf:
+            for name in zf.namelist():
+                if not name.endswith("/"):
+                    try:
+                        extracted[name] = zf.read(name, pwd=ZIP_PASS)
+                    except RuntimeError:
+                        extracted[name] = zf.read(name)
+    except Exception as exc:
+        print(f"[WARN] ZIP decrypt/read failed for {source_name}: {exc}")
     return extracted
 
 
@@ -85,110 +113,165 @@ def extract_body_text(msg: email.message.Message) -> str:
     return "\n".join(chunks)
 
 
-def fetch_gmail_feeds() -> list[tuple[str, str, bytes]]:
-    feeds: list[tuple[str, str, bytes]] = []
+def search_mailbox_feeds(mail: imaplib.IMAP4_SSL, folder: str) -> list[tuple[str, str, bytes, str]]:
+    feeds: list[tuple[str, str, bytes, str]] = []
+    status, _ = mail.select(folder, readonly=True)
+    if status != "OK":
+        print(f"[WARN] Could not select folder: {folder}")
+        return feeds
+
+    queries = [
+        f'(SINCE "{SINCE_IMAP}" FROM "camsonline.com")',
+        f'(SINCE "{SINCE_IMAP}" FROM "kfintech.com")',
+        f'(SINCE "{SINCE_IMAP}" FROM "nseinvest.com")',
+    ]
+    msg_id_set: set[bytes] = set()
+    for q in queries:
+        st, data = mail.search(None, q)
+        if st == "OK" and data and data[0]:
+            for mid in data[0].split():
+                msg_id_set.add(mid)
+
+    msg_ids = sorted(msg_id_set, key=lambda x: int(x) if x.isdigit() else 0)[-120:]
+    print(f"[MAIL] Folder={folder} since={SINCE_IMAP} matched_msgs={len(msg_ids)}")
+
+    for mid in msg_ids:
+        st, msg_data = mail.fetch(mid, "(RFC822)")
+        if st != "OK" or not msg_data or not msg_data[0]:
+            continue
+        raw_email = msg_data[0][1]
+        if not isinstance(raw_email, (bytes, bytearray)):
+            continue
+
+        msg = email.message_from_bytes(raw_email)
+        sender = str(msg.get("From") or "").lower()
+        subject = str(msg.get("Subject") or "").strip()
+        body_text = extract_body_text(msg)
+
+        for part in msg.walk():
+            disp = str(part.get("Content-Disposition") or "").lower()
+            fname = (part.get_filename() or "").strip().lower()
+            if "attachment" in disp or fname:
+                payload = part.get_payload(decode=True)
+                if not payload:
+                    continue
+                if fname.endswith(".zip"):
+                    feeds.append(("zip", fname, payload, f"{folder}:{sender}:{subject}"))
+                elif fname.endswith(".csv"):
+                    feeds.append(("csv", fname, payload, f"{folder}:{sender}:{subject}"))
+                elif fname.endswith(".xlsx"):
+                    feeds.append(("xlsx", fname, payload, f"{folder}:{sender}:{subject}"))
+
+        urls = set(
+            re.findall(
+                r"https?://[^\s<>\"']+(?:mailback|camsonline|kfintech|nseinvest)[^\s<>\"']*\.zip",
+                body_text,
+                flags=re.I,
+            )
+        )
+        for url in urls:
+            try:
+                resp = requests.get(url, timeout=45)
+                if resp.ok and resp.content:
+                    fname = url.split("/")[-1].split("?")[0].lower() or "mailback.zip"
+                    feeds.append(("zip", fname, resp.content, f"URL:{subject}"))
+            except Exception as exc:
+                print(f"[WARN] Download failed for {url}: {exc}")
+
+    return feeds
+
+
+def fetch_gmail_feeds() -> list[tuple[str, str, bytes, str]]:
+    feeds: list[tuple[str, str, bytes, str]] = []
     mail = imaplib.IMAP4_SSL("imap.gmail.com")
     try:
         mail.login(IMAP_USER, IMAP_PASS)
-        mail.select("INBOX")
-        criteria = '(OR (FROM "camsonline.com") (OR (FROM "kfintech.com") (FROM "nseinvest.com")))'
-        status, data = mail.search(None, criteria)
-        if status != "OK" or not data or not data[0]:
-            return feeds
-
-        msg_ids = data[0].split()[-40:]
-        for mid in msg_ids:
-            status, msg_data = mail.fetch(mid, "(RFC822)")
-            if status != "OK" or not msg_data or not msg_data[0]:
+        feeds.extend(search_mailbox_feeds(mail, "INBOX"))
+        for alt_folder in ('"[Gmail]/All Mail"', '"[Gmail]/Spam"'):
+            try:
+                feeds.extend(search_mailbox_feeds(mail, alt_folder))
+            except Exception:
                 continue
-            raw_email = msg_data[0][1]
-            if not isinstance(raw_email, (bytes, bytearray)):
-                continue
-
-            msg = email.message_from_bytes(raw_email)
-            body_text = extract_body_text(msg)
-
-            for part in msg.walk():
-                disp = str(part.get("Content-Disposition") or "").lower()
-                fname = (part.get_filename() or "").strip().lower()
-                if "attachment" in disp or fname:
-                    payload = part.get_payload(decode=True)
-                    if not payload:
-                        continue
-                    if fname.endswith(".zip"):
-                        feeds.append(("zip", fname, payload))
-                    elif fname.endswith(".csv"):
-                        feeds.append(("csv", fname, payload))
-                    elif fname.endswith(".xlsx"):
-                        feeds.append(("xlsx", fname, payload))
-
-            urls = set(re.findall(r"https://mailback[^\s<>\"']+\.zip", body_text, flags=re.I))
-            for url in urls:
-                try:
-                    resp = requests.get(url, timeout=45)
-                    if resp.ok and resp.content:
-                        fname = url.split("/")[-1].split("?")[0].lower() or "mailback.zip"
-                        feeds.append(("zip", fname, resp.content))
-                except Exception as exc:
-                    print(f"Download failed for {url}: {exc}")
     finally:
         try:
             mail.logout()
         except Exception:
             pass
-
     return feeds
 
 
-def resolve_client_id(pan: str, pan_map: dict[str, str]) -> str | None:
-    clean_pan = (pan or "").strip().upper()
-    if not clean_pan:
-        return None
-    if clean_pan in pan_map:
-        return pan_map[clean_pan]
-    prefix_9 = "PAN_" + clean_pan[:9]
-    if prefix_9 in pan_map:
-        return pan_map[prefix_9]
-    prefix_10 = "PAN_" + clean_pan
-    return pan_map.get(prefix_10)
-
-
-def normalize_cams_df(df: pd.DataFrame, pan_map: dict[str, str]) -> list[dict]:
+def normalize_rta_df(df: pd.DataFrame, pan_map: dict[str, str], source_tag: str) -> list[dict]:
+    if df is None or df.empty:
+        return []
     df.columns = [str(c).strip().strip("'").upper() for c in df.columns]
     rows: list[dict] = []
 
     for _, r in df.iterrows():
-        pan = str(r.get("PAN") or r.get("PAN_NO") or r.get("PAN1") or "").strip().upper()
+        pan = str(
+            r.get("PAN") or r.get("PAN_NO") or r.get("PAN1") or r.get("PRIMARY HOLDER PAN") or ""
+        ).strip().upper()
         client_id = resolve_client_id(pan, pan_map)
         if not client_id:
             continue
 
-        trxn_no = str(r.get("TRXNNO") or r.get("USRTRXNO") or "").strip()
-        raw_date = r.get("TRADDATE") or r.get("TRXN_DATE") or r.get("POSTDATE")
+        trxn_no = str(
+            r.get("TRXNNO")
+            or r.get("USRTRXNO")
+            or r.get("TRANSACTION NUMBER")
+            or r.get("TRANSACTION ID")
+            or r.get("ORDER_NO")
+            or ""
+        ).strip()
+
+        raw_date = (
+            r.get("TRADDATE")
+            or r.get("TRANSACTION DATE")
+            or r.get("TRXN_DATE")
+            or r.get("POSTDATE")
+            or r.get("ORDER_DATE")
+        )
         trad_date = pd.to_datetime(raw_date, errors="coerce")
         if pd.isna(trad_date):
             continue
 
-        trxn_type = str(r.get("TRXNTYPE") or "").strip().upper()
-        order_type = "REDEMPTION" if any(k in trxn_type for k in ("RED", "SWO", "SELL")) else "SIP"
+        trxn_type = str(
+            r.get("TRXNTYPE")
+            or r.get("TRXN_TYPE_FLAG")
+            or r.get("TRANSACTION FLAG")
+            or r.get("TYPE")
+            or "SIP"
+        ).strip().upper()
 
-        amt_raw = str(r.get("AMOUNT") or "0").replace(",", "").strip()
+        is_red = any(k in trxn_type for k in ("RED", "SWO", "SELL", "EXIT"))
+        order_type = "REDEMPTION" if is_red else "SIP"
+
+        amt_raw = str(r.get("AMOUNT") or r.get("AMT") or r.get("ORDER_AMOUNT") or "0").replace(",", "").strip()
         amt = float(pd.to_numeric(amt_raw, errors="coerce") or 0.0)
         units = float(pd.to_numeric(r.get("UNITS"), errors="coerce") or 0.0)
-        nav = float(pd.to_numeric(r.get("PURPRICE"), errors="coerce") or 0.0)
-        scheme = str(r.get("SCHEME") or "").strip()
-        folio = str(r.get("FOLIO_NO") or "").strip()
+        nav = float(pd.to_numeric(r.get("PURPRICE") or r.get("NAV"), errors="coerce") or 0.0)
+
+        scheme = str(
+            r.get("SCHEME") or r.get("SCHEME_NAME") or r.get("FUND DESCRIPTION") or ""
+        ).strip()
+        folio = str(r.get("FOLIO_NO") or r.get("FOLIO NO.") or r.get("FOLIO") or "").strip()
         if not scheme:
             continue
 
-        ext_ref = f"CAMS:{trxn_no}" if trxn_no else f"CAMS:{pan}:{trad_date.strftime('%Y-%m-%d')}:{folio}:{amt}"
-        status = "ALLOTMENT DONE" if str(r.get("TRXNSTAT") or "").strip().upper() == "Y" else "PENDING"
+        date_iso = trad_date.strftime("%Y-%m-%d")
+        prefix = "KFIN" if "KFIN" in source_tag or "KARVY" in source_tag else "CAMS"
+        ext_ref = (
+            f"{prefix}:{trxn_no}"
+            if trxn_no
+            else f"{prefix}:{pan}:{date_iso}:{folio}:{order_type}:{abs(amt):.2f}"
+        )
+        stat_raw = str(r.get("TRXNSTAT") or r.get("TRANSACTION STATUS") or "").strip().upper()
+        status = "ALLOTMENT DONE" if stat_raw in ("Y", "ALLOTTED", "SUCCESS") else "PENDING"
 
         rows.append(
             {
                 "external_ref": ext_ref,
                 "client_id": client_id,
-                "order_date": trad_date.strftime("%Y-%m-%d"),
+                "order_date": date_iso,
                 "type": order_type,
                 "scheme": scheme,
                 "folio_no": folio,
@@ -203,39 +286,42 @@ def normalize_cams_df(df: pd.DataFrame, pan_map: dict[str, str]) -> list[dict]:
 
 def normalize_nse_xlsx_bytes(raw_bytes: bytes, pan_map: dict[str, str]) -> list[dict]:
     df = pd.read_excel(io.BytesIO(raw_bytes))
+    if df is None or df.empty:
+        return []
     rows: list[dict] = []
 
     for _, r in df.iterrows():
-        pan = str(r.get("PRIMARY HOLDER PAN") or "").strip().upper()
+        pan = str(r.get("PRIMARY HOLDER PAN") or r.get("CLIENT PAN") or "").strip().upper()
         client_id = resolve_client_id(pan, pan_map)
         if not client_id:
             continue
 
-        prod_id = str(r.get("PRODUCT ID") or "").strip()
+        prod_id = str(r.get("PRODUCT ID") or r.get("ORDER NO") or "").strip()
         payout_dt = pd.to_datetime(
             str(r.get("AMC FUND PAYOUT DATE & TIME") or "").strip(),
             format="%d/%m/%Y %H:%M:%S",
             errors="coerce",
         )
         if pd.isna(payout_dt):
-            payout_dt = pd.to_datetime(r.get("PRODUCT REG DATE & TIME"), errors="coerce")
+            payout_dt = pd.to_datetime(r.get("PRODUCT REG DATE & TIME") or r.get("ORDER DATE"), errors="coerce")
         if pd.isna(payout_dt):
             continue
 
-        amt = float(pd.to_numeric(r.get("ALLOTED AMOUNT"), errors="coerce") or 0.0)
-        units = float(pd.to_numeric(r.get("ALLOTED UNIT"), errors="coerce") or 0.0)
-        nav = float(pd.to_numeric(r.get("ALLOTED NAV"), errors="coerce") or 0.0)
-        scheme = str(r.get("SCHEME NAME (FROM)") or "").strip()
-        folio = str(r.get("FOLIO NO.") or "").strip()
+        amt = float(pd.to_numeric(r.get("ALLOTED AMOUNT") or r.get("AMOUNT"), errors="coerce") or 0.0)
+        units = float(pd.to_numeric(r.get("ALLOTED UNIT") or r.get("UNITS"), errors="coerce") or 0.0)
+        nav = float(pd.to_numeric(r.get("ALLOTED NAV") or r.get("NAV"), errors="coerce") or 0.0)
+        scheme = str(r.get("SCHEME NAME (FROM)") or r.get("SCHEME NAME") or "").strip()
+        folio = str(r.get("FOLIO NO.") or r.get("FOLIO") or "").strip()
         if not scheme:
             continue
 
-        ext_ref = f"NSE:{prod_id}:{payout_dt.strftime('%Y-%m-%d')}"
+        date_iso = payout_dt.strftime("%Y-%m-%d")
+        ext_ref = f"NSE:{prod_id}:{date_iso}" if prod_id else f"NSE:{pan}:{date_iso}:{folio}:{abs(amt):.2f}"
         rows.append(
             {
                 "external_ref": ext_ref,
                 "client_id": client_id,
-                "order_date": payout_dt.strftime("%Y-%m-%d"),
+                "order_date": date_iso,
                 "type": "SIP",
                 "scheme": scheme,
                 "folio_no": folio,
@@ -248,11 +334,12 @@ def normalize_nse_xlsx_bytes(raw_bytes: bytes, pan_map: dict[str, str]) -> list[
     return rows
 
 
-def upsert_orders(rows: list[dict]) -> None:
+def upsert_orders(rows: list[dict]) -> int:
     if not rows:
-        return
+        return 0
     deduped = {r["external_ref"]: r for r in rows}
     payload = list(deduped.values())
+    total_sent = 0
     for i in range(0, len(payload), 500):
         chunk = payload[i : i + 500]
         resp = requests.post(
@@ -261,35 +348,48 @@ def upsert_orders(rows: list[dict]) -> None:
             json=chunk,
             timeout=30,
         )
-        resp.raise_for_status()
+        if not resp.ok:
+            print(f"[ERROR] Upsert failed chunk {i}: HTTP {resp.status_code} -> {resp.text[:300]}")
+            resp.raise_for_status()
+        total_sent += len(chunk)
+    return total_sent
 
 
 def main() -> None:
     pan_map = load_client_pan_map()
     all_rows: list[dict] = []
+    feeds = fetch_gmail_feeds()
+    print(f"[FEEDS] Collected {len(feeds)} raw feed items.")
 
-    for kind, name, raw in fetch_gmail_feeds():
+    for kind, name, raw, meta in feeds:
+        tag = f"{name} {meta}".upper()
         if kind == "zip":
-            try:
-                files = extract_zip_bytes(raw)
-            except Exception as exc:
-                print(f"ZIP decrypt failed for {name}: {exc}")
-                continue
+            files = extract_zip_bytes(raw, name)
             for inner_name, inner_bytes in files.items():
                 low = inner_name.lower()
                 if low.endswith(".csv"):
-                    df = pd.read_csv(io.BytesIO(inner_bytes))
-                    all_rows.extend(normalize_cams_df(df, pan_map))
+                    df = read_csv_smart(inner_bytes)
+                    parsed = normalize_rta_df(df, pan_map, f"{tag} {low}")
+                    print(f"[PARSE] ZIP/CSV {inner_name} -> {len(parsed)} rows")
+                    all_rows.extend(parsed)
                 elif low.endswith(".xlsx"):
-                    all_rows.extend(normalize_nse_xlsx_bytes(inner_bytes, pan_map))
+                    parsed = normalize_nse_xlsx_bytes(inner_bytes, pan_map)
+                    print(f"[PARSE] ZIP/XLSX {inner_name} -> {len(parsed)} rows")
+                    all_rows.extend(parsed)
         elif kind == "csv":
-            df = pd.read_csv(io.BytesIO(raw))
-            all_rows.extend(normalize_cams_df(df, pan_map))
+            df = read_csv_smart(raw)
+            parsed = normalize_rta_df(df, pan_map, tag)
+            print(f"[PARSE] CSV {name} -> {len(parsed)} rows")
+            all_rows.extend(parsed)
         elif kind == "xlsx":
-            all_rows.extend(normalize_nse_xlsx_bytes(raw, pan_map))
+            parsed = normalize_nse_xlsx_bytes(raw, pan_map)
+            print(f"[PARSE] XLSX {name} -> {len(parsed)} rows")
+            all_rows.extend(parsed)
 
-    upsert_orders(all_rows)
-    print(f"Synced {len(all_rows)} normalized order rows.")
+    max_parsed_date = max((r["order_date"] for r in all_rows), default="NONE")
+    dec_count = sum(1 for r in all_rows if r["order_date"] >= "2026-12-01")
+    upserted = upsert_orders(all_rows)
+    print(f"[DONE] Parsed={len(all_rows)} Upserted={upserted} MaxDate={max_parsed_date} Dec2026Rows={dec_count}")
 
 
 if __name__ == "__main__":
