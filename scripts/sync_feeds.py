@@ -19,10 +19,15 @@ def get_env(name: str, required: bool = True) -> str:
 
 SB_URL = get_env("SUPABASE_URL").rstrip("/")
 SB_KEY = get_env("SUPABASE_SERVICE_ROLE_KEY")
-ZIP_PASS = get_env("FEED_ZIP_PASSWORD").encode("utf-8")
 IMAP_USER = get_env("GMAIL_IMAP_USER")
 IMAP_PASS = get_env("GMAIL_IMAP_APP_PASSWORD").replace(" ", "")
 SINCE_IMAP = get_env("FEED_SINCE_IMAP", required=False) or "01-Nov-2026"
+
+ZIP_PASSWORDS: list[bytes] = []
+for env_key in ("FEED_ZIP_PASSWORD", "FEED_ZIP_PASSWORD_FALLBACK"):
+    p = get_env(env_key, required=False)
+    if p and p.encode("utf-8") not in ZIP_PASSWORDS:
+        ZIP_PASSWORDS.append(p.encode("utf-8"))
 
 SB_HEADERS = {
     "apikey": SB_KEY,
@@ -74,31 +79,48 @@ def read_csv_smart(raw_bytes: bytes) -> pd.DataFrame:
     return pd.DataFrame()
 
 
+def is_zip_payload(data: bytes) -> bool:
+    return len(data) >= 4 and data[:2] == b"PK"
+
+
 def extract_zip_bytes(zip_bytes: bytes, source_name: str = "") -> dict[str, bytes]:
+    if not is_zip_payload(zip_bytes):
+        print(f"[WARN] Not a ZIP payload for {source_name} (len={len(zip_bytes)})")
+        return {}
+
     extracted: dict[str, bytes] = {}
-    buf = io.BytesIO(zip_bytes)
+    passwords = ZIP_PASSWORDS or [b""]
 
-    try:
-        with pyzipper.AESZipFile(buf) as zf:
-            zf.pwd = ZIP_PASS
-            for name in zf.namelist():
-                if not name.endswith("/"):
-                    extracted[name] = zf.read(name)
-            return extracted
-    except Exception:
-        buf.seek(0)
-
-    try:
-        with zipfile.ZipFile(buf) as zf:
-            for name in zf.namelist():
-                if not name.endswith("/"):
-                    try:
-                        extracted[name] = zf.read(name, pwd=ZIP_PASS)
-                    except RuntimeError:
+    for pwd in passwords:
+        buf = io.BytesIO(zip_bytes)
+        try:
+            with pyzipper.AESZipFile(buf) as zf:
+                if pwd:
+                    zf.pwd = pwd
+                for name in zf.namelist():
+                    if not name.endswith("/"):
                         extracted[name] = zf.read(name)
-    except Exception as exc:
-        print(f"[WARN] ZIP decrypt/read failed for {source_name}: {exc}")
-    return extracted
+                if extracted:
+                    return extracted
+        except Exception:
+            pass
+
+        buf.seek(0)
+        try:
+            with zipfile.ZipFile(buf) as zf:
+                for name in zf.namelist():
+                    if not name.endswith("/"):
+                        try:
+                            extracted[name] = zf.read(name, pwd=pwd if pwd else None)
+                        except RuntimeError:
+                            continue
+                if extracted:
+                    return extracted
+        except Exception:
+            continue
+
+    print(f"[WARN] ZIP decrypt/read failed for {source_name}")
+    return {}
 
 
 def extract_body_text(msg: email.message.Message) -> str:
@@ -113,11 +135,12 @@ def extract_body_text(msg: email.message.Message) -> str:
     return "\n".join(chunks)
 
 
-def search_mailbox_feeds(mail: imaplib.IMAP4_SSL, folder: str) -> list[tuple[str, str, bytes, str]]:
+def search_mailbox_feeds(
+    mail: imaplib.IMAP4_SSL, folder: str, seen_urls: set[str]
+) -> list[tuple[str, str, bytes, str]]:
     feeds: list[tuple[str, str, bytes, str]] = []
     status, _ = mail.select(folder, readonly=True)
     if status != "OK":
-        print(f"[WARN] Could not select folder: {folder}")
         return feeds
 
     queries = [
@@ -170,26 +193,30 @@ def search_mailbox_feeds(mail: imaplib.IMAP4_SSL, folder: str) -> list[tuple[str
             )
         )
         for url in urls:
+            if url in seen_urls:
+                continue
+            seen_urls.add(url)
             try:
-                resp = requests.get(url, timeout=45)
-                if resp.ok and resp.content:
+                resp = requests.get(url, timeout=12)
+                if resp.ok and resp.content and is_zip_payload(resp.content):
                     fname = url.split("/")[-1].split("?")[0].lower() or "mailback.zip"
                     feeds.append(("zip", fname, resp.content, f"URL:{subject}"))
-            except Exception as exc:
-                print(f"[WARN] Download failed for {url}: {exc}")
+            except Exception:
+                continue
 
     return feeds
 
 
 def fetch_gmail_feeds() -> list[tuple[str, str, bytes, str]]:
     feeds: list[tuple[str, str, bytes, str]] = []
+    seen_urls: set[str] = set()
     mail = imaplib.IMAP4_SSL("imap.gmail.com")
     try:
         mail.login(IMAP_USER, IMAP_PASS)
-        feeds.extend(search_mailbox_feeds(mail, "INBOX"))
+        feeds.extend(search_mailbox_feeds(mail, "INBOX", seen_urls))
         for alt_folder in ('"[Gmail]/All Mail"', '"[Gmail]/Spam"'):
             try:
-                feeds.extend(search_mailbox_feeds(mail, alt_folder))
+                feeds.extend(search_mailbox_feeds(mail, alt_folder, seen_urls))
             except Exception:
                 continue
     finally:
@@ -200,11 +227,14 @@ def fetch_gmail_feeds() -> list[tuple[str, str, bytes, str]]:
     return feeds
 
 
-def normalize_rta_df(df: pd.DataFrame, pan_map: dict[str, str], source_tag: str) -> list[dict]:
+def normalize_rta_df(
+    df: pd.DataFrame, pan_map: dict[str, str], source_tag: str
+) -> list[dict]:
     if df is None or df.empty:
         return []
     df.columns = [str(c).strip().strip("'").upper() for c in df.columns]
     rows: list[dict] = []
+    unmatched_pans: set[str] = set()
 
     for _, r in df.iterrows():
         pan = str(
@@ -212,6 +242,8 @@ def normalize_rta_df(df: pd.DataFrame, pan_map: dict[str, str], source_tag: str)
         ).strip().upper()
         client_id = resolve_client_id(pan, pan_map)
         if not client_id:
+            if pan:
+                unmatched_pans.add(pan)
             continue
 
         trxn_no = str(
@@ -281,6 +313,9 @@ def normalize_rta_df(df: pd.DataFrame, pan_map: dict[str, str], source_tag: str)
                 "status": status,
             }
         )
+
+    if not rows and unmatched_pans:
+        print(f"[DEBUG] {source_tag} cols={list(df.columns)[:10]} unmatched_pans={sorted(unmatched_pans)[:5]}")
     return rows
 
 
