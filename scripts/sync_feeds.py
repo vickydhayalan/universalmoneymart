@@ -41,6 +41,12 @@ def clean_pan(val: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", str(val or "").strip().upper())
 
 
+def norm_scheme_key(val: str) -> str:
+    s = str(val or "").strip().strip("'").upper()
+    s = re.sub(r"\(FORMERLY KNOWN AS.*?\)", "", s)
+    return re.sub(r"[^A-Z0-9]+", " ", s).strip()
+
+
 def load_client_pan_map() -> tuple[dict[str, str], set[str]]:
     resp = requests.get(
         f"{SB_URL}/rest/v1/clients?select=id,pan&limit=10000",
@@ -71,6 +77,36 @@ def load_client_pan_map() -> tuple[dict[str, str], set[str]]:
     return pan_map, valid_ids
 
 
+def load_existing_order_fingerprints() -> set[tuple[str, str, str, str, float]]:
+    fingerprints: set[tuple[str, str, str, str, float]] = set()
+    offset = 0
+    limit = 1000
+    while True:
+        resp = requests.get(
+            f"{SB_URL}/rest/v1/orders?select=client_id,order_date,scheme,type,amount&limit={limit}&offset={offset}",
+            headers={"apikey": SB_KEY, "Authorization": f"Bearer {SB_KEY}"},
+            timeout=30,
+        )
+        resp.raise_for_status()
+        batch = resp.json() if isinstance(resp.json(), list) else []
+        if not batch:
+            break
+        for r in batch:
+            fp = (
+                str(r.get("client_id") or "").strip(),
+                str(r.get("order_date") or "").strip(),
+                norm_scheme_key(r.get("scheme") or ""),
+                str(r.get("type") or "").strip().upper(),
+                round(abs(float(r.get("amount") or 0.0)), 2),
+            )
+            fingerprints.add(fp)
+        if len(batch) < limit:
+            break
+        offset += limit
+    print(f"[ORDERS_FP] loaded={len(fingerprints)}")
+    return fingerprints
+
+
 def resolve_client_id(
     pan: str, pan_map: dict[str, str], valid_ids: set[str]
 ) -> str | None:
@@ -91,6 +127,8 @@ def resolve_client_id(
 
 def classify_order_type(raw_type: str, sub_type: str = "", amt: float = 0.0) -> str:
     t = f"{raw_type or ''} {sub_type or ''}".upper()
+    if "REVERS" in t:
+        return "REDEMPTION_REVERS"
     if any(k in t for k in ("STPO", "STP_OUT", "STP OUT", "SYSTEMATIC TRANSFER OUT")):
         return "STP_OUT"
     if any(k in t for k in ("STPI", "STP_IN", "STP IN", "SYSTEMATIC TRANSFER IN")):
@@ -106,7 +144,7 @@ def classify_order_type(raw_type: str, sub_type: str = "", amt: float = 0.0) -> 
     if "PUR" in t or t.strip() in ("P", "NEW"):
         return "PURCHASE"
     if amt < 0:
-        return "REDEMPTION"
+        return "REDEMPTION_REVERS"
     return "SIP"
 
 
@@ -357,8 +395,11 @@ def normalize_rta_df(
 
         date_iso = trad_date.strftime("%Y-%m-%d")
         prefix = "KFIN" if "KFIN" in source_tag or "KARVY" in source_tag else "CAMS"
-        base_ref = trxn_no or f"{clean_pan(pan_raw)}:{date_iso}:{folio}:{abs(amt):.2f}"
-        ext_ref = f"{prefix}:{base_ref}:{order_type}"
+        ext_ref = (
+            f"{prefix}:{trxn_no}"
+            if trxn_no
+            else f"{prefix}:{clean_pan(pan_raw)}:{date_iso}:{folio}:{order_type}:{abs(amt):.2f}"
+        )
 
         stat_raw = str(r.get("TRXNSTAT") or r.get("TRANSACTION STATUS") or "").strip().upper()
         status = "ALLOTMENT DONE" if stat_raw in ("Y", "ALLOTTED", "SUCCESS") else "PENDING"
@@ -373,7 +414,7 @@ def normalize_rta_df(
                 "folio_no": folio,
                 "units": units,
                 "nav": nav,
-                "amount": abs(amt),
+                "amount": amt if order_type == "REDEMPTION_REVERS" else abs(amt),
                 "status": status,
             }
         )
@@ -431,8 +472,11 @@ def normalize_nse_xlsx_bytes(
             continue
 
         date_iso = payout_dt.strftime("%Y-%m-%d")
-        base_ref = prod_id or f"{clean_pan(pan_raw)}:{date_iso}:{folio}:{abs(amt):.2f}"
-        ext_ref = f"NSE:{base_ref}:{order_type}"
+        ext_ref = (
+            f"NSE:{prod_id}:{date_iso}"
+            if prod_id
+            else f"NSE:{clean_pan(pan_raw)}:{date_iso}:{folio}:{abs(amt):.2f}"
+        )
 
         rows.append(
             {
@@ -444,7 +488,7 @@ def normalize_nse_xlsx_bytes(
                 "folio_no": folio,
                 "units": units,
                 "nav": nav,
-                "amount": abs(amt),
+                "amount": amt if order_type == "REDEMPTION_REVERS" else abs(amt),
                 "status": str(r.get("ORDER STATUS") or "ALLOTMENT DONE").strip(),
             }
         )
@@ -454,9 +498,28 @@ def normalize_nse_xlsx_bytes(
 def upsert_orders(rows: list[dict], valid_ids: set[str]) -> int:
     if not rows:
         return 0
+    existing_fps = load_existing_order_fingerprints()
     filtered = [r for r in rows if r.get("client_id") in valid_ids]
-    deduped = {r["external_ref"]: r for r in filtered}
+
+    deduped: dict[str, dict] = {}
+    skipped_existing = 0
+    for r in filtered:
+        fp = (
+            str(r.get("client_id") or "").strip(),
+            str(r.get("order_date") or "").strip(),
+            norm_scheme_key(r.get("scheme") or ""),
+            str(r.get("type") or "").strip().upper(),
+            round(abs(float(r.get("amount") or 0.0)), 2),
+        )
+        if fp in existing_fps:
+            skipped_existing += 1
+            continue
+        ext_ref = str(r.get("external_ref") or "").strip()
+        if ext_ref:
+            deduped[ext_ref] = r
+
     payload = list(deduped.values())
+    print(f"[UPSERT] new_rows={len(payload)} skipped_existing_fp={skipped_existing}")
     total_sent = 0
     for i in range(0, len(payload), 500):
         chunk = payload[i : i + 500]
