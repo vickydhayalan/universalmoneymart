@@ -37,7 +37,7 @@ SB_HEADERS = {
 }
 
 
-def load_client_pan_map() -> dict[str, str]:
+def load_client_pan_map() -> tuple[dict[str, str], set[str]]:
     resp = requests.get(
         f"{SB_URL}/rest/v1/clients?select=id,pan",
         headers={"apikey": SB_KEY, "Authorization": f"Bearer {SB_KEY}"},
@@ -45,27 +45,32 @@ def load_client_pan_map() -> dict[str, str]:
     )
     resp.raise_for_status()
     pan_map: dict[str, str] = {}
+    valid_ids: set[str] = set()
     for row in resp.json():
         cid = str(row.get("id") or "").strip()
         pan = str(row.get("pan") or "").strip().upper()
+        if cid:
+            valid_ids.add(cid)
+            pan_map[cid.upper()] = cid
         if pan:
             pan_map[pan] = cid
-        if cid:
-            pan_map[cid.upper()] = cid
-    return pan_map
+            pan_map[f"PAN_{pan}"] = cid
+    return pan_map, valid_ids
 
 
-def resolve_client_id(pan: str, pan_map: dict[str, str]) -> str | None:
+def resolve_client_id(
+    pan: str, pan_map: dict[str, str], valid_ids: set[str]
+) -> str | None:
     clean_pan = (pan or "").strip().upper()
     if not clean_pan or len(clean_pan) < 5:
         return None
-    if clean_pan in pan_map:
-        return pan_map[clean_pan]
-    p10 = "PAN_" + clean_pan
-    if p10 in pan_map:
-        return pan_map[p10]
-    p9 = "PAN_" + clean_pan[:9]
-    return pan_map.get(p9)
+    for candidate in (clean_pan, f"PAN_{clean_pan}", f"PAN_{clean_pan[:9]}"):
+        mapped = pan_map.get(candidate)
+        if mapped and mapped in valid_ids:
+            return mapped
+        if candidate in valid_ids:
+            return candidate
+    return None
 
 
 def read_csv_smart(raw_bytes: bytes) -> pd.DataFrame:
@@ -228,19 +233,28 @@ def fetch_gmail_feeds() -> list[tuple[str, str, bytes, str]]:
 
 
 def normalize_rta_df(
-    df: pd.DataFrame, pan_map: dict[str, str], source_tag: str
+    df: pd.DataFrame,
+    pan_map: dict[str, str],
+    valid_ids: set[str],
+    source_tag: str,
 ) -> list[dict]:
     if df is None or df.empty:
         return []
     df.columns = [str(c).strip().strip("'").upper() for c in df.columns]
     rows: list[dict] = []
     unmatched_pans: set[str] = set()
+    missing_dates = 0
 
     for _, r in df.iterrows():
         pan = str(
-            r.get("PAN") or r.get("PAN_NO") or r.get("PAN1") or r.get("PRIMARY HOLDER PAN") or ""
+            r.get("PAN")
+            or r.get("PAN_NO")
+            or r.get("PAN1")
+            or r.get("PRIMARY HOLDER PAN")
+            or r.get("USERCODE")
+            or ""
         ).strip().upper()
-        client_id = resolve_client_id(pan, pan_map)
+        client_id = resolve_client_id(pan, pan_map, valid_ids)
         if not client_id:
             if pan:
                 unmatched_pans.add(pan)
@@ -257,13 +271,15 @@ def normalize_rta_df(
 
         raw_date = (
             r.get("TRADDATE")
-            or r.get("TRANSACTION DATE")
             or r.get("TRXN_DATE")
+            or r.get("TRANSACTION DATE")
             or r.get("POSTDATE")
             or r.get("ORDER_DATE")
+            or r.get("NAVDATE")
         )
         trad_date = pd.to_datetime(raw_date, errors="coerce")
         if pd.isna(trad_date):
+            missing_dates += 1
             continue
 
         trxn_type = str(
@@ -277,7 +293,11 @@ def normalize_rta_df(
         is_red = any(k in trxn_type for k in ("RED", "SWO", "SELL", "EXIT"))
         order_type = "REDEMPTION" if is_red else "SIP"
 
-        amt_raw = str(r.get("AMOUNT") or r.get("AMT") or r.get("ORDER_AMOUNT") or "0").replace(",", "").strip()
+        amt_raw = (
+            str(r.get("AMOUNT") or r.get("AMT") or r.get("ORDER_AMOUNT") or "0")
+            .replace(",", "")
+            .strip()
+        )
         amt = float(pd.to_numeric(amt_raw, errors="coerce") or 0.0)
         units = float(pd.to_numeric(r.get("UNITS"), errors="coerce") or 0.0)
         nav = float(pd.to_numeric(r.get("PURPRICE") or r.get("NAV"), errors="coerce") or 0.0)
@@ -314,20 +334,27 @@ def normalize_rta_df(
             }
         )
 
-    if not rows and unmatched_pans:
-        print(f"[DEBUG] {source_tag} cols={list(df.columns)[:10]} unmatched_pans={sorted(unmatched_pans)[:5]}")
+    if not rows:
+        print(
+            f"[DEBUG] {source_tag} cols={list(df.columns)} "
+            f"missing_dates={missing_dates} unmatched_pans={sorted(unmatched_pans)[:8]}"
+        )
     return rows
 
 
-def normalize_nse_xlsx_bytes(raw_bytes: bytes, pan_map: dict[str, str]) -> list[dict]:
+def normalize_nse_xlsx_bytes(
+    raw_bytes: bytes, pan_map: dict[str, str], valid_ids: set[str]
+) -> list[dict]:
     df = pd.read_excel(io.BytesIO(raw_bytes))
     if df is None or df.empty:
         return []
     rows: list[dict] = []
 
     for _, r in df.iterrows():
-        pan = str(r.get("PRIMARY HOLDER PAN") or r.get("CLIENT PAN") or "").strip().upper()
-        client_id = resolve_client_id(pan, pan_map)
+        pan = str(
+            r.get("PRIMARY HOLDER PAN") or r.get("CLIENT PAN") or r.get("USERCODE") or ""
+        ).strip().upper()
+        client_id = resolve_client_id(pan, pan_map, valid_ids)
         if not client_id:
             continue
 
@@ -338,7 +365,9 @@ def normalize_nse_xlsx_bytes(raw_bytes: bytes, pan_map: dict[str, str]) -> list[
             errors="coerce",
         )
         if pd.isna(payout_dt):
-            payout_dt = pd.to_datetime(r.get("PRODUCT REG DATE & TIME") or r.get("ORDER DATE"), errors="coerce")
+            payout_dt = pd.to_datetime(
+                r.get("PRODUCT REG DATE & TIME") or r.get("ORDER DATE"), errors="coerce"
+            )
         if pd.isna(payout_dt):
             continue
 
@@ -369,10 +398,11 @@ def normalize_nse_xlsx_bytes(raw_bytes: bytes, pan_map: dict[str, str]) -> list[
     return rows
 
 
-def upsert_orders(rows: list[dict]) -> int:
+def upsert_orders(rows: list[dict], valid_ids: set[str]) -> int:
     if not rows:
         return 0
-    deduped = {r["external_ref"]: r for r in rows}
+    filtered = [r for r in rows if r.get("client_id") in valid_ids]
+    deduped = {r["external_ref"]: r for r in filtered}
     payload = list(deduped.values())
     total_sent = 0
     for i in range(0, len(payload), 500):
@@ -391,7 +421,7 @@ def upsert_orders(rows: list[dict]) -> int:
 
 
 def main() -> None:
-    pan_map = load_client_pan_map()
+    pan_map, valid_ids = load_client_pan_map()
     all_rows: list[dict] = []
     feeds = fetch_gmail_feeds()
     print(f"[FEEDS] Collected {len(feeds)} raw feed items.")
@@ -404,27 +434,30 @@ def main() -> None:
                 low = inner_name.lower()
                 if low.endswith(".csv"):
                     df = read_csv_smart(inner_bytes)
-                    parsed = normalize_rta_df(df, pan_map, f"{tag} {low}")
+                    parsed = normalize_rta_df(df, pan_map, valid_ids, f"{tag} {low}")
                     print(f"[PARSE] ZIP/CSV {inner_name} -> {len(parsed)} rows")
                     all_rows.extend(parsed)
                 elif low.endswith(".xlsx"):
-                    parsed = normalize_nse_xlsx_bytes(inner_bytes, pan_map)
+                    parsed = normalize_nse_xlsx_bytes(inner_bytes, pan_map, valid_ids)
                     print(f"[PARSE] ZIP/XLSX {inner_name} -> {len(parsed)} rows")
                     all_rows.extend(parsed)
         elif kind == "csv":
             df = read_csv_smart(raw)
-            parsed = normalize_rta_df(df, pan_map, tag)
+            parsed = normalize_rta_df(df, pan_map, valid_ids, tag)
             print(f"[PARSE] CSV {name} -> {len(parsed)} rows")
             all_rows.extend(parsed)
         elif kind == "xlsx":
-            parsed = normalize_nse_xlsx_bytes(raw, pan_map)
+            parsed = normalize_nse_xlsx_bytes(raw, pan_map, valid_ids)
             print(f"[PARSE] XLSX {name} -> {len(parsed)} rows")
             all_rows.extend(parsed)
 
     max_parsed_date = max((r["order_date"] for r in all_rows), default="NONE")
     dec_count = sum(1 for r in all_rows if r["order_date"] >= "2026-12-01")
-    upserted = upsert_orders(all_rows)
-    print(f"[DONE] Parsed={len(all_rows)} Upserted={upserted} MaxDate={max_parsed_date} Dec2026Rows={dec_count}")
+    upserted = upsert_orders(all_rows, valid_ids)
+    print(
+        f"[DONE] Parsed={len(all_rows)} Upserted={upserted} "
+        f"MaxDate={max_parsed_date} Dec2026Rows={dec_count}"
+    )
 
 
 if __name__ == "__main__":
