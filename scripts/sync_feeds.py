@@ -1,385 +1,396 @@
-import email
+import csv
+import glob
 import hashlib
 import imaplib
 import io
+import email
 import os
 import re
 import zipfile
+from datetime import datetime
+from typing import Dict, List, Optional, Tuple
 
 import pandas as pd
-import pyzipper
 import requests
 
-
-def get_env(name: str, required: bool = True) -> str:
-    val = (os.environ.get(name) or "").strip()
-    if required and not val:
-        raise RuntimeError(f"Missing required environment variable: {name}")
-    return val
+try:
+    import pyzipper  # type: ignore
+except ImportError:
+    pyzipper = None
 
 
-SB_URL = get_env("SUPABASE_URL").rstrip("/")
-SB_KEY = get_env("SUPABASE_SERVICE_ROLE_KEY")
-IMAP_USER = get_env("GMAIL_IMAP_USER")
-IMAP_PASS = get_env("GMAIL_IMAP_APP_PASSWORD").replace(" ", "")
-SINCE_IMAP = get_env("FEED_SINCE_IMAP", required=False) or "01-Jan-2024"
-
-ZIP_PASSWORDS: list[bytes] = []
-for env_key in ("FEED_ZIP_PASSWORD", "FEED_ZIP_PASSWORD_FALLBACK"):
-    p = get_env(env_key, required=False)
-    if p and p.encode("utf-8") not in ZIP_PASSWORDS:
-        ZIP_PASSWORDS.append(p.encode("utf-8"))
-
-SB_HEADERS = {
-    "apikey": SB_KEY,
-    "Authorization": f"Bearer {SB_KEY}",
-    "Content-Type": "application/json",
-    "Prefer": "resolution=merge-duplicates,return=minimal",
-}
-
-REJECT_TRXN_TYPES = {"STPOD", "STPAD", "SIND", "ADDD", "NEWD", "LTOFD", "FULR"}
+REJECT_KFIN_TYPES = {"STPOD", "STPAD", "SIND", "ADDD", "NEWD", "LTOFD", "FULR"}
+INFLOW_TYPES = {"PURCHASE", "SWITCH_IN", "STP_IN"}
+OUTFLOW_TYPES = {"REDEMPTION", "SWITCH_OUT", "STP_OUT", "SWP_OUT"}
 
 
-def clean_pan(val: str) -> str:
-    s = re.sub(r"[^A-Z0-9]", "", str(val or "").strip().strip("'").upper())
-    return s if len(s) == 10 else ""
+def env_str(name: str, default: str = "") -> str:
+    return (os.environ.get(name) or default).strip()
 
 
-def norm_scheme_key(val: str) -> str:
-    s = str(val or "").strip().strip("'").upper()
-    s = re.sub(r"\(FORMERLY KNOWN AS.*?\)", "", s)
-    return re.sub(r"[^A-Z0-9]+", " ", s).strip()
+def normalize_pan(val: Optional[str]) -> str:
+    if not val:
+        return ""
+    s = re.sub(r"[^A-Za-z0-9]", "", str(val).strip().strip("'")).upper()
+    return s if re.match(r"^[A-Z]{5}[0-9]{4}[A-Z]$", s) else ""
 
 
-def load_client_pan_map() -> tuple[dict[str, str], set[str]]:
-    resp = requests.get(
-        f"{SB_URL}/rest/v1/clients?select=id,pan&limit=10000",
-        headers={"apikey": SB_KEY, "Authorization": f"Bearer {SB_KEY}"},
-        timeout=30,
-    )
-    resp.raise_for_status()
-    clients = resp.json() if isinstance(resp.json(), list) else []
-    pan_to_client: dict[str, str] = {}
-    valid_ids: set[str] = set()
-
-    for row in clients:
-        cid = str(row.get("id") or "").strip()
-        pan = clean_pan(row.get("pan") or "")
-        if cid:
-            valid_ids.add(cid)
-        if pan and cid:
-            pan_to_client[pan] = cid
-    print(f"[CLIENTS] valid_ids={len(valid_ids)} pan_keys={len(pan_to_client)}")
-    return pan_to_client, valid_ids
+def normalize_scheme_name(name: Optional[str]) -> str:
+    if not name:
+        return ""
+    s = str(name).strip().strip("'").lower()
+    s = re.sub(r"\(formerly known as[^)]*\)", " ", s)
+    s = re.sub(r"[^a-z0-9]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
 
 
-def resolve_client_by_pans(
-    pans: list[str], pan_to_client: dict[str, str]
-) -> tuple[str, str | None]:
-    for raw in pans:
-        p = clean_pan(raw)
-        if p:
-            return p, pan_to_client.get(p)
-    return "", None
+def parse_rta_date(val: Optional[str], rta: str = "CAMS") -> Optional[str]:
+    if val is None:
+        return None
+    s = str(val).strip().strip("'").split(" ")[0]
+    if not s:
+        return None
+    s = re.sub(r"[-.]", "/", s)
+    parts = s.split("/")
+    if len(parts) != 3:
+        return None
+    try:
+        a, b, c = int(parts[0]), int(parts[1]), int(parts[2])
+    except ValueError:
+        return None
+    if c < 100:
+        c += 2000
+
+    if a > 12 and b <= 12:
+        day, month = a, b
+    elif b > 12 and a <= 12:
+        month, day = a, b
+    else:
+        if (rta or "").upper() == "KFIN":
+            day, month = a, b
+        else:
+            month, day = a, b
+
+    try:
+        return datetime(c, month, day).strftime("%Y-%m-%d")
+    except ValueError:
+        return None
 
 
-def classify_order_type(
-    raw_type: str,
-    type_flag: str = "",
-    nature: str = "",
-    amt: float = 0.0,
-) -> str:
-    t = f"{raw_type or ''} {type_flag or ''} {nature or ''}".upper()
-    rt = str(raw_type or "").strip().upper()
-    if "REVERS" in t or amt < 0:
-        return "REDEMPTION_REVERSAL"
-    if any(k in t for k in ("STPO", "STP_OUT", "STP OUT", "SYSTEMATIC TRANSFER OUT")):
-        return "STP_OUT"
-    if any(k in t for k in ("STPA", "STPI", "STP_IN", "STP IN", "SYSTEMATIC TRANSFER IN")):
-        return "STP_IN"
-    if rt in ("SO1", "SO5", "SO15", "LTOF", "LTOP") or any(
-        k in t for k in ("SWITCH OUT", "SWITCHOUT", "SWITCH_OUT", "SWOO", "SWO")
-    ):
-        return "SWITCH_OUT"
-    if rt in ("LTIA", "LTIN") or any(
-        k in t for k in ("SWITCH IN", "SWITCH-IN", "SWITCH_IN", "SWII", "SWI")
-    ):
-        return "SWITCH_IN"
-    if rt in ("SWD", "SWP") or "SYSTEMATIC WITHDRAWAL" in t:
-        return "SWP_OUT"
-    if rt in ("RED", "FUL", "R", "R1", "R15", "SO") or any(
-        k in t for k in ("REDEMPTION", "SELL", "EXIT")
-    ):
+def parse_num(val: Optional[str]) -> float:
+    if val is None:
+        return 0.0
+    s = re.sub(r"[,'\s₹]", "", str(val).strip())
+    if not s or s in {"-", "NA", "N/A", "None", "null"}:
+        return 0.0
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
+
+
+def map_cams_type(trxn_type: str) -> Optional[str]:
+    t = (trxn_type or "").strip().strip("'").upper()
+    if t.startswith("P") or t.startswith("SI") or t.startswith("TI"):
+        return "PURCHASE" if t.startswith("P") else "SWITCH_IN"
+    if t.startswith("R") or t.startswith("SWP"):
         return "REDEMPTION"
-    if rt in ("PUR", "ADD", "NEW") or any(k in t for k in ("PURCHASE", "FRESH")):
+    if t.startswith("SO") or t.startswith("TO"):
+        return "SWITCH_OUT"
+    return None
+
+
+def map_kfin_type(trxn_type: str, trxn_nature: str = "") -> Optional[str]:
+    t = (trxn_type or "").strip().strip("'").upper()
+    if t in REJECT_KFIN_TYPES:
+        return None
+    if t in {"P", "PUR", "PURCHASE", "NFO", "SIP", "ADDP"}:
         return "PURCHASE"
-    return "SIP"
+    if t in {"R", "RED", "REDEMPTION", "SWP"}:
+        return "REDEMPTION"
+    if t in {"SI", "SWITCH_IN", "STI", "STP_IN"}:
+        return "SWITCH_IN"
+    if t in {"SO", "SWITCH_OUT", "STO", "STP_OUT"}:
+        return "SWITCH_OUT"
+    nat = (trxn_nature or "").strip().upper()
+    if "SWITCH" in nat and "OUT" in nat:
+        return "SWITCH_OUT"
+    if "SWITCH" in nat:
+        return "SWITCH_IN"
+    if "RED" in nat:
+        return "REDEMPTION"
+    if "PUR" in nat or "SIP" in nat:
+        return "PURCHASE"
+    return None
 
 
-def read_csv_smart(raw_bytes: bytes) -> pd.DataFrame:
-    for enc in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
-        for qc in ("'", '"'):
+def extract_csvs_from_zip(raw_bytes: bytes, passwords: List[str], label: str) -> List[Tuple[str, bytes]]:
+    out: List[Tuple[str, bytes]] = []
+    pw_list = [p for p in passwords if p]
+
+    # Try standard zipfile first (unencrypted or PKZIP)
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
+            for info in zf.infolist():
+                if info.is_dir() or not info.filename.lower().endswith(".csv"):
+                    continue
+                try:
+                    data = zf.read(info.filename)
+                    out.append((info.filename, data))
+                except RuntimeError:
+                    for pw in pw_list:
+                        try:
+                            data = zf.read(info.filename, pwd=pw.encode("utf-8"))
+                            out.append((info.filename, data))
+                            break
+                        except Exception:
+                            continue
+        if out:
+            return out
+    except Exception:
+        pass
+
+    # Try pyzipper for AES-256 encrypted ZIPs
+    if pyzipper is not None:
+        for pw in [""] + pw_list:
             try:
-                df = pd.read_csv(
-                    io.BytesIO(raw_bytes),
-                    encoding=enc,
-                    quotechar=qc,
-                    low_memory=False,
-                )
-                if df is not None and not df.empty and len(df.columns) > 5:
-                    return df
+                with pyzipper.AESZipFile(io.BytesIO(raw_bytes)) as zf:
+                    if pw:
+                        zf.setpassword(pw.encode("utf-8"))
+                    for info in zf.infolist():
+                        if info.is_dir() or not info.filename.lower().endswith(".csv"):
+                            continue
+                        out.append((info.filename, zf.read(info.filename)))
+                if out:
+                    return out
             except Exception:
                 continue
-    return pd.DataFrame()
+
+    print(f"[WARN] ZIP decrypt failed: {label}")
+    return out
 
 
-def is_zip_payload(data: bytes) -> bool:
-    return len(data) >= 4 and data[:2] == b"PK"
+def fetch_imap_csvs(since_date: str, passwords: List[str]) -> List[Tuple[str, str, bytes]]:
+    host = env_str("IMAP_HOST", "imap.gmail.com")
+    user = env_str("GMAIL_IMAP_USER")
+    app_pw = env_str("GMAIL_IMAP_APP_PASSWORD")
+    if not user or not app_pw:
+        print("[WARN] IMAP credentials missing; skipping IMAP fetch")
+        return []
 
-
-def extract_zip_bytes(zip_bytes: bytes, source_name: str = "") -> dict[str, bytes]:
-    if not is_zip_payload(zip_bytes):
-        return {}
-    extracted: dict[str, bytes] = {}
-    passwords = ZIP_PASSWORDS or [b""]
-    for pwd in passwords:
-        buf = io.BytesIO(zip_bytes)
-        try:
-            with pyzipper.AESZipFile(buf) as zf:
-                if pwd:
-                    zf.pwd = pwd
-                for name in zf.namelist():
-                    if not name.endswith("/"):
-                        extracted[name] = zf.read(name)
-                if extracted:
-                    return extracted
-        except Exception:
-            pass
-        buf.seek(0)
-        try:
-            with zipfile.ZipFile(buf) as zf:
-                for name in zf.namelist():
-                    if not name.endswith("/"):
-                        try:
-                            extracted[name] = zf.read(name, pwd=pwd if pwd else None)
-                        except RuntimeError:
-                            continue
-                if extracted:
-                    return extracted
-        except Exception:
-            continue
-    print(f"[WARN] ZIP decrypt failed: {source_name}")
-    return {}
-
-
-def search_mailbox_feeds(
-    mail: imaplib.IMAP4_SSL, folder: str, seen_urls: set[str]
-) -> list[tuple[str, str, bytes, str]]:
-    feeds: list[tuple[str, str, bytes, str]] = []
-    status, _ = mail.select(folder, readonly=True)
-    if status != "OK":
-        return feeds
-
-    queries = [
-        f'(SINCE "{SINCE_IMAP}" FROM "camsonline.com")',
-        f'(SINCE "{SINCE_IMAP}" FROM "kfintech.com")',
-        f'(SINCE "{SINCE_IMAP}" FROM "nseinvest.com")',
-    ]
-    msg_ids: set[bytes] = set()
-    for q in queries:
-        st, data = mail.search(None, q)
-        if st == "OK" and data and data[0]:
-            msg_ids.update(data[0].split())
-
-    for mid in sorted(msg_ids, key=lambda x: int(x) if x.isdigit() else 0):
-        st, msg_data = mail.fetch(mid, "(RFC822)")
-        if st != "OK" or not msg_data or not msg_data[0]:
-            continue
-        raw_email = msg_data[0][1]
-        if not isinstance(raw_email, (bytes, bytearray)):
-            continue
-        msg = email.message_from_bytes(raw_email)
-        sender = str(msg.get("From") or "").lower()
-        subject = str(msg.get("Subject") or "").strip()
-        for part in msg.walk():
-            disp = str(part.get("Content-Disposition") or "").lower()
-            fname = (part.get_filename() or "").strip().lower()
-            if "attachment" in disp or fname:
+    items: List[Tuple[str, str, bytes]] = []
+    mail = imaplib.IMAP4_SSL(host)
+    try:
+        mail.login(user, app_pw)
+        mail.select("INBOX")
+        criteria = f'(SINCE "{since_date}")'
+        typ, data = mail.search(None, criteria)
+        if typ != "OK":
+            return items
+        msg_ids = (data[0] or b"").split()
+        for mid in msg_ids:
+            typ, msg_data = mail.fetch(mid, "(RFC822)")
+            if typ != "OK" or not msg_data:
+                continue
+            raw_email = msg_data[0][1]
+            if not isinstance(raw_email, (bytes, bytearray)):
+                continue
+            msg = email.message_from_bytes(raw_email)
+            sender = (msg.get("From") or "").lower()
+            rta = "KFIN" if "kfintech" in sender or "karvy" in sender else "CAMS"
+            for part in msg.walk():
+                fname = part.get_filename()
+                if not fname:
+                    continue
+                low = fname.lower()
                 payload = part.get_payload(decode=True)
                 if not payload:
                     continue
-                if fname.endswith(".zip"):
-                    feeds.append(("zip", fname, payload, f"{folder}:{sender}:{subject}"))
-                elif fname.endswith(".csv"):
-                    feeds.append(("csv", fname, payload, f"{folder}:{sender}:{subject}"))
-                elif fname.endswith(".xlsx"):
-                    feeds.append(("xlsx", fname, payload, f"{folder}:{sender}:{subject}"))
-    return feeds
-
-
-def fetch_gmail_feeds() -> list[tuple[str, str, bytes, str]]:
-    feeds: list[tuple[str, str, bytes, str]] = []
-    seen_urls: set[str] = set()
-    mail = imaplib.IMAP4_SSL("imap.gmail.com")
-    try:
-        mail.login(IMAP_USER, IMAP_PASS)
-        feeds.extend(search_mailbox_feeds(mail, "INBOX", seen_urls))
+                if low.endswith(".csv"):
+                    items.append((rta, fname, payload))
+                elif low.endswith(".zip"):
+                    for inner_name, inner_bytes in extract_csvs_from_zip(payload, passwords, fname):
+                        items.append((rta, f"{fname}:{inner_name}", inner_bytes))
     finally:
         try:
             mail.logout()
         except Exception:
             pass
-    return feeds
+    return items
 
 
-def normalize_rta_df(
-    df: pd.DataFrame,
-    pan_to_client: dict[str, str],
-    source_tag: str,
-) -> tuple[list[dict], list[dict]]:
-    if df is None or df.empty:
-        return [], []
+def fetch_local_drop_csvs() -> List[Tuple[str, str, bytes]]:
+    drop_dir = env_str("KFIN_DROP_DIR", "data/feeds/kfin")
+    if not os.path.isdir(drop_dir):
+        return []
+    items: List[Tuple[str, str, bytes]] = []
+    for path in sorted(glob.glob(os.path.join(drop_dir, "*.csv"))):
+        with open(path, "rb") as f:
+            items.append(("KFIN", os.path.basename(path), f.read()))
+    return items
+
+
+def load_clients_map(sb_url: str, sb_key: str) -> Dict[str, str]:
+    headers = {"apikey": sb_key, "Authorization": f"Bearer {sb_key}"}
+    resp = requests.get(f"{sb_url}/rest/v1/clients?select=id,pan", headers=headers, timeout=30)
+    resp.raise_for_status()
+    pan_to_id: Dict[str, str] = {}
+    for row in resp.json():
+        p = normalize_pan(row.get("pan"))
+        if p and row.get("id"):
+            pan_to_id[p] = str(row["id"])
+    return pan_to_id
+
+
+def normalize_rta_rows(
+    rta: str,
+    source_label: str,
+    csv_bytes: bytes,
+    pan_to_client_id: Dict[str, str],
+) -> Tuple[List[dict], List[dict], int, int]:
+    quotechar = "'" if rta == "CAMS" and b"'" in csv_bytes[:512] else '"'
+    df = pd.read_csv(io.BytesIO(csv_bytes), encoding="utf-8-sig", quotechar=quotechar, low_memory=False)
     df.columns = [str(c).strip().strip("'").upper() for c in df.columns]
-    is_kfin = "TRANSACTION TYPE" in df.columns or "PAN1" in df.columns or "KFIN" in source_tag.upper() or "WBTRN" in source_tag.upper()
 
-    orders_out: list[dict] = []
-    quarantine_out: list[dict] = []
-    rejected_cnt = 0
-    unmatched_cnt = 0
+    orders: List[dict] = []
+    quarantine: List[dict] = []
+    kept = 0
+    rejected = 0
 
-    for _, r in df.iterrows():
-        if is_kfin:
-            pans = [r.get("PAN1"), r.get("PAN2"), r.get("PAN3")]
-            trxn_type = str(r.get("TRANSACTION TYPE") or "").strip().upper()
-            type_flag = str(r.get("TRANSACTION FLAG") or "").strip().upper()
-            nature = str(r.get("TRANSACTION DESCRIPTION") or "").strip().upper()
-            stat_raw = str(r.get("TRANSACTION STATUS") or "").strip().upper()
-            raw_date = r.get("TRANSACTION DATE") or r.get("PROCESS DATE") or r.get("NAV DATE")
-            units = float(pd.to_numeric(r.get("UNITS"), errors="coerce") or 0.0)
-            amt_raw = str(r.get("AMOUNT") or "0").replace(",", "").strip()
-            nav = float(pd.to_numeric(r.get("NAV") or r.get("PRICE"), errors="coerce") or 0.0)
-            scheme = str(r.get("FUND DESCRIPTION") or r.get("SCHEME") or "").strip()
-            folio = str(r.get("FOLIO NUMBER") or "").strip()
-            isin = str(r.get("ISIN") or "").strip().upper()
-            scheme_code = str(r.get("SCHEME CODE") or r.get("PRODUCT CODE") or "").strip().upper()
-            trxn_no = str(r.get("TRANSACTION ID") or r.get("TRANSACTION NUMBER") or "").strip()
-            remarks = str(r.get("REMARKS") or "").strip().upper()
-            rta_prefix = "KFIN"
+    for idx, row in df.iterrows():
+        if rta == "CAMS":
+            status = str(row.get("TRXNSTAT", "")).strip().strip("'").upper()
+            if status and status not in {"Y", "ALLOTTED", "SUCCESS"}:
+                rejected += 1
+                continue
+            pan = normalize_pan(row.get("PAN"))
+            order_date = parse_rta_date(row.get("TRADDATE"), "CAMS")
+            mapped_type = map_cams_type(str(row.get("TRXNTYPE", "")))
+            scheme = str(row.get("SCHEME", "")).strip().strip("'")
+            folio = str(row.get("FOLIO_NO", "")).strip().strip("'")
+            isin = str(row.get("ISIN", "")).strip().strip("'").upper() or None
+            scheme_code = str(row.get("SCHEME_CODE", "")).strip().strip("'") or None
+            units = abs(parse_num(row.get("UNITS")))
+            amount = abs(parse_num(row.get("AMOUNT")))
+            nav = parse_num(row.get("PRICE"))
+            raw_ref = str(row.get("TXNNO") or row.get("USRTRXNO") or "").strip().strip("'")
         else:
-            pans = [r.get("PAN")]
-            trxn_type = str(r.get("TRXNTYPE") or "").strip().strip("'").upper()
-            type_flag = str(r.get("TRXN_TYPE_FLAG") or "").strip().strip("'").upper()
-            nature = str(r.get("TRXN_NATURE") or "").strip().strip("'").upper()
-            stat_raw = str(r.get("TRXNSTAT") or "").strip().strip("'").upper()
-            raw_date = r.get("TRADDATE") or r.get("POSTDATE")
-            units = float(pd.to_numeric(r.get("UNITS"), errors="coerce") or 0.0)
-            amt_raw = str(r.get("AMOUNT") or "0").replace(",", "").strip().strip("'")
-            nav = float(pd.to_numeric(r.get("PURPRICE"), errors="coerce") or 0.0)
-            scheme = str(r.get("SCHEME") or "").strip().strip("'")
-            folio = str(r.get("FOLIO_NO") or "").strip().strip("'")
-            isin = ""
-            scheme_code = str(r.get("PRODCODE") or "").strip().strip("'").upper()
-            trxn_no = str(r.get("TRXNNO") or r.get("USRTRXNO") or "").strip().strip("'")
-            remarks = str(r.get("REMARKS") or "").strip().strip("'").upper()
-            rta_prefix = "CAMS"
+            status = str(row.get("TRANSACTION STATUS", "")).strip().strip("'").upper()
+            if status and status not in {"Y", "ALLOTTED", "SUCCESS"}:
+                rejected += 1
+                continue
+            pan = normalize_pan(row.get("PAN1") or row.get("PAN"))
+            order_date = parse_rta_date(row.get("TRANSACTION DATE") or row.get("TRADDATE"), "KFIN")
+            mapped_type = map_kfin_type(
+                str(row.get("TRANSACTION TYPE", "")),
+                str(row.get("TRANSACTION NATURE", "")),
+            )
+            scheme = str(row.get("SCHEME NAME", "") or row.get("SCHEME", "")).strip().strip("'")
+            folio = str(row.get("FOLIO NO", "") or row.get("FOLIO_NO", "")).strip().strip("'")
+            isin = str(row.get("ISIN", "")).strip().strip("'").upper() or None
+            scheme_code = str(row.get("SCHEME CODE", "") or row.get("SCHEME_CODE", "")).strip().strip("'") or None
+            units = abs(parse_num(row.get("UNITS")))
+            amount = abs(parse_num(row.get("AMOUNT")))
+            nav = parse_num(row.get("NAV") or row.get("PRICE"))
+            raw_ref = str(row.get("TRANSACTION ID") or row.get("TXNNO") or "").strip().strip("'")
 
-        amt = float(pd.to_numeric(amt_raw, errors="coerce") or 0.0)
-        dt = pd.to_datetime(raw_date, dayfirst=True, errors="coerce")
-        if pd.isna(dt) or not scheme:
-            continue
-        date_iso = dt.strftime("%Y-%m-%d")
-
-        pan, client_id = resolve_client_by_pans(pans, pan_to_client)
-
-        if (
-            trxn_type in REJECT_TRXN_TYPES
-            or (stat_raw and stat_raw not in ("Y", "ALLOTTED", "SUCCESS"))
-            or "REJECT" in nature
-            or "REJECTION" in nature
-            or "REQUIRED AMOUNT NOT AVAILABLE" in remarks
-            or (units == 0 and "PRE REJECTION" in nature)
-        ):
-            rejected_cnt += 1
+        if not mapped_type or not order_date:
+            rejected += 1
             continue
 
-        order_type = classify_order_type(trxn_type, type_flag, nature, amt)
-        payload_hash = hashlib.sha256(
-            f"{rta_prefix}|{pan}|{date_iso}|{isin or norm_scheme_key(scheme)}|{order_type}|{units:.4f}|{abs(amt):.2f}".encode()
-        ).hexdigest()[:24]
-        ext_ref = f"{rta_prefix}:{trxn_no}" if trxn_no else f"{rta_prefix}:{payload_hash}"
+        payload_sig = f"{rta}|{pan}|{folio}|{order_date}|{mapped_type}|{scheme}|{units:.4f}|{amount:.2f}|{raw_ref}|{idx}"
+        ext_ref = f"{rta}:{hashlib.sha256(payload_sig.encode('utf-8')).hexdigest()[:24]}"
 
-        row = {
+        record = {
             "external_ref": ext_ref,
-            "client_id": client_id,
-            "order_date": date_iso,
-            "type": order_type,
+            "pan": pan or None,
+            "source": rta,
+            "order_date": order_date,
+            "type": mapped_type,
             "scheme": scheme,
-            "isin": isin or None,
-            "scheme_code": scheme_code or None,
-            "folio_no": folio,
+            "isin": isin,
+            "scheme_code": scheme_code,
+            "folio_no": folio or None,
             "units": units,
-            "nav": nav,
-            "amount": amt if order_type == "REDEMPTION_REVERSAL" else abs(amt),
-            "status": "ALLOTMENT DONE",
+            "nav": nav or None,
+            "amount": amount,
         }
+
+        client_id = pan_to_client_id.get(pan)
         if not client_id:
-            unmatched_cnt += 1
-            quarantine_out.append({**row, "pan": pan or "MISSING", "source": source_tag})
+            quarantine.append({**record, "status": "UNMATCHED_PAN"})
             continue
-        orders_out.append(row)
 
-    print(
-        f"[PAN_NORM] {source_tag} rta={'KFIN' if is_kfin else 'CAMS'} "
-        f"kept={len(orders_out)} rejected={rejected_cnt} unmatched_pan={unmatched_cnt}"
-    )
-    return orders_out, quarantine_out
+        record["client_id"] = client_id
+        orders.append(record)
+        kept += 1
+
+    print(f"[PAN_NORM] {source_label} rta={rta} kept={kept} rejected={rejected} unmatched_pan={len(quarantine)}")
+    return orders, quarantine, kept, rejected
 
 
-def upsert_orders(rows: list[dict]) -> int:
+def post_rows(sb_url: str, sb_key: str, table: str, rows: List[dict], on_conflict: Optional[str] = None) -> int:
     if not rows:
         return 0
-    deduped: dict[str, dict] = {}
-    for r in rows:
-        ext_ref = str(r.get("external_ref") or "").strip()
-        if ext_ref:
-            deduped[ext_ref] = r
-    payload = list(deduped.values())
-    sent = 0
-    for i in range(0, len(payload), 500):
-        chunk = payload[i : i + 500]
-        resp = requests.post(
-            f"{SB_URL}/rest/v1/orders?on_conflict=external_ref",
-            headers=SB_HEADERS,
-            json=chunk,
-            timeout=30,
-        )
-        if not resp.ok:
-            print(f"[ERROR] Upsert chunk {i}: {resp.status_code} {resp.text[:300]}")
-            resp.raise_for_status()
-        sent += len(chunk)
-    return sent
+    headers = {
+        "apikey": sb_key,
+        "Authorization": f"Bearer {sb_key}",
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal" if on_conflict else "return=minimal",
+    }
+    url = f"{sb_url}/rest/v1/{table}"
+    if on_conflict:
+        url += f"?on_conflict={on_conflict}"
+
+    total = 0
+    batch_size = 250
+    for i in range(0, len(rows), batch_size):
+        chunk = rows[i : i + batch_size]
+        resp = requests.post(url, headers=headers, json=chunk, timeout=60)
+        resp.raise_for_status()
+        total += len(chunk)
+    return total
 
 
 def main() -> None:
-    pan_to_client, _ = load_client_pan_map()
-    all_orders: list[dict] = []
-    all_quarantine: list[dict] = []
+    sb_url = env_str("SUPABASE_URL").rstrip("/")
+    sb_key = env_str("SUPABASE_SERVICE_ROLE_KEY")
+    if not sb_url or not sb_key:
+        raise RuntimeError("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY")
 
-    for kind, name, raw, meta in fetch_gmail_feeds():
-        tag = f"{name} {meta}".upper()
-        if kind == "zip":
-            for inner, b in extract_zip_bytes(raw, name).items():
-                if inner.lower().endswith(".csv"):
-                    o, q = normalize_rta_df(read_csv_smart(b), pan_to_client, f"{tag} {inner}")
-                    all_orders.extend(o)
-                    all_quarantine.extend(q)
-        elif kind == "csv":
-            o, q = normalize_rta_df(read_csv_smart(raw), pan_to_client, tag)
-            all_orders.extend(o)
-            all_quarantine.extend(q)
+    since_date = env_str("FEED_SINCE_IMAP", "01-Jan-2024")
+    passwords = [
+        env_str("FEED_ZIP_PASSWORD"),
+        env_str("FEED_ZIP_PASSWORD_FALLBACK"),
+    ]
 
-    upserted = upsert_orders(all_orders)
-    print(f"[DONE] orders={len(all_orders)} upserted={upserted} unmatched_quarantine={len(all_quarantine)}")
+    pan_to_client_id = load_clients_map(sb_url, sb_key)
+    print(f"[CLIENTS] valid_ids={len(pan_to_client_id)} pan_keys={len(pan_to_client_id)}")
+
+    feeds = fetch_imap_csvs(since_date, passwords) + fetch_local_drop_csvs()
+    all_orders: List[dict] = []
+    all_quarantine: List[dict] = []
+    total_kept = 0
+    total_rejected = 0
+
+    for rta, label, payload in feeds:
+        orders, quarantine, kept, rejected = normalize_rta_rows(rta, label, payload, pan_to_client_id)
+        all_orders.extend(orders)
+        all_quarantine.extend(quarantine)
+        total_kept += kept
+        total_rejected += rejected
+
+    # Deduplicate orders by external_ref within current batch
+    deduped: Dict[str, dict] = {r["external_ref"]: r for r in all_orders}
+    final_orders = list(deduped.values())
+
+    upserted = post_rows(sb_url, sb_key, "orders", final_orders, on_conflict="external_ref")
+    q_inserted = post_rows(sb_url, sb_key, "feed_quarantine_orders", all_quarantine)
+
+    print(
+        f"[DONE] orders={total_kept} upserted={upserted} "
+        f"rejected={total_rejected} unmatched_quarantine={q_inserted}"
+    )
 
 
 if __name__ == "__main__":
