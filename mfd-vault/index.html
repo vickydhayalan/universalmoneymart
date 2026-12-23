@@ -4,683 +4,717 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Universal Money Mart · Vault CRM</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="./vault-calc.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Passcode Lock Screen */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%);
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    .lock-card h1 { margin: 0 0 6px; font-size: 20px; }
+    .lock-card p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+    .pin-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 20px;
+      letter-spacing: 10px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .pin-input:focus { border-color: var(--accent); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      width: 100%;
+    }
+    .btn-primary:hover { background: #1e293b; }
+    .lock-err {
+      min-height: 18px;
+      font-size: 12px;
+      color: var(--danger);
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    /* App Shell */
+    #appShell { display: none; min-height: 100vh; flex-direction: column; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+    .brand-title { font-weight: 700; font-size: 15px; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .search-input {
+      width: 250px;
+      max-width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 13px;
+      background: var(--surface-2);
+    }
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .pill.ok { background: var(--ok-soft); color: var(--ok); border-color: #bbf7d0; }
+    .pill.err { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      gap: 20px;
+      max-width: 1380px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 20px;
+      flex: 1;
+    }
+    .sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .nav-card, .pipeline-card, .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .nav-card { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .pipeline-card { padding: 14px; font-size: 12px; line-height: 1.55; color: var(--muted); }
+    .pipeline-card h3 { margin: 0 0 8px; font-size: 13px; color: var(--text); }
+
+    .main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 22px; font-weight: 700; }
+
+    .card { padding: 18px; }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-head h2 { margin: 0; font-size: 16px; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    select, input[type="text"] {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--surface);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+    .empty { text-align: center; padding: 28px; color: var(--muted); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    footer {
+      max-width: 1380px;
+      width: 100%;
+      margin: 24px auto 20px;
+      padding: 0 20px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .search-input { width: 100%; }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen">
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="h-10 w-10 rounded-xl bg-indigo-900 text-white font-bold flex items-center justify-center">
-          UM
-        </div>
-        <div>
-          <div class="font-semibold text-base leading-tight">Universal Money Mart · Vault CRM</div>
-          <div class="text-xs text-slate-500">ARN-288927 · NSE 1007852 · DPDP Protected</div>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <input
-          id="searchInput"
-          type="text"
-          placeholder="Search Client, PAN, Email, Mobile..."
-          class="w-60 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-        />
-        <span
-          id="liveStatsBadge"
-          class="px-3 py-2 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium"
-        >
-          Live · 0 Clients · 0 Orders
-        </span>
-        <button
-          id="btnOpenKfinUpload"
-          type="button"
-          class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
-        >
-          Upload Karvy CSV
-        </button>
-        <button
-          id="btnSyncSupabase"
-          type="button"
-          class="px-3 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800"
-        >
-          Sync Supabase
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Shell -->
-  <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 p-4">
-    <!-- Sidebar -->
-    <aside class="lg:col-span-3 space-y-4">
-      <nav class="bg-white border border-slate-200 rounded-xl p-2 space-y-1 text-sm">
-        <button data-nav="overview" class="nav-btn w-full text-left px-3 py-2 rounded-lg bg-indigo-50 text-indigo-700 font-medium">
-          Executive Overview
-        </button>
-        <button data-nav="clients" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100">
-          Client Portfolio
-        </button>
-        <button data-nav="orders" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100">
-          Orders &amp; SIP Feed
-        </button>
-        <button data-nav="exited" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100">
-          Exited Schemes
-        </button>
-        <button data-nav="health" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100">
-          Supabase &amp; Sync Health
-        </button>
-      </nav>
-
-      <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2 text-xs text-slate-600">
-        <div class="font-semibold text-slate-900">Feed Pipeline</div>
-        <p>CAMS: GitHub Actions IMAP auto-sync.</p>
-        <p>Karvy: Manual CSV → Edge Function (<code>import-rta-orders</code>).</p>
-        <div id="syncStatusText" class="text-slate-500 pt-1">Status: Ready</div>
-      </div>
-    </aside>
-
-    <!-- Content -->
-    <main class="lg:col-span-9 space-y-5">
-      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white border border-slate-200 rounded-xl p-4">
-          <div class="text-xs text-slate-500">Total Invested (Active)</div>
-          <div id="kpiInvested" class="text-xl font-bold mt-1">₹0</div>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-xl p-4">
-          <div class="text-xs text-slate-500">Current Value</div>
-          <div id="kpiCurrent" class="text-xl font-bold mt-1">₹0</div>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-xl p-4">
-          <div class="text-xs text-slate-500">Unrealized P&amp;L</div>
-          <div id="kpiUnrealized" class="text-xl font-bold mt-1">+₹0</div>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-xl p-4">
-          <div class="text-xs text-slate-500">Realized P&amp;L</div>
-          <div id="kpiRealized" class="text-xl font-bold mt-1">+₹0</div>
-        </div>
-      </section>
-
-      <section class="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="font-semibold text-sm">Client Portfolio Summary</h2>
-            <p class="text-xs text-slate-500">Click Inspect for strict client-scoped Holdings, Exits &amp; FIFO History.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <select id="filterMode" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5">
-              <option value="all">All Clients</option>
-              <option value="active">Active Holdings Only</option>
-              <option value="zero">Zero / Exited Only</option>
-            </select>
-            <button id="btnExportCsv" type="button" class="text-xs border border-slate-300 rounded-lg px-3 py-1.5 hover:bg-slate-50">
-              Export CSV
-            </button>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
-              <tr>
-                <th class="text-left px-4 py-2.5">Client</th>
-                <th class="text-left px-4 py-2.5">PAN</th>
-                <th class="text-right px-4 py-2.5">Invested</th>
-                <th class="text-right px-4 py-2.5">Current</th>
-                <th class="text-right px-4 py-2.5">Unrealized</th>
-                <th class="text-right px-4 py-2.5">Realized</th>
-                <th class="text-left px-4 py-2.5">Latest Txn</th>
-                <th class="text-right px-4 py-2.5">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="clientTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- Client Inspect Modal (Strict Client Scope) -->
-  <div id="clientModal" class="fixed inset-0 z-50 hidden bg-black/50 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-5">
-      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
-        <div>
-          <h3 id="modalClientName" class="text-xl font-bold text-slate-900">Client</h3>
-          <div id="modalClientMeta" class="text-xs text-slate-500 mt-0.5"></div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btnShareWa" type="button" class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700">
-            Share WA
-          </button>
-          <button id="btnPrintPdf" type="button" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-700">
-            Download PDF
-          </button>
-          <button id="btnCloseClientModal" type="button" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50">
-            Close
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-slate-50 rounded-xl p-3">
-          <div class="text-xs text-slate-500">Invested</div>
-          <div id="mInvested" class="text-lg font-bold">₹0</div>
-        </div>
-        <div class="bg-slate-50 rounded-xl p-3">
-          <div class="text-xs text-slate-500">Current</div>
-          <div id="mCurrent" class="text-lg font-bold">₹0</div>
-        </div>
-        <div class="bg-slate-50 rounded-xl p-3">
-          <div class="text-xs text-slate-500">Unrealized</div>
-          <div id="mUnrealized" class="text-lg font-bold">+₹0</div>
-        </div>
-        <div class="bg-slate-50 rounded-xl p-3">
-          <div class="text-xs text-slate-500">Realized</div>
-          <div id="mRealized" class="text-lg font-bold">+₹0</div>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <h4 class="text-sm font-semibold text-slate-900">Active Holdings (Live NAV)</h4>
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-xs">
-            <thead class="bg-slate-50 text-slate-500">
-              <tr>
-                <th class="text-left px-3 py-2">Scheme</th>
-                <th class="text-right px-3 py-2">Units</th>
-                <th class="text-right px-3 py-2">NAV</th>
-                <th class="text-right px-3 py-2">Invested</th>
-                <th class="text-right px-3 py-2">Current</th>
-              </tr>
-            </thead>
-            <tbody id="mActiveBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <h4 class="text-sm font-semibold text-slate-900">Exited / Redeemed Schemes</h4>
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-xs">
-            <thead class="bg-slate-50 text-slate-500">
-              <tr>
-                <th class="text-left px-3 py-2">Scheme</th>
-                <th class="text-left px-3 py-2">Exit Date</th>
-                <th class="text-right px-3 py-2">Invested</th>
-                <th class="text-right px-3 py-2">Redeemed</th>
-                <th class="text-right px-3 py-2">P&amp;L</th>
-              </tr>
-            </thead>
-            <tbody id="mExitedBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <h4 class="text-sm font-semibold text-slate-900">Transaction History</h4>
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-xs">
-            <thead class="bg-slate-50 text-slate-500">
-              <tr>
-                <th class="text-left px-3 py-2">Date</th>
-                <th class="text-left px-3 py-2">Scheme</th>
-                <th class="text-left px-3 py-2">Type</th>
-                <th class="text-right px-3 py-2">Amount</th>
-              </tr>
-            </thead>
-            <tbody id="mTxBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Karvy CSV Upload Modal -->
-  <div id="kfinUploadModal" class="fixed inset-0 z-50 hidden bg-black/50 items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold text-slate-900">Import KFintech / Karvy CSV (MFSD201)</h3>
-        <button id="btnCloseKfinUpload" type="button" class="text-slate-500 hover:text-slate-800">✕</button>
-      </div>
-
+<body>
+  <!-- Passcode Lock -->
+  <div id="lockScreen" aria-modal="true" role="dialog">
+    <form class="lock-card" id="lockForm">
+      <div class="lock-badge">UM</div>
+      <h1>Vault CRM Locked</h1>
+      <p>Universal Money Mart · Enter 4-digit passcode</p>
       <input
-        id="kfinCsvInput"
-        type="file"
-        accept=".csv,text/csv"
-        class="block w-full text-sm text-slate-700 border border-slate-300 rounded-lg p-2"
+        id="pinInput"
+        class="pin-input"
+        type="password"
+        inputmode="numeric"
+        maxlength="4"
+        placeholder="••••"
+        autocomplete="off"
+        required
       />
-
-      <div id="kfinPreviewBox" class="text-xs bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1 text-slate-700">
-        Select a Karvy CSV file to preview rows, date range (DD/MM/YYYY → YYYY-MM-DD), and import.
-      </div>
-
-      <div class="flex justify-end gap-2">
-        <button id="btnCancelKfinUpload" type="button" class="px-3 py-2 rounded-lg border text-sm">Cancel</button>
-        <button
-          id="btnConfirmKfinImport"
-          type="button"
-          disabled
-          class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium disabled:opacity-40"
-        >
-          Import to Supabase
-        </button>
-      </div>
-    </div>
+      <button class="btn btn-primary" type="submit">Unlock Vault</button>
+      <div class="lock-err" id="lockErr"></div>
+    </form>
   </div>
 
-  <!-- Floating WhatsApp Button -->
-  <a
-    href="https://wa.me/917200752628"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="WhatsApp Support"
-    class="fixed bottom-5 right-5 z-40 h-12 w-12 rounded-full bg-emerald-600 text-white shadow-lg flex items-center justify-center hover:bg-emerald-700 text-lg font-bold"
-  >
-    WA
-  </a>
+  <!-- Main CRM -->
+  <div id="appShell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">UM</div>
+        <div>
+          <div class="brand-title">Universal Money Mart · Vault CRM</div>
+          <div class="brand-sub">ARN-288927 · NSE 1007852 · DPDP Protected</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <input id="globalSearch" class="search-input" type="text" placeholder="Search Client, PAN, Scheme, Folio..." />
+        <span id="livePill" class="pill">Live · 0 Clients · 0 Orders</span>
+        <button id="syncBtn" class="btn" type="button">Sync Supabase</button>
+        <button id="lockBtn" class="btn" type="button">Lock</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <nav class="nav-card" aria-label="Vault navigation">
+          <button class="nav-btn active" data-tab="overview">Executive Overview</button>
+          <button class="nav-btn" data-tab="portfolio">Client Portfolio</button>
+          <button class="nav-btn" data-tab="orders">Orders &amp; SIP Feed</button>
+          <button class="nav-btn" data-tab="exited">Exited Schemes</button>
+          <button class="nav-btn" data-tab="health">Supabase &amp; Sync Health</button>
+        </nav>
+
+        <div class="pipeline-card">
+          <h3>Feed Pipeline</h3>
+          <div><strong>CAMS:</strong> GitHub Actions auto-sync</div>
+          <div><strong>Karvy (MFSD201):</strong> GitHub Actions auto-sync</div>
+          <div id="syncStatusText" style="margin-top:6px;">Status: Ready</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="kpis">
+          <div class="kpi">
+            <div class="kpi-label">Total Invested (Active)</div>
+            <div class="kpi-val" id="kpiInvested">₹0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Current Value (Est. Cost)</div>
+            <div class="kpi-val" id="kpiCurrent">₹0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Unrealized P&amp;L</div>
+            <div class="kpi-val" id="kpiUnrealized">+₹0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Realized P&amp;L</div>
+            <div class="kpi-val" id="kpiRealized">+₹0</div>
+          </div>
+        </section>
+
+        <!-- Executive Overview -->
+        <section id="tab-overview" class="card tab-panel active">
+          <div class="card-head">
+            <div>
+              <h2>Client Portfolio Summary</h2>
+              <div class="card-sub">Read-only live view synced from Supabase via GitHub Actions</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select id="clientFilter">
+                <option value="">All Clients</option>
+              </select>
+              <button id="exportCsvBtn" class="btn" type="button">Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>PAN</th>
+                  <th>Active Schemes</th>
+                  <th>Invested</th>
+                  <th>Realized P&amp;L</th>
+                  <th>Latest Txn</th>
+                </tr>
+              </thead>
+              <tbody id="summaryBody">
+                <tr><td colspan="6" class="empty">Click Sync Supabase to load records.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Client Portfolio -->
+        <section id="tab-portfolio" class="card tab-panel">
+          <div class="card-head">
+            <div>
+              <h2>Scheme Holdings</h2>
+              <div class="card-sub">Aggregated units and cost basis by folio and scheme</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Folio</th>
+                  <th>Scheme</th>
+                  <th>Source</th>
+                  <th>Units</th>
+                  <th>Invested</th>
+                </tr>
+              </thead>
+              <tbody id="holdingsBody">
+                <tr><td colspan="6" class="empty">No holdings loaded.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Orders & SIP Feed -->
+        <section id="tab-orders" class="card tab-panel">
+          <div class="card-head">
+            <div>
+              <h2>Orders &amp; SIP Feed</h2>
+              <div class="card-sub">Recent CAMS &amp; KFintech transactions</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Source</th>
+                  <th>Type</th>
+                  <th>PAN</th>
+                  <th>Scheme</th>
+                  <th>Folio</th>
+                  <th>Units</th>
+                  <th>Amount</th>
+                </tr>
+              </thead>
+              <tbody id="ordersBody">
+                <tr><td colspan="8" class="empty">No orders loaded.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Exited Schemes -->
+        <section id="tab-exited" class="card tab-panel">
+          <div class="card-head">
+            <div>
+              <h2>Exited Schemes</h2>
+              <div class="card-sub">Folios with zero remaining units</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Folio</th>
+                  <th>Scheme</th>
+                  <th>Source</th>
+                  <th>Last Date</th>
+                </tr>
+              </thead>
+              <tbody id="exitedBody">
+                <tr><td colspan="5" class="empty">No exited schemes.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Health -->
+        <section id="tab-health" class="card tab-panel">
+          <div class="card-head">
+            <div>
+              <h2>Supabase &amp; Sync Health</h2>
+              <div class="card-sub">Connection diagnostics</div>
+            </div>
+          </div>
+          <div id="healthLog" style="font-size:13px;line-height:1.7;color:var(--muted);">
+            Project URL: <code>https://dqyvvwvwnbeuphfnbxas.supabase.co</code><br />
+            Last sync: <span id="lastSyncTime">Not synced yet</span>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      <div>Mutual fund investments are subject to market risks. Read all scheme-related documents carefully.</div>
+      <div>Universal Money Mart · ARN-288927 · Vignesh Dhayalan</div>
+    </footer>
+  </div>
 
   <script>
-    (function () {
-      const SUPABASE_URL = "https://dqyvvwvwnbeuphfnbxas.supabase.co";
-      const EDGE_IMPORT_URL = `${SUPABASE_URL}/functions/v1/import-rta-orders`;
-      const SUPABASE_ANON_KEY =
-        window.SUPABASE_ANON_KEY || "sb_publishable_-RxxFiEfjLDRNIvHeZI39A_WVs-UVlK";
+    const VAULT_PASSCODE = "6734";
+    const SESSION_KEY = "umm_vault_unlocked_v1";
+    const SUPABASE_URL = "https://dqyvvwvwnbeuphfnbxas.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_RxxFtFfjICRMTv8k2T39A_WV5-iL_"; // Replace with full publishable/anon key if needed
 
-      const state = {
-        clients: [],
-        orders: [],
-        navIndex: { byIsin: {}, byCode: {}, byName: {} },
-        activeModalClient: null,
-        parsedKfinOrders: [],
-      };
+    const state = { clients: [], orders: [] };
 
-      const fmtINR = (n) => "₹" + Math.round(Number(n) || 0).toLocaleString("en-IN");
-      const fmtSignedINR = (n) => {
-        const v = Math.round(Number(n) || 0);
-        return (v >= 0 ? "+" : "-") + "₹" + Math.abs(v).toLocaleString("en-IN");
-      };
+    const fmtINR = (n) =>
+      "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
-      function buildNavIndex(navRows) {
-        const byIsin = {};
-        const byCode = {};
-        const byName = {};
-        for (const r of navRows || []) {
-          const entry = { nav: Number(r.nav), nav_date: r.nav_date || r.updated_at || null };
-          if (!Number.isFinite(entry.nav)) continue;
-          if (r.isin) byIsin[String(r.isin).trim().toUpperCase()] = entry;
-          if (r.scheme_code) byCode[String(r.scheme_code).trim()] = entry;
-          const norm = window.VaultCalc?.normalizeSchemeKey(r.scheme_name || r.scheme);
-          if (norm) byName[norm] = entry;
-        }
-        return { byIsin, byCode, byName };
+    function unlockIfValid(pin) {
+      if (String(pin).trim() === VAULT_PASSCODE) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("appShell").style.display = "flex";
+        syncSupabase();
+        return true;
       }
+      return false;
+    }
 
-      async function fetchJson(url) {
-        const headers = { apikey: SUPABASE_ANON_KEY };
-        if (SUPABASE_ANON_KEY) headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
-        const res = await fetch(url, { headers });
-        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-        return res.json();
+    document.getElementById("lockForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pin = document.getElementById("pinInput").value;
+      if (!unlockIfValid(pin)) {
+        document.getElementById("lockErr").textContent = "Invalid passcode.";
       }
+    });
 
-      async function syncSupabase() {
-        const statusEl = document.getElementById("syncStatusText");
-        statusEl.textContent = "Status: Syncing from Supabase...";
-        try {
-          const [clients, orders, navs] = await Promise.all([
-            fetchJson(`${SUPABASE_URL}/rest/v1/clients?select=*&order=name.asc`),
-            fetchJson(`${SUPABASE_URL}/rest/v1/orders?select=*&order=order_date.asc`),
-            fetchJson(`${SUPABASE_URL}/rest/v1/latest_nav?select=*`).catch(() => []),
-          ]);
-          state.clients = Array.isArray(clients) ? clients : [];
-          state.orders = Array.isArray(orders) ? orders : [];
-          state.navIndex = buildNavIndex(Array.isArray(navs) ? navs : []);
-          document.getElementById("liveStatsBadge").textContent =
-            `Live · ${state.clients.length} Clients · ${state.orders.length} Orders`;
-          statusEl.textContent = `Status: Synced (${new Date().toLocaleTimeString()})`;
-          renderTable();
-        } catch (err) {
-          statusEl.textContent = `Status: Sync error (${err.message})`;
-        }
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById("pinInput").value = "";
+      document.getElementById("lockErr").textContent = "";
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("lockScreen").style.display = "flex";
+    });
+
+    // Tabs
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    async function fetchTable(table, query = "") {
+      const url = `${SUPABASE_URL}/rest/v1/${table}${query}`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        },
+      });
+      if (!res.ok) throw new Error(`${table} HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function syncSupabase() {
+      const pill = document.getElementById("livePill");
+      const statusText = document.getElementById("syncStatusText");
+      pill.textContent = "Syncing...";
+      pill.className = "pill";
+
+      try {
+        const [clients, orders] = await Promise.all([
+          fetchTable("clients", "?select=id,name,pan&limit=1000"),
+          fetchTable("orders", "?select=*&order=order_date.desc&limit=5000"),
+        ]);
+        state.clients = clients || [];
+        state.orders = orders || [];
+
+        pill.textContent = `Live · ${state.clients.length} Clients · ${state.orders.length} Orders`;
+        pill.className = "pill ok";
+        statusText.textContent = "Status: Synced via Supabase";
+        document.getElementById("lastSyncTime").textContent = new Date().toLocaleString("en-IN");
+        renderAll();
+      } catch (err) {
+        pill.textContent = "Sync Error";
+        pill.className = "pill err";
+        statusText.textContent = `Status: ${err.message} (GitHub Actions sync still active)`;
       }
+    }
 
-      function renderTable() {
-        const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-        const mode = document.getElementById("filterMode").value;
-        const tbody = document.getElementById("clientTableBody");
+    function getFilteredOrders() {
+      const q = document.getElementById("globalSearch").value.trim().toLowerCase();
+      const clientId = document.getElementById("clientFilter").value;
+      return state.orders.filter((o) => {
+        if (clientId && String(o.client_id) !== clientId) return false;
+        if (!q) return true;
+        return [o.pan, o.scheme, o.folio_no, o.source, o.type]
+          .some((v) => String(v || "").toLowerCase().includes(q));
+      });
+    }
 
-        let sumInv = 0, sumCur = 0, sumUnr = 0, sumReal = 0;
-        const rowsHtml = [];
+    function renderAll() {
+      const clientMap = new Map(state.clients.map((c) => [String(c.id), c]));
+      const sel = document.getElementById("clientFilter");
+      const prevVal = sel.value;
+      sel.innerHTML = '<option value="">All Clients</option>' +
+        state.clients
+          .map((c) => `<option value="${c.id}">${c.name || c.pan || c.id}</option>`)
+          .join("");
+      sel.value = prevVal;
 
-        const computed = state.clients.map((c) => {
-          const calc = window.VaultCalc.calculateClientPortfolio(c, state.orders, state.navIndex);
-          const latestTxn = calc.transactionHistory[0]?.order_date || "-";
-          return { client: c, calc, latestTxn };
-        });
+      const orders = getFilteredOrders();
+      const holdings = new Map();
+      let investedTotal = 0;
 
-        for (const item of computed) {
-          sumInv += item.calc.invested;
-          sumCur += item.calc.current;
-          sumUnr += item.calc.unrealized;
-          sumReal += item.calc.realized;
-        }
+      for (const o of orders) {
+        const amt = Number(o.amount || 0);
+        const units = Number(o.units || 0);
+        const type = String(o.type || "").toUpperCase();
+        const key = `${o.client_id}|${o.folio_no || ""}|${o.scheme || ""}`;
 
-        document.getElementById("kpiInvested").textContent = fmtINR(sumInv);
-        document.getElementById("kpiCurrent").textContent = fmtINR(sumCur);
-        document.getElementById("kpiUnrealized").textContent = fmtSignedINR(sumUnr);
-        document.getElementById("kpiRealized").textContent = fmtSignedINR(sumReal);
-
-        const filtered = computed.filter(({ client, calc }) => {
-          const hay = `${client.name || ""} ${client.pan || ""} ${client.email || ""} ${client.phone || ""}`.toLowerCase();
-          if (q && !hay.includes(q)) return false;
-          if (mode === "active") return calc.activeHoldings.length > 0;
-          if (mode === "zero") return calc.activeHoldings.length === 0;
-          return true;
-        });
-
-        for (const { client, calc, latestTxn } of filtered) {
-          rowsHtml.push(`
-            <tr class="hover:bg-slate-50">
-              <td class="px-4 py-2.5 font-medium text-slate-900">${client.name || "-"}</td>
-              <td class="px-4 py-2.5 text-slate-500 font-mono text-xs">${client.pan || "-"}</td>
-              <td class="px-4 py-2.5 text-right">${fmtINR(calc.invested)}</td>
-              <td class="px-4 py-2.5 text-right">${fmtINR(calc.current)}</td>
-              <td class="px-4 py-2.5 text-right ${calc.unrealized >= 0 ? "text-emerald-600" : "text-rose-600"}">${fmtSignedINR(calc.unrealized)}</td>
-              <td class="px-4 py-2.5 text-right ${calc.realized >= 0 ? "text-emerald-600" : "text-rose-600"}">${fmtSignedINR(calc.realized)}</td>
-              <td class="px-4 py-2.5 text-slate-500 text-xs">${latestTxn}</td>
-              <td class="px-4 py-2.5 text-right">
-                <button
-                  type="button"
-                  data-inspect-id="${client.id}"
-                  class="btn-inspect px-3 py-1 rounded-lg bg-slate-900 text-white text-xs hover:bg-slate-800"
-                >
-                  Inspect
-                </button>
-              </td>
-            </tr>
-          `);
-        }
-
-        tbody.innerHTML = rowsHtml.join("") || `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">No clients match.</td></tr>`;
-
-        tbody.querySelectorAll(".btn-inspect").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const client = state.clients.find((c) => String(c.id) === String(btn.dataset.inspectId));
-            if (client) openClientModal(client);
-          });
-        });
-      }
-
-      function openClientModal(client) {
-        state.activeModalClient = client;
-        const calc = window.VaultCalc.calculateClientPortfolio(client, state.orders, state.navIndex);
-
-        document.getElementById("modalClientName").textContent = client.name || "Client";
-        document.getElementById("modalClientMeta").textContent =
-          `PAN: ${client.pan || "-"} · Email: ${client.email || "-"} · Phone: ${client.phone || "-"}`;
-
-        document.getElementById("mInvested").textContent = fmtINR(calc.invested);
-        document.getElementById("mCurrent").textContent = fmtINR(calc.current);
-        document.getElementById("mUnrealized").textContent = fmtSignedINR(calc.unrealized);
-        document.getElementById("mRealized").textContent = fmtSignedINR(calc.realized);
-
-        document.getElementById("mActiveBody").innerHTML = calc.activeHoldings.length
-          ? calc.activeHoldings.map((h) => `
-              <tr>
-                <td class="px-3 py-2">${h.scheme} ${h.isFallbackNav ? '<span class="text-amber-600">(fallback)</span>' : ""}</td>
-                <td class="px-3 py-2 text-right">${h.units}</td>
-                <td class="px-3 py-2 text-right">${h.nav !== null ? "₹" + h.nav.toFixed(2) : "-"}</td>
-                <td class="px-3 py-2 text-right">${fmtINR(h.invested)}</td>
-                <td class="px-3 py-2 text-right">${fmtINR(h.current)}</td>
-              </tr>
-            `).join("")
-          : `<tr><td colspan="5" class="px-3 py-4 text-center text-slate-500">Active Holdings = 0</td></tr>`;
-
-        document.getElementById("mExitedBody").innerHTML = calc.exitedSchemes.length
-          ? calc.exitedSchemes.map((e) => `
-              <tr>
-                <td class="px-3 py-2">${e.scheme}</td>
-                <td class="px-3 py-2">${e.exitDate || "-"}</td>
-                <td class="px-3 py-2 text-right">${fmtINR(e.invested)}</td>
-                <td class="px-3 py-2 text-right">${fmtINR(e.redeemed)}</td>
-                <td class="px-3 py-2 text-right ${Number(e.pnl) >= 0 ? "text-emerald-600" : "text-rose-600"}">${e.pnl === null ? "-" : fmtSignedINR(e.pnl)}</td>
-              </tr>
-            `).join("")
-          : `<tr><td colspan="5" class="px-3 py-4 text-center text-slate-500">No exited schemes for this client.</td></tr>`;
-
-        document.getElementById("mTxBody").innerHTML = calc.transactionHistory.length
-          ? calc.transactionHistory.map((t) => `
-              <tr>
-                <td class="px-3 py-2">${t.order_date || "-"}</td>
-                <td class="px-3 py-2">${t.scheme || "-"}</td>
-                <td class="px-3 py-2">${t.type || "-"}</td>
-                <td class="px-3 py-2 text-right">${fmtINR(t.amount)}</td>
-              </tr>
-            `).join("")
-          : `<tr><td colspan="4" class="px-3 py-4 text-center text-slate-500">No transactions found.</td></tr>`;
-
-        const modal = document.getElementById("clientModal");
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-      }
-
-      function closeClientModal() {
-        state.activeModalClient = null;
-        const modal = document.getElementById("clientModal");
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      }
-
-      // Karvy CSV Modal logic
-      const kfinModal = document.getElementById("kfinUploadModal");
-      const kfinInput = document.getElementById("kfinCsvInput");
-      const kfinPreview = document.getElementById("kfinPreviewBox");
-      const kfinImportBtn = document.getElementById("btnConfirmKfinImport");
-
-      function toggleKfinModal(show) {
-        kfinModal.classList.toggle("hidden", !show);
-        kfinModal.classList.toggle("flex", show);
-      }
-
-      function parseCsvLine(line) {
-        const out = [];
-        let cur = "", inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') { inQuotes = !inQuotes; continue; }
-          if (ch === "," && !inQuotes) { out.push(cur.trim()); cur = ""; continue; }
-          cur += ch;
-        }
-        out.push(cur.trim());
-        return out;
-      }
-
-      function parseDdMmYyyy(val) {
-        const s = String(val || "").trim();
-        const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-        if (!m) return null;
-        const day = Number(m[1]);
-        const month = Number(m[2]);
-        const year = Number(m[3]);
-        if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-        return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-      }
-
-      function mapKfinType(t, head, nat) {
-        const u = String(t || "").trim().toUpperCase();
-        const h = String(head || "").trim().toUpperCase();
-        const rej = new Set(["STPOD", "STPAD", "SIND", "ADDD", "NEWD", "LTOFD", "FULR"]);
-        if (rej.has(u)) return null;
-
-        if (["ADD", "NEW", "IPO", "LTIA", "LTIN", "PUR", "PURCHASE", "SIP", "ADDP"].includes(u)) return "PURCHASE";
-        if (["SIN", "STPA", "SWIA", "SWITCH_IN", "STI", "STP_IN"].includes(u)) return "SWITCH_IN";
-        if (["FUL", "RED", "LTOP", "LTOF", "SWD", "REDEMPTION", "SWP"].includes(u)) return "REDEMPTION";
-        if (["STPO", "SWITCH_OUT", "STO", "STP_OUT"].includes(u)) return "SWITCH_OUT";
-
-        if (h === "P") return "PURCHASE";
-        if (h === "R") return "REDEMPTION";
-
-        const n = String(nat || "").toUpperCase();
-        if (n.includes("SWITCH") && n.includes("OUT")) return "SWITCH_OUT";
-        if (n.includes("SWITCH")) return "SWITCH_IN";
-        if (n.includes("RED")) return "REDEMPTION";
-        if (n.includes("PUR") || n.includes("SIP")) return "PURCHASE";
-        return null;
-      }
-
-      async function sha256Short(str) {
-        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
-      }
-
-      kfinInput.addEventListener("change", async (e) => {
-        const file = e.target.files?.[0];
-        state.parsedKfinOrders = [];
-        kfinImportBtn.disabled = true;
-        if (!file) return;
-
-        const text = await file.text();
-        const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
-        if (lines.length < 2) {
-          kfinPreview.textContent = "CSV has no data rows.";
-          return;
-        }
-        const headers = parseCsvLine(lines[0]).map((h) => h.replace(/^'+|'+$/g, "").toUpperCase());
-        const idx = (name) => headers.indexOf(name);
-        const rows = [];
-
-        for (let i = 1; i < lines.length; i++) {
-          const cols = parseCsvLine(lines[i]).map((c) => c.replace(/^'+|'+$/g, ""));
-          const status = (cols[idx("TRANSACTION STATUS")] || "").toUpperCase();
-          if (status && !["Y", "ALLOTTED", "SUCCESS"].includes(status)) continue;
-
-          const type = mapKfinType(
-            cols[idx("TRANSACTION TYPE")],
-            cols[idx("TRANSACTION HEAD")],
-            cols[idx("TRANSACTION DESCRIPTION")] || cols[idx("TRANSACTION NATURE")]
-          );
-          const rawDate = cols[idx("TRANSACTION DATE")] || cols[idx("TRADDATE")];
-          const orderDate =
-            parseDdMmYyyy(rawDate) ||
-            window.VaultCalc?.parseRtaDateCompatible?.(rawDate, "KFIN") ||
-            null;
-          if (!type || !orderDate) continue;
-
-          const pan = (cols[idx("PAN1")] || cols[idx("PAN")] || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-          const scheme = cols[idx("SCHEME")] || cols[idx("SCHEME NAME")] || "";
-          const folio = cols[idx("FOLIO NUMBER")] || cols[idx("FOLIO_NO")] || "";
-          const units = Math.abs(parseFloat(String(cols[idx("UNITS")] || "0").replace(/,/g, "")) || 0);
-          const amount = Math.abs(parseFloat(String(cols[idx("AMOUNT")] || "0").replace(/,/g, "")) || 0);
-          const nav = parseFloat(String(cols[idx("NAV")] || cols[idx("PRICE")] || "0").replace(/,/g, "")) || null;
-          const isin = (cols[idx("ISIN")] || "").toUpperCase() || null;
-          const schemeCode = (cols[idx("SCHEME CODE")] || "").trim() || null;
-          const rawRef = cols[idx("TRANSACTION ID")] || cols[idx("TRANSACTION NUMBER")] || cols[idx("TXNNO")] || "";
-
-          const sig = `KFIN|${pan}|${folio}|${orderDate}|${type}|${scheme}|${units.toFixed(4)}|${amount.toFixed(2)}|${rawRef}`;
-          const extRef = `KFIN:${await sha256Short(sig)}`;
-
-          rows.push({
-            external_ref: extRef,
-            pan: pan || null,
-            source: "KFIN",
-            order_date: orderDate,
-            type,
-            scheme,
-            isin,
-            scheme_code: schemeCode,
-            folio_no: folio || null,
-            units,
-            nav,
-            amount,
+        if (!holdings.has(key)) {
+          holdings.set(key, {
+            client_id: o.client_id,
+            folio: o.folio_no || "-",
+            scheme: o.scheme || "-",
+            source: o.source || "-",
+            units: 0,
+            invested: 0,
+            lastDate: o.order_date || "-",
           });
         }
-
-        state.parsedKfinOrders = rows;
-        const minDate = rows.reduce((m, r) => (!m || r.order_date < m ? r.order_date : m), null);
-        const maxDate = rows.reduce((m, r) => (!m || r.order_date > m ? r.order_date : m), null);
-        kfinPreview.innerHTML = `
-          <div><b>Valid Karvy rows:</b> ${rows.length}</div>
-          <div><b>Date range:</b> ${minDate || "-"} → ${maxDate || "-"}</div>
-        `;
-        kfinImportBtn.disabled = rows.length === 0;
-      });
-
-      kfinImportBtn.addEventListener("click", async () => {
-        if (!state.parsedKfinOrders.length) return;
-        kfinImportBtn.disabled = true;
-
-        const headers = { "Content-Type": "application/json" };
-        if (SUPABASE_ANON_KEY) {
-          headers.apikey = SUPABASE_ANON_KEY;
-          headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+        const h = holdings.get(key);
+        if (type.includes("PURCHASE") || type.includes("SWITCH_IN")) {
+          h.units += units;
+          h.invested += amt;
+        } else if (type.includes("REDEMPTION") || type.includes("SWITCH_OUT")) {
+          h.units -= units;
+          h.invested = Math.max(0, h.invested - amt);
         }
+        if (o.order_date && o.order_date > h.lastDate) h.lastDate = o.order_date;
+      }
 
-        const chunkSize = 200;
-        let received = 0;
-        let upserted = 0;
-        let quarantine = 0;
+      const activeHoldings = [...holdings.values()].filter((h) => h.units > 0.001);
+      const exitedHoldings = [...holdings.values()].filter((h) => h.units <= 0.001);
+      investedTotal = activeHoldings.reduce((s, h) => s + h.invested, 0);
 
-        try {
-          for (let i = 0; i < state.parsedKfinOrders.length; i += chunkSize) {
-            const batch = state.parsedKfinOrders.slice(i, i + chunkSize);
-            kfinPreview.textContent = `Importing batch ${Math.floor(i / chunkSize) + 1} (${i + batch.length}/${state.parsedKfinOrders.length})...`;
-            const res = await fetch(EDGE_IMPORT_URL, {
-              method: "POST",
-              headers,
-              body: JSON.stringify({ orders: batch }),
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || res.statusText);
-            received += Number(data.received || batch.length);
-            upserted += Number(data.upserted || 0);
-            quarantine += Number(data.quarantine || 0);
-          }
+      document.getElementById("kpiInvested").textContent = fmtINR(investedTotal);
+      document.getElementById("kpiCurrent").textContent = fmtINR(investedTotal);
 
-          kfinPreview.innerHTML = `<b>Done!</b> Received: ${received}, Upserted: ${upserted}, Quarantine: ${quarantine}`;
-          await syncSupabase();
-        } catch (err) {
-          kfinPreview.textContent = `Import error: ${err.message}`;
-          kfinImportBtn.disabled = false;
-        }
+      // Summary by client
+      const byClient = new Map();
+      for (const h of activeHoldings) {
+        const cid = String(h.client_id);
+        if (!byClient.has(cid)) byClient.set(cid, { schemes: 0, invested: 0, latest: h.lastDate });
+        const row = byClient.get(cid);
+        row.schemes += 1;
+        row.invested += h.invested;
+        if (h.lastDate > row.latest) row.latest = h.lastDate;
+      }
+
+      const summaryRows = [...byClient.entries()].map(([cid, r]) => {
+        const c = clientMap.get(cid) || {};
+        return `<tr>
+          <td>${c.name || cid}</td>
+          <td>${c.pan || "-"}</td>
+          <td>${r.schemes}</td>
+          <td>${fmtINR(r.invested)}</td>
+          <td>₹0</td>
+          <td>${r.latest}</td>
+        </tr>`;
       });
+      document.getElementById("summaryBody").innerHTML = summaryRows.length
+        ? summaryRows.join("")
+        : '<tr><td colspan="6" class="empty">No matching client records.</td></tr>';
 
-      document.getElementById("btnSyncSupabase").addEventListener("click", syncSupabase);
-      document.getElementById("searchInput").addEventListener("input", renderTable);
-      document.getElementById("filterMode").addEventListener("change", renderTable);
-      document.getElementById("btnCloseClientModal").addEventListener("click", closeClientModal);
-      document.getElementById("btnPrintPdf").addEventListener("click", () => window.print());
-      document.getElementById("btnShareWa").addEventListener("click", () => {
-        const c = state.activeModalClient;
-        if (!c) return;
-        const calc = window.VaultCalc.calculateClientPortfolio(c, state.orders, state.navIndex);
-        const msg = encodeURIComponent(
-          `Universal Money Mart Portfolio Summary - ${c.name} (${c.pan || ""})\nInvested: ${fmtINR(calc.invested)}\nCurrent: ${fmtINR(calc.current)}\nUnrealized: ${fmtSignedINR(calc.unrealized)}\nRealized: ${fmtSignedINR(calc.realized)}`
-        );
-        window.open(`https://wa.me/?text=${msg}`, "_blank", "noopener,noreferrer");
-      });
+      document.getElementById("holdingsBody").innerHTML = activeHoldings.length
+        ? activeHoldings.slice(0, 300).map((h) => {
+            const c = clientMap.get(String(h.client_id)) || {};
+            return `<tr>
+              <td>${c.name || h.client_id}</td>
+              <td>${h.folio}</td>
+              <td>${h.scheme}</td>
+              <td>${h.source}</td>
+              <td>${h.units.toFixed(3)}</td>
+              <td>${fmtINR(h.invested)}</td>
+            </tr>`;
+          }).join("")
+        : '<tr><td colspan="6" class="empty">No active holdings.</td></tr>';
 
-      document.getElementById("btnOpenKfinUpload").addEventListener("click", () => toggleKfinModal(true));
-      document.getElementById("btnCloseKfinUpload").addEventListener("click", () => toggleKfinModal(false));
-      document.getElementById("btnCancelKfinUpload").addEventListener("click", () => toggleKfinModal(false));
+      document.getElementById("ordersBody").innerHTML = orders.length
+        ? orders.slice(0, 300).map((o) => `<tr>
+            <td>${o.order_date || "-"}</td>
+            <td>${o.source || "-"}</td>
+            <td>${o.type || "-"}</td>
+            <td>${o.pan || "-"}</td>
+            <td>${o.scheme || "-"}</td>
+            <td>${o.folio_no || "-"}</td>
+            <td>${Number(o.units || 0).toFixed(3)}</td>
+            <td>${fmtINR(o.amount || 0)}</td>
+          </tr>`).join("")
+        : '<tr><td colspan="8" class="empty">No orders found.</td></tr>';
 
-      document.getElementById("btnExportCsv").addEventListener("click", () => {
-        const lines = ["Client,PAN,Invested,Current,Unrealized,Realized"];
-        for (const c of state.clients) {
-          const calc = window.VaultCalc.calculateClientPortfolio(c, state.orders, state.navIndex);
-          lines.push(`"${c.name || ""}","${c.pan || ""}",${calc.invested},${calc.current},${calc.unrealized},${calc.realized}`);
-        }
-        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "umm-vault-summary.csv";
-        a.click();
-      });
+      document.getElementById("exitedBody").innerHTML = exitedHoldings.length
+        ? exitedHoldings.slice(0, 200).map((h) => {
+            const c = clientMap.get(String(h.client_id)) || {};
+            return `<tr>
+              <td>${c.name || h.client_id}</td>
+              <td>${h.folio}</td>
+              <td>${h.scheme}</td>
+              <td>${h.source}</td>
+              <td>${h.lastDate}</td>
+            </tr>`;
+          }).join("")
+        : '<tr><td colspan="5" class="empty">No exited schemes.</td></tr>';
+    }
 
-      window.syncSupabase = syncSupabase;
-      syncSupabase();
-    })();
+    document.getElementById("syncBtn").addEventListener("click", syncSupabase);
+    document.getElementById("globalSearch").addEventListener("input", renderAll);
+    document.getElementById("clientFilter").addEventListener("change", renderAll);
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const rows = getFilteredOrders();
+      const headers = ["order_date", "source", "type", "pan", "scheme", "folio_no", "units", "amount"];
+      const csv = [
+        headers.join(","),
+        ...rows.map((r) => headers.map((h) => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(",")),
+      ].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "umm-vault-orders.csv";
+      a.click();
+    });
+
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      unlockIfValid(VAULT_PASSCODE);
+    }
   </script>
 </body>
 </html>
