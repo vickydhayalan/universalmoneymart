@@ -72,8 +72,7 @@ def load_client_pan_map() -> tuple[dict[str, str], set[str]]:
             pan_map[f"PAN{pan}"] = cid
             pan_map[f"PAN_{pan}"] = cid
 
-    sample_ids = sorted(valid_ids)[:5]
-    print(f"[CLIENTS] loaded={len(valid_ids)} map_keys={len(pan_map)} sample_ids={sample_ids}")
+    print(f"[CLIENTS] loaded={len(valid_ids)} map_keys={len(pan_map)}")
     return pan_map, valid_ids
 
 
@@ -125,23 +124,41 @@ def resolve_client_id(
     return None
 
 
-def classify_order_type(raw_type: str, sub_type: str = "", amt: float = 0.0) -> str:
-    t = f"{raw_type or ''} {sub_type or ''}".upper()
+def classify_order_type(
+    raw_type: str,
+    type_flag: str = "",
+    nature: str = "",
+    amt: float = 0.0,
+) -> str:
+    t = f"{raw_type or ''} {type_flag or ''} {nature or ''}".upper()
     if "REVERS" in t:
         return "REDEMPTION_REVERS"
     if any(k in t for k in ("STPO", "STP_OUT", "STP OUT", "SYSTEMATIC TRANSFER OUT")):
         return "STP_OUT"
-    if any(k in t for k in ("STPI", "STP_IN", "STP IN", "SYSTEMATIC TRANSFER IN")):
+    if any(k in t for k in ("STPA", "STPI", "STP_IN", "STP IN", "SYSTEMATIC TRANSFER IN")):
         return "STP_IN"
-    if any(k in t for k in ("SWOO", "SWO", "SWITCH_OUT", "SWITCH OUT")):
+    if any(
+        k in t
+        for k in (
+            "PARTIAL SWITCH OUT",
+            "FULL SWITCH OUT",
+            "SWITCHOUT",
+            "SWITCH OUT",
+            "SWITCH_OUT",
+            "SWOO",
+            "SWO",
+            "LTOF",
+            "LTOP",
+        )
+    ) or str(raw_type or "").strip().upper() in ("SO1", "SO5", "SO15"):
         return "SWITCH_OUT"
-    if any(k in t for k in ("SWII", "SWI", "SWITCH_IN", "SWITCH IN")):
+    if any(k in t for k in ("SWITCH IN", "SWITCH-IN", "SWITCH_IN", "SWII", "SWI", "LTIA", "LTIN")):
         return "SWITCH_IN"
-    if any(k in t for k in ("SWP", "SYSTEMATIC WITHDRAWAL")):
+    if any(k in t for k in ("SWD", "SWP", "SYSTEMATIC WITHDRAWAL")):
         return "SWP"
-    if any(k in t for k in ("RED", "SELL", "EXIT")) or t.strip() in ("R", "SO"):
+    if any(k in t for k in ("RED", "FUL", "SELL", "EXIT")) or str(raw_type or "").strip().upper() in ("R", "R1", "R15", "SO"):
         return "REDEMPTION"
-    if "PUR" in t or t.strip() in ("P", "NEW"):
+    if any(k in t for k in ("PUR", "ADD", "NEW", "FRESH")):
         return "PURCHASE"
     if amt < 0:
         return "REDEMPTION_REVERS"
@@ -150,12 +167,18 @@ def classify_order_type(raw_type: str, sub_type: str = "", amt: float = 0.0) -> 
 
 def read_csv_smart(raw_bytes: bytes) -> pd.DataFrame:
     for enc in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
-        try:
-            df = pd.read_csv(io.BytesIO(raw_bytes), encoding=enc, low_memory=False)
-            if df is not None and not df.empty:
-                return df
-        except Exception:
-            continue
+        for qc in ('"', "'"):
+            try:
+                df = pd.read_csv(
+                    io.BytesIO(raw_bytes),
+                    encoding=enc,
+                    quotechar=qc,
+                    low_memory=False,
+                )
+                if df is not None and not df.empty and len(df.columns) > 5:
+                    return df
+            except Exception:
+                continue
     return pd.DataFrame()
 
 
@@ -293,12 +316,12 @@ def fetch_gmail_feeds() -> list[tuple[str, str, bytes, str]]:
     mail = imaplib.IMAP4_SSL("imap.gmail.com")
     try:
         mail.login(IMAP_USER, IMAP_PASS)
+        # INBOX only (prevents 2x double-reading with [Gmail]/All Mail)
         feeds.extend(search_mailbox_feeds(mail, "INBOX", seen_urls))
-        for alt_folder in ('"[Gmail]/All Mail"', '"[Gmail]/Spam"'):
-            try:
-                feeds.extend(search_mailbox_feeds(mail, alt_folder, seen_urls))
-            except Exception:
-                continue
+        try:
+            feeds.extend(search_mailbox_feeds(mail, '"[Gmail]/Spam"', seen_urls))
+        except Exception:
+            pass
     finally:
         try:
             mail.logout()
@@ -317,8 +340,7 @@ def normalize_rta_df(
         return []
     df.columns = [str(c).strip().strip("'").upper() for c in df.columns]
     rows: list[dict] = []
-    unmatched_pans: set[str] = set()
-    missing_dates = 0
+    skipped_rejected = 0
 
     for _, r in df.iterrows():
         pan_raw = (
@@ -331,19 +353,38 @@ def normalize_rta_df(
         )
         client_id = resolve_client_id(pan_raw, pan_map, valid_ids)
         if not client_id:
-            p = clean_pan(pan_raw)
-            if p:
-                unmatched_pans.add(p)
             continue
 
-        trxn_no = str(
-            r.get("TRXNNO")
-            or r.get("USRTRXNO")
-            or r.get("TRANSACTION NUMBER")
-            or r.get("TRANSACTION ID")
-            or r.get("ORDER_NO")
+        trxn_type = str(
+            r.get("TRXNTYPE")
+            or r.get("TRANSACTION TYPE")
+            or r.get("TYPE")
+            or "SIP"
+        ).strip().strip("'").upper()
+        type_flag = str(
+            r.get("TRXN_TYPE_FLAG")
+            or r.get("TRANSACTION FLAG")
             or ""
-        ).strip()
+        ).strip().strip("'").upper()
+        nature = str(
+            r.get("TRXN_NATURE")
+            or r.get("TRANSACTION DESCRIPTION")
+            or ""
+        ).strip().strip("'").upper()
+        remarks = str(r.get("REMARKS") or "").strip().strip("'").upper()
+
+        units = float(pd.to_numeric(r.get("UNITS"), errors="coerce") or 0.0)
+
+        # Skip rejected / pre-rejection rows (e.g. KFintech STPOD with 0 units)
+        if (
+            trxn_type in ("STPOD", "STPAD", "SIND", "ADDD", "NEWD", "LTOFD")
+            or "REJECT" in nature
+            or "REJECTION" in nature
+            or "REQUIRED AMOUNT NOT AVAILABLE" in remarks
+            or (units == 0 and "PRE REJECTION" in nature)
+        ):
+            skipped_rejected += 1
+            continue
 
         raw_date = (
             r.get("TRADDATE")
@@ -353,55 +394,47 @@ def normalize_rta_df(
             or r.get("ORDER_DATE")
             or r.get("NAVDATE")
         )
-        trad_date = pd.to_datetime(raw_date, errors="coerce")
+        trad_date = pd.to_datetime(raw_date, dayfirst=True, errors="coerce")
         if pd.isna(trad_date):
-            missing_dates += 1
             continue
-
-        trxn_type = str(
-            r.get("TRXNTYPE")
-            or r.get("TRXN_TYPE_FLAG")
-            or r.get("TRANSACTION FLAG")
-            or r.get("TRANSACTION TYPE")
-            or r.get("TYPE")
-            or "SIP"
-        ).strip().upper()
-        sub_type = str(
-            r.get("SUBTRXNTYPE") or r.get("SUB_TYPE") or r.get("SUB_TRXN_TYPE") or ""
-        ).strip().upper()
 
         amt_raw = (
             str(r.get("AMOUNT") or r.get("AMT") or r.get("ORDER_AMOUNT") or "0")
             .replace(",", "")
             .strip()
+            .strip("'")
         )
         amt = float(pd.to_numeric(amt_raw, errors="coerce") or 0.0)
-        units = float(pd.to_numeric(r.get("UNITS"), errors="coerce") or 0.0)
         nav = float(pd.to_numeric(r.get("PURPRICE") or r.get("NAV"), errors="coerce") or 0.0)
 
-        order_type = classify_order_type(trxn_type, sub_type, amt)
+        order_type = classify_order_type(trxn_type, type_flag, nature, amt)
 
-        scheme_from = str(
+        scheme = str(
             r.get("SCHEME") or r.get("SCHEME_NAME") or r.get("FUND DESCRIPTION") or ""
-        ).strip()
-        scheme_to = str(
-            r.get("TO_SCHEME") or r.get("SCHEME_TO") or r.get("NEW_SCHEME") or ""
-        ).strip()
-        scheme = scheme_to if order_type in ("SWITCH_IN", "STP_IN") and scheme_to else scheme_from
-
-        folio = str(r.get("FOLIO_NO") or r.get("FOLIO NO.") or r.get("FOLIO") or "").strip()
+        ).strip().strip("'")
+        folio = str(
+            r.get("FOLIO_NO") or r.get("FOLIO NUMBER") or r.get("FOLIO NO.") or r.get("FOLIO") or ""
+        ).strip().strip("'")
         if not scheme:
             continue
 
+        trxn_no = str(
+            r.get("TRXNNO")
+            or r.get("TRANSACTION NUMBER")
+            or r.get("TRANSACTION ID")
+            or r.get("USRTRXNO")
+            or ""
+        ).strip().strip("'")
+
         date_iso = trad_date.strftime("%Y-%m-%d")
-        prefix = "KFIN" if "KFIN" in source_tag or "KARVY" in source_tag else "CAMS"
+        prefix = "KFIN" if "KFIN" in source_tag or "KARVY" in source_tag or "WBTRN" in source_tag else "CAMS"
         ext_ref = (
             f"{prefix}:{trxn_no}"
             if trxn_no
             else f"{prefix}:{clean_pan(pan_raw)}:{date_iso}:{folio}:{order_type}:{abs(amt):.2f}"
         )
 
-        stat_raw = str(r.get("TRXNSTAT") or r.get("TRANSACTION STATUS") or "").strip().upper()
+        stat_raw = str(r.get("TRXNSTAT") or r.get("TRANSACTION STATUS") or "").strip().strip("'").upper()
         status = "ALLOTMENT DONE" if stat_raw in ("Y", "ALLOTTED", "SUCCESS") else "PENDING"
 
         rows.append(
@@ -419,11 +452,7 @@ def normalize_rta_df(
             }
         )
 
-    if not rows:
-        print(
-            f"[DEBUG] {source_tag} missing_dates={missing_dates} "
-            f"unmatched_pans={sorted(unmatched_pans)[:10]}"
-        )
+    print(f"[NORMALIZE] {source_tag} -> kept={len(rows)} skipped_rejected={skipped_rejected}")
     return rows
 
 
@@ -436,9 +465,7 @@ def normalize_nse_xlsx_bytes(
     rows: list[dict] = []
 
     for _, r in df.iterrows():
-        pan_raw = (
-            r.get("PRIMARY HOLDER PAN") or r.get("CLIENT PAN") or r.get("USERCODE") or ""
-        )
+        pan_raw = r.get("PRIMARY HOLDER PAN") or r.get("CLIENT PAN") or r.get("USERCODE") or ""
         client_id = resolve_client_id(pan_raw, pan_map, valid_ids)
         if not client_id:
             continue
@@ -451,7 +478,9 @@ def normalize_nse_xlsx_bytes(
         )
         if pd.isna(payout_dt):
             payout_dt = pd.to_datetime(
-                r.get("PRODUCT REG DATE & TIME") or r.get("ORDER DATE"), errors="coerce"
+                r.get("PRODUCT REG DATE & TIME") or r.get("ORDER DATE"),
+                dayfirst=True,
+                errors="coerce",
             )
         if pd.isna(payout_dt):
             continue
@@ -461,12 +490,9 @@ def normalize_nse_xlsx_bytes(
         nav = float(pd.to_numeric(r.get("ALLOTED NAV") or r.get("NAV"), errors="coerce") or 0.0)
 
         raw_type = str(r.get("ORDER TYPE") or r.get("TRANSACTION TYPE") or r.get("TYPE") or "")
-        order_type = classify_order_type(raw_type, "", amt)
+        order_type = classify_order_type(raw_type, "", "", amt)
 
-        scheme_from = str(r.get("SCHEME NAME (FROM)") or r.get("SCHEME NAME") or "").strip()
-        scheme_to = str(r.get("SCHEME NAME (TO)") or "").strip()
-        scheme = scheme_to if order_type in ("SWITCH_IN", "STP_IN") and scheme_to else scheme_from
-
+        scheme = str(r.get("SCHEME NAME (FROM)") or r.get("SCHEME NAME") or "").strip()
         folio = str(r.get("FOLIO NO.") or r.get("FOLIO") or "").strip()
         if not scheme:
             continue
@@ -568,12 +594,8 @@ def main() -> None:
             all_rows.extend(parsed)
 
     max_parsed_date = max((r["order_date"] for r in all_rows), default="NONE")
-    dec_count = sum(1 for r in all_rows if r["order_date"] >= "2026-12-01")
     upserted = upsert_orders(all_rows, valid_ids)
-    print(
-        f"[DONE] Parsed={len(all_rows)} Upserted={upserted} "
-        f"MaxDate={max_parsed_date} Dec2026Rows={dec_count}"
-    )
+    print(f"[DONE] Parsed={len(all_rows)} Upserted={upserted} MaxDate={max_parsed_date}")
 
 
 if __name__ == "__main__":
