@@ -89,6 +89,27 @@ def resolve_client_id(
     return None
 
 
+def classify_order_type(raw_type: str, sub_type: str = "", amt: float = 0.0) -> str:
+    t = f"{raw_type or ''} {sub_type or ''}".upper()
+    if any(k in t for k in ("STPO", "STP_OUT", "STP OUT", "SYSTEMATIC TRANSFER OUT")):
+        return "STP_OUT"
+    if any(k in t for k in ("STPI", "STP_IN", "STP IN", "SYSTEMATIC TRANSFER IN")):
+        return "STP_IN"
+    if any(k in t for k in ("SWOO", "SWO", "SWITCH_OUT", "SWITCH OUT")):
+        return "SWITCH_OUT"
+    if any(k in t for k in ("SWII", "SWI", "SWITCH_IN", "SWITCH IN")):
+        return "SWITCH_IN"
+    if any(k in t for k in ("SWP", "SYSTEMATIC WITHDRAWAL")):
+        return "SWP"
+    if any(k in t for k in ("RED", "SELL", "EXIT")) or t.strip() in ("R", "SO"):
+        return "REDEMPTION"
+    if "PUR" in t or t.strip() in ("P", "NEW"):
+        return "PURCHASE"
+    if amt < 0:
+        return "REDEMPTION"
+    return "SIP"
+
+
 def read_csv_smart(raw_bytes: bytes) -> pd.DataFrame:
     for enc in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
         try:
@@ -303,14 +324,13 @@ def normalize_rta_df(
             r.get("TRXNTYPE")
             or r.get("TRXN_TYPE_FLAG")
             or r.get("TRANSACTION FLAG")
+            or r.get("TRANSACTION TYPE")
             or r.get("TYPE")
             or "SIP"
         ).strip().upper()
-
-        is_red = trxn_type in ("R", "SO", "RED", "REDEMPTION", "SWO", "SELL", "EXIT") or any(
-            k in trxn_type for k in ("RED", "SWO", "SELL", "EXIT")
-        )
-        order_type = "REDEMPTION" if is_red else "SIP"
+        sub_type = str(
+            r.get("SUBTRXNTYPE") or r.get("SUB_TYPE") or r.get("SUB_TRXN_TYPE") or ""
+        ).strip().upper()
 
         amt_raw = (
             str(r.get("AMOUNT") or r.get("AMT") or r.get("ORDER_AMOUNT") or "0")
@@ -321,20 +341,25 @@ def normalize_rta_df(
         units = float(pd.to_numeric(r.get("UNITS"), errors="coerce") or 0.0)
         nav = float(pd.to_numeric(r.get("PURPRICE") or r.get("NAV"), errors="coerce") or 0.0)
 
-        scheme = str(
+        order_type = classify_order_type(trxn_type, sub_type, amt)
+
+        scheme_from = str(
             r.get("SCHEME") or r.get("SCHEME_NAME") or r.get("FUND DESCRIPTION") or ""
         ).strip()
+        scheme_to = str(
+            r.get("TO_SCHEME") or r.get("SCHEME_TO") or r.get("NEW_SCHEME") or ""
+        ).strip()
+        scheme = scheme_to if order_type in ("SWITCH_IN", "STP_IN") and scheme_to else scheme_from
+
         folio = str(r.get("FOLIO_NO") or r.get("FOLIO NO.") or r.get("FOLIO") or "").strip()
         if not scheme:
             continue
 
         date_iso = trad_date.strftime("%Y-%m-%d")
         prefix = "KFIN" if "KFIN" in source_tag or "KARVY" in source_tag else "CAMS"
-        ext_ref = (
-            f"{prefix}:{trxn_no}"
-            if trxn_no
-            else f"{prefix}:{clean_pan(pan_raw)}:{date_iso}:{folio}:{order_type}:{abs(amt):.2f}"
-        )
+        base_ref = trxn_no or f"{clean_pan(pan_raw)}:{date_iso}:{folio}:{abs(amt):.2f}"
+        ext_ref = f"{prefix}:{base_ref}:{order_type}"
+
         stat_raw = str(r.get("TRXNSTAT") or r.get("TRANSACTION STATUS") or "").strip().upper()
         status = "ALLOTMENT DONE" if stat_raw in ("Y", "ALLOTTED", "SUCCESS") else "PENDING"
 
@@ -393,19 +418,28 @@ def normalize_nse_xlsx_bytes(
         amt = float(pd.to_numeric(r.get("ALLOTED AMOUNT") or r.get("AMOUNT"), errors="coerce") or 0.0)
         units = float(pd.to_numeric(r.get("ALLOTED UNIT") or r.get("UNITS"), errors="coerce") or 0.0)
         nav = float(pd.to_numeric(r.get("ALLOTED NAV") or r.get("NAV"), errors="coerce") or 0.0)
-        scheme = str(r.get("SCHEME NAME (FROM)") or r.get("SCHEME NAME") or "").strip()
+
+        raw_type = str(r.get("ORDER TYPE") or r.get("TRANSACTION TYPE") or r.get("TYPE") or "")
+        order_type = classify_order_type(raw_type, "", amt)
+
+        scheme_from = str(r.get("SCHEME NAME (FROM)") or r.get("SCHEME NAME") or "").strip()
+        scheme_to = str(r.get("SCHEME NAME (TO)") or "").strip()
+        scheme = scheme_to if order_type in ("SWITCH_IN", "STP_IN") and scheme_to else scheme_from
+
         folio = str(r.get("FOLIO NO.") or r.get("FOLIO") or "").strip()
         if not scheme:
             continue
 
         date_iso = payout_dt.strftime("%Y-%m-%d")
-        ext_ref = f"NSE:{prod_id}:{date_iso}" if prod_id else f"NSE:{clean_pan(pan_raw)}:{date_iso}:{folio}:{abs(amt):.2f}"
+        base_ref = prod_id or f"{clean_pan(pan_raw)}:{date_iso}:{folio}:{abs(amt):.2f}"
+        ext_ref = f"NSE:{base_ref}:{order_type}"
+
         rows.append(
             {
                 "external_ref": ext_ref,
                 "client_id": client_id,
                 "order_date": date_iso,
-                "type": "SIP",
+                "type": order_type,
                 "scheme": scheme,
                 "folio_no": folio,
                 "units": units,
