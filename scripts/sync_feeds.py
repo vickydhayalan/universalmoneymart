@@ -13,9 +13,19 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SERVICE_ROLE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
 
 REJECT_TYPES = {"STPOD", "STPAD", "SIND", "ADDD", "NEWD", "LTOFD", "FULR"}
-PURCHASE_TYPES = {"ADD", "NEW", "IPO", "LTIA", "LTIN", "PUR", "PURCHASE", "SIP", "ADDP", "PSBF1", "PNBF1", "PSELF1", "P1MCFS", "P1FR", "PNCF", "P23AN", "P45", "PNUST", "PNONF", "P11EA", "P6LTVFS"}
-SWITCH_IN_TYPES = {"SIN", "STPA", "SWIA", "SWITCH_IN", "STI", "STP_IN", "SINBF1", "SINMAF1", "SISELF1", "SI7", "SINMCF1"}
-REDEMPTION_TYPES = {"FUL", "RED", "LTOP", "LTOF", "SWD", "REDEMPTION", "SWP", "SO5", "SO1", "SO15", "R1", "R15"}
+PURCHASE_TYPES = {
+    "ADD", "NEW", "IPO", "LTIA", "LTIN", "PUR", "PURCHASE", "SIP", "ADDP",
+    "PSBF1", "PNBF1", "PSELF1", "P1MCFS", "P1FR", "PNCF", "P23AN", "P45",
+    "PNUST", "PNONF", "P11EA", "P6LTVFS",
+}
+SWITCH_IN_TYPES = {
+    "SIN", "STPA", "SWIA", "SWITCH_IN", "STI", "STP_IN",
+    "SINBF1", "SINMAF1", "SISELF1", "SI7", "SINMCF1",
+}
+REDEMPTION_TYPES = {
+    "FUL", "RED", "LTOP", "LTOF", "SWD", "REDEMPTION", "SWP",
+    "SO5", "SO1", "SO15", "R1", "R15",
+}
 SWITCH_OUT_TYPES = {"STPO", "SWITCH_OUT", "STO", "STP_OUT"}
 
 
@@ -104,6 +114,8 @@ def read_csv_rows(path: Path, quotechar: str = '"') -> list[dict[str, str]]:
 
 def parse_cams_dir(folder: Path) -> list[dict]:
     orders = []
+    if not folder.exists():
+        return orders
     for p in sorted(folder.glob("*.csv")):
         for r in read_csv_rows(p, quotechar="'"):
             status = (r.get("TRXNSTAT") or "").upper()
@@ -140,6 +152,8 @@ def parse_cams_dir(folder: Path) -> list[dict]:
 
 def parse_karvy_dir(folder: Path) -> list[dict]:
     orders = []
+    if not folder.exists():
+        return orders
     for p in sorted(folder.glob("*.csv")):
         for r in read_csv_rows(p, quotechar='"'):
             status = (r.get("TRANSACTION STATUS") or "").upper()
@@ -178,6 +192,24 @@ def parse_karvy_dir(folder: Path) -> list[dict]:
     return orders
 
 
+def upsert_orders_chunk(headers: dict, chunk: list[dict], chunk_idx: int) -> None:
+    url = f"{SUPABASE_URL}/rest/v1/orders?on_conflict=external_ref"
+    r = requests.post(url, headers=headers, data=json.dumps(chunk), timeout=60)
+    if r.ok:
+        return
+
+    # If 'pan' column does not exist on orders table, retry without 'pan'
+    if r.status_code == 400 and "pan" in r.text.lower():
+        stripped = [{k: v for k, v in row.items() if k != "pan"} for row in chunk]
+        r2 = requests.post(url, headers=headers, data=json.dumps(stripped), timeout=60)
+        if r2.ok:
+            return
+        raise RuntimeError(f"SUPABASE_400 (retry without pan) chunk {chunk_idx}: {r2.status_code} {r2.text}")
+
+    sample = json.dumps(chunk[0])[:600] if chunk else "{}"
+    raise RuntimeError(f"SUPABASE_400 chunk {chunk_idx}: {r.status_code} {r.text} | sample={sample}")
+
+
 def main() -> None:
     if not SUPABASE_URL or not SERVICE_ROLE_KEY:
         raise RuntimeError("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY")
@@ -211,17 +243,11 @@ def main() -> None:
         deduped[o["external_ref"]] = {**o, "client_id": client_id}
 
     valid_rows = list(deduped.values())
-    chunk_size = 200
+    chunk_size = 50
     upserted = 0
-    for i in range(0, len(valid_rows), chunk_size):
+    for idx, i in enumerate(range(0, len(valid_rows), chunk_size), start=1):
         chunk = valid_rows[i : i + chunk_size]
-        r = requests.post(
-            f"{SUPABASE_URL}/rest/v1/orders?on_conflict=external_ref",
-            headers=headers,
-            data=json.dumps(chunk),
-            timeout=60,
-        )
-        r.raise_for_status()
+        upsert_orders_chunk(headers, chunk, idx)
         upserted += len(chunk)
 
     q_inserted = 0
