@@ -36,7 +36,6 @@
       min-height: 100vh;
     }
 
-    /* Lock Screen */
     #lockScreen {
       position: fixed;
       inset: 0;
@@ -89,7 +88,6 @@
     .pin:focus { border-color: var(--gold); }
     .lock-err { min-height: 18px; font-size: 12px; color: var(--rose); margin-top: 10px; }
 
-    /* Shell */
     #appShell { display: none; min-height: 100vh; flex-direction: column; }
     .header {
       position: sticky;
@@ -218,6 +216,8 @@
     .metric-k { font-size: 12px; color: var(--muted); }
     .metric-v { font-size: 24px; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
     .metric-s { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .pos { color: var(--emerald); }
+    .neg { color: var(--rose); }
 
     .section { padding: 22px; }
     .section-head {
@@ -326,13 +326,13 @@
           <button class="nav-item" data-view="portfolios">Client Portfolios</button>
           <button class="nav-item" data-view="orders">Orders &amp; SIP Feed</button>
           <button class="nav-item" data-view="exited">Exited Schemes</button>
-          <button class="nav-item" data-view="health">Sync Health</button>
+          <button class="nav-item" data-view="health">Sync &amp; Audit Health</button>
         </nav>
 
         <div class="panel meta-card">
           <div><strong>CAMS:</strong> GitHub Actions Auto-Sync</div>
           <div><strong>Karvy:</strong> GitHub Actions MFSD201</div>
-          <div><strong>Pagination:</strong> Unlimited Batches</div>
+          <div><strong>Cost Engine:</strong> Avg-Cost + Realized P&amp;L</div>
           <div id="syncNote" style="margin-top:6px;">Status: Ready</div>
         </div>
       </aside>
@@ -345,18 +345,18 @@
             <div class="metric-s" id="mActiveFolios">0 active folios</div>
           </div>
           <div class="panel metric">
-            <div class="metric-k">Current Value (Cost)</div>
+            <div class="metric-k">Est. Market Value</div>
             <div class="metric-v" id="mCurrent">₹0</div>
-            <div class="metric-s">Cost-basis ledger</div>
+            <div class="metric-s" id="mNavNote">Using last order NAV where available</div>
           </div>
           <div class="panel metric">
             <div class="metric-k">Unrealized P&amp;L</div>
-            <div class="metric-v">+₹0</div>
-            <div class="metric-s">NAV feed pending</div>
+            <div class="metric-v" id="mUnrealized">₹0</div>
+            <div class="metric-s">Market Value − Cost Basis</div>
           </div>
           <div class="panel metric">
             <div class="metric-k">Realized P&amp;L</div>
-            <div class="metric-v">+₹0</div>
+            <div class="metric-v" id="mRealized">₹0</div>
             <div class="metric-s" id="mExitedFolios">0 exited folios</div>
           </div>
         </section>
@@ -365,10 +365,13 @@
           <div class="section-head">
             <div>
               <h2>Client Portfolio Summary</h2>
-              <p>Click any client to open their portfolio breakdown</p>
+              <p>Click any client to inspect holdings, realized P&amp;L, and potential duplicate orders</p>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
               <select id="clientSelect"><option value="">All Clients</option></select>
+              <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+                <input type="checkbox" id="dedupeToggle" checked /> Dedupe exact txns
+              </label>
               <button id="exportBtn" class="btn" type="button">Export CSV</button>
             </div>
           </div>
@@ -379,7 +382,7 @@
                   <th>Client</th>
                   <th>PAN</th>
                   <th>Active Schemes</th>
-                  <th>Invested</th>
+                  <th>Cost Value</th>
                   <th>Realized P&amp;L</th>
                   <th>Latest Txn</th>
                 </tr>
@@ -395,7 +398,7 @@
           <div class="section-head">
             <div>
               <h2 id="portfolioHeading">Client Portfolios · All Holdings</h2>
-              <p>Folio-level units and invested amount</p>
+              <p>Folio-level units, average cost, and realized P&amp;L</p>
             </div>
             <button id="resetPortfolioBtn" class="btn" type="button">All Clients</button>
           </div>
@@ -408,11 +411,12 @@
                   <th>Scheme</th>
                   <th>Source</th>
                   <th>Units</th>
-                  <th>Invested</th>
+                  <th>Cost Value</th>
+                  <th>Realized P&amp;L</th>
                 </tr>
               </thead>
               <tbody id="holdingsBody">
-                <tr><td colspan="6" class="empty">No holdings loaded.</td></tr>
+                <tr><td colspan="7" class="empty">No holdings loaded.</td></tr>
               </tbody>
             </table>
           </div>
@@ -461,11 +465,12 @@
                   <th>Folio</th>
                   <th>Scheme</th>
                   <th>Source</th>
+                  <th>Realized P&amp;L</th>
                   <th>Last Date</th>
                 </tr>
               </thead>
               <tbody id="exitedBody">
-                <tr><td colspan="5" class="empty">No exited schemes.</td></tr>
+                <tr><td colspan="6" class="empty">No exited schemes.</td></tr>
               </tbody>
             </table>
           </div>
@@ -474,13 +479,14 @@
         <section id="view-health" class="panel section view">
           <div class="section-head">
             <div>
-              <h2>Sync Health</h2>
-              <p>Supabase connection &amp; batch telemetry</p>
+              <h2>Sync &amp; Audit Health</h2>
+              <p>Supabase telemetry &amp; suspected duplicate transaction check</p>
             </div>
           </div>
-          <div style="font-size:13px;line-height:1.9;color:var(--muted);">
+          <div style="font-size:13px;line-height:1.9;color:var(--muted);margin-bottom:14px;">
             <div>Project URL: <code>https://dqyvvwvwnbeuphfnbxas.supabase.co</code></div>
             <div>Batches fetched: <strong id="batchCount">0</strong></div>
+            <div>Raw orders: <strong id="rawCount">0</strong> · Suspected exact duplicates: <strong id="dupCount">0</strong></div>
             <div>Last sync: <strong id="lastSync">Not synced yet</strong></div>
           </div>
         </section>
@@ -493,16 +499,17 @@
     </div>
   </div>
 
-  <a class="wa" href="https://wa.me/919999999999" target="_blank" rel="noopener">WhatsApp</a>
+  <a class="wa" href="https://wa.me/917200752628" target="_blank" rel="noopener">WhatsApp</a>
 
   <script>
     const PASSCODE = "6734";
-    const SUPABASE_URL = "https://dqyvwvvwnbeuphfnbxas.supabase.co";
+    const SUPABASE_URL = "https://dqyvvwvwnbeuphfnbxas.supabase.co";
     const SUPABASE_KEY = "sb_publishable_-RxxFiEfjLDRNIvHeZI39A_WVs-UVlK";
     const BATCH = 1000;
 
-    const state = { clients: [], orders: [], batches: 0, clientId: "" };
+    const state = { clients: [], orders: [], batches: 0, clientId: "", dedupe: true };
     const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+    const signedInr = (n) => (Number(n || 0) >= 0 ? "+" : "-") + inr(Math.abs(Number(n || 0)));
 
     function lock() {
       document.getElementById("pinInput").value = "";
@@ -558,7 +565,7 @@
       try {
         const [clientsRes, ordersRes] = await Promise.all([
           fetchPaginated("clients?select=id,name,pan", "name.asc"),
-          fetchPaginated("orders?select=*", "order_date.desc"),
+          fetchPaginated("orders?select=*", "order_date.asc"),
         ]);
         state.clients = clientsRes.rows;
         state.orders = ordersRes.rows;
@@ -577,14 +584,35 @@
       }
     }
 
-    function filteredOrders() {
+    function prepareOrders() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const cid = state.clientId || document.getElementById("clientSelect").value;
-      return state.orders.filter((o) => {
-        if (cid && String(o.client_id) !== cid) return false;
-        if (!q) return true;
-        return [o.pan, o.scheme, o.folio_no, o.source, o.type].some((v) => String(v || "").toLowerCase().includes(q));
-      });
+      const seen = new Set();
+      let dups = 0;
+      const clean = [];
+
+      for (const o of state.orders) {
+        const sig = [
+          o.client_id, o.order_date, o.folio_no || "", o.scheme || "",
+          String(o.type || "").toUpperCase(),
+          Number(o.units || 0).toFixed(3),
+          Number(o.amount || 0).toFixed(2),
+        ].join("|");
+        if (seen.has(sig)) {
+          dups += 1;
+          if (state.dedupe) continue;
+        }
+        seen.add(sig);
+
+        if (cid && String(o.client_id) !== cid) continue;
+        if (q) {
+          const hit = [o.pan, o.scheme, o.folio_no, o.source, o.type]
+            .some((v) => String(v || "").toLowerCase().includes(q));
+          if (!hit) continue;
+        }
+        clean.push(o);
+      }
+      return { clean, dups };
     }
 
     function render() {
@@ -595,10 +623,15 @@
         state.clients.map((c) => `<option value="${c.id}">${c.name || c.pan || c.id}</option>`).join("");
       sel.value = activeCid;
 
-      const orders = filteredOrders();
+      const { clean: orders, dups } = prepareOrders();
+      document.getElementById("rawCount").textContent = String(state.orders.length);
+      document.getElementById("dupCount").textContent = String(dups);
+
+      // Chronological average-cost engine
+      const sorted = [...orders].sort((a, b) => String(a.order_date || "").localeCompare(String(b.order_date || "")));
       const holdings = new Map();
 
-      for (const o of orders) {
+      for (const o of sorted) {
         const key = `${o.client_id}|${o.folio_no || ""}|${o.scheme || ""}`;
         if (!holdings.has(key)) {
           holdings.set(key, {
@@ -607,7 +640,9 @@
             scheme: o.scheme || "-",
             source: o.source || "-",
             units: 0,
-            invested: 0,
+            costBasis: 0,
+            realizedPnl: 0,
+            lastNav: 0,
             lastDate: o.order_date || "-",
           });
         }
@@ -615,46 +650,71 @@
         const type = String(o.type || "").toUpperCase();
         const amt = Number(o.amount || 0);
         const units = Number(o.units || 0);
+        const nav = Number(o.nav || 0);
+        if (nav > 0) h.lastNav = nav;
+
         if (type.includes("PURCHASE") || type.includes("SWITCH_IN")) {
           h.units += units;
-          h.invested += amt;
+          h.costBasis += amt;
         } else if (type.includes("REDEMPTION") || type.includes("SWITCH_OUT")) {
-          h.units -= units;
-          h.invested = Math.max(0, h.invested - amt);
+          const avgCost = h.units > 0.0001 ? h.costBasis / h.units : 0;
+          const sellUnits = Math.min(h.units, units);
+          const costRemoved = sellUnits * avgCost;
+          h.realizedPnl += amt - costRemoved;
+          h.units = Math.max(0, h.units - units);
+          h.costBasis = Math.max(0, h.costBasis - costRemoved);
         }
         if (o.order_date && o.order_date > h.lastDate) h.lastDate = o.order_date;
       }
 
       const activeH = [...holdings.values()].filter((h) => h.units > 0.001);
       const exitedH = [...holdings.values()].filter((h) => h.units <= 0.001);
-      const invested = activeH.reduce((s, h) => s + h.invested, 0);
 
-      document.getElementById("mInvested").textContent = inr(invested);
-      document.getElementById("mCurrent").textContent = inr(invested);
+      const totalCost = activeH.reduce((s, h) => s + h.costBasis, 0);
+      const hasNav = activeH.some((h) => h.lastNav > 0);
+      const totalMarket = hasNav
+        ? activeH.reduce((s, h) => s + (h.lastNav > 0 ? h.units * h.lastNav : h.costBasis), 0)
+        : totalCost;
+      const unrealized = totalMarket - totalCost;
+      const realized = [...holdings.values()].reduce((s, h) => s + h.realizedPnl, 0);
+
+      document.getElementById("mInvested").textContent = inr(totalCost);
+      document.getElementById("mCurrent").textContent = inr(totalMarket);
+      document.getElementById("mNavNote").textContent = hasNav ? "From latest order NAV (approx.)" : "No NAV in feed; showing cost";
+
+      const uEl = document.getElementById("mUnrealized");
+      uEl.textContent = signedInr(unrealized);
+      uEl.className = "metric-v " + (unrealized >= 0 ? "pos" : "neg");
+
+      const rEl = document.getElementById("mRealized");
+      rEl.textContent = signedInr(realized);
+      rEl.className = "metric-v " + (realized >= 0 ? "pos" : "neg");
+
       document.getElementById("mActiveFolios").textContent = `${activeH.length} active folios`;
       document.getElementById("mExitedFolios").textContent = `${exitedH.length} exited folios`;
-      document.getElementById("ordersMeta").textContent = `${orders.length} orders loaded across ${state.batches} batch(es)`;
+      document.getElementById("ordersMeta").textContent = `${orders.length} orders (${dups} duplicates detected)`;
 
       const byClient = new Map();
-      for (const h of activeH) {
+      for (const h of holdings.values()) {
         const cid = String(h.client_id);
-        if (!byClient.has(cid)) byClient.set(cid, { schemes: 0, invested: 0, latest: h.lastDate });
+        if (!byClient.has(cid)) byClient.set(cid, { schemes: 0, cost: 0, realized: 0, latest: h.lastDate });
         const r = byClient.get(cid);
-        r.schemes += 1;
-        r.invested += h.invested;
+        if (h.units > 0.001) r.schemes += 1;
+        r.cost += h.units > 0.001 ? h.costBasis : 0;
+        r.realized += h.realizedPnl;
         if (h.lastDate > r.latest) r.latest = h.lastDate;
       }
 
       const sumRows = [...byClient.entries()]
-        .sort((a, b) => b[1].invested - a[1].invested)
+        .sort((a, b) => b[1].cost - a[1].cost)
         .map(([cid, r]) => {
           const c = cMap.get(cid) || {};
           return `<tr class="row-link" data-cid="${cid}">
             <td><strong>${c.name || cid}</strong></td>
             <td>${c.pan || "-"}</td>
             <td>${r.schemes}</td>
-            <td>${inr(r.invested)}</td>
-            <td>₹0</td>
+            <td>${inr(r.cost)}</td>
+            <td class="${r.realized >= 0 ? "pos" : "neg"}">${signedInr(r.realized)}</td>
             <td>${r.latest}</td>
           </tr>`;
         });
@@ -675,12 +735,13 @@
       document.getElementById("holdingsBody").innerHTML = activeH.length
         ? activeH.map((h) => {
             const c = cMap.get(String(h.client_id)) || {};
-            return `<tr><td>${c.name || h.client_id}</td><td>${h.folio}</td><td>${h.scheme}</td><td><span class="chip">${h.source}</span></td><td>${h.units.toFixed(3)}</td><td>${inr(h.invested)}</td></tr>`;
+            return `<tr><td>${c.name || h.client_id}</td><td>${h.folio}</td><td>${h.scheme}</td><td><span class="chip">${h.source}</span></td><td>${h.units.toFixed(3)}</td><td>${inr(h.costBasis)}</td><td class="${h.realizedPnl >= 0 ? "pos" : "neg"}">${signedInr(h.realizedPnl)}</td></tr>`;
           }).join("")
-        : '<tr><td colspan="6" class="empty">No active holdings.</td></tr>';
+        : '<tr><td colspan="7" class="empty">No active holdings.</td></tr>';
 
-      document.getElementById("ordersBody").innerHTML = orders.length
-        ? orders.map((o) => {
+      const descOrders = [...orders].reverse();
+      document.getElementById("ordersBody").innerHTML = descOrders.length
+        ? descOrders.map((o) => {
             const t = String(o.type || "").toUpperCase();
             const cls = t.includes("RED") || t.includes("OUT") ? "out" : "in";
             return `<tr><td>${o.order_date || "-"}</td><td>${o.source || "-"}</td><td><span class="chip ${cls}">${o.type || "-"}</span></td><td>${o.pan || "-"}</td><td>${o.scheme || "-"}</td><td>${o.folio_no || "-"}</td><td>${Number(o.units || 0).toFixed(3)}</td><td>${inr(o.amount || 0)}</td></tr>`;
@@ -690,9 +751,9 @@
       document.getElementById("exitedBody").innerHTML = exitedH.length
         ? exitedH.map((h) => {
             const c = cMap.get(String(h.client_id)) || {};
-            return `<tr><td>${c.name || h.client_id}</td><td>${h.folio}</td><td>${h.scheme}</td><td>${h.source}</td><td>${h.lastDate}</td></tr>`;
+            return `<tr><td>${c.name || h.client_id}</td><td>${h.folio}</td><td>${h.scheme}</td><td>${h.source}</td><td class="${h.realizedPnl >= 0 ? "pos" : "neg"}">${signedInr(h.realizedPnl)}</td><td>${h.lastDate}</td></tr>`;
           }).join("")
-        : '<tr><td colspan="5" class="empty">No exited schemes.</td></tr>';
+        : '<tr><td colspan="6" class="empty">No exited schemes.</td></tr>';
     }
 
     document.getElementById("resetPortfolioBtn").addEventListener("click", () => {
@@ -701,12 +762,13 @@
       document.getElementById("portfolioHeading").textContent = "Client Portfolios · All Holdings";
       render();
     });
+    document.getElementById("dedupeToggle").addEventListener("change", (e) => { state.dedupe = e.target.checked; render(); });
     document.getElementById("clientSelect").addEventListener("change", (e) => { state.clientId = e.target.value; render(); });
     document.getElementById("searchInput").addEventListener("input", render);
     document.getElementById("syncBtn").addEventListener("click", syncAll);
 
     document.getElementById("exportBtn").addEventListener("click", () => {
-      const rows = filteredOrders();
+      const { clean: rows } = prepareOrders();
       const cols = ["order_date", "source", "type", "pan", "scheme", "folio_no", "units", "amount"];
       const csv = [cols.join(","), ...rows.map((r) => cols.map((c) => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
       const a = document.createElement("a");
