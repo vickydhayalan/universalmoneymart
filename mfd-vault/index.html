@@ -64,7 +64,7 @@
       <button data-view="sync" class="nav-btn flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200/70 text-left">Supabase &amp; Sync Health</button>
       <div class="mt-4 card p-4 text-xs text-slate-600">
         <div class="font-semibold text-slate-900">Feed Pipeline</div>
-        <div class="mt-1">GitHub Actions + Python IMAP/ZIP (`DMVicky@01`) → Supabase `orders` &amp; `latest_nav`.</div>
+        <div class="mt-1">GitHub Actions + Python IMAP/ZIP → Supabase `orders` &amp; `latest_nav`.</div>
         <button id="lockBtn" class="mt-3 w-full rounded-lg border border-slate-300 py-1.5 font-semibold text-slate-700 hover:bg-slate-50">Lock Vault</button>
       </div>
     </aside>
@@ -315,7 +315,11 @@
         .replace(/\s+/g, " ")
         .trim();
 
-    const normScheme = (s) => cleanSchemeDisplay(s).toLowerCase();
+    const normScheme = (s) =>
+      cleanSchemeDisplay(s)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
 
     function isRegularGrowthScheme(name) {
       const s = normScheme(name);
@@ -371,19 +375,22 @@
     }
 
     function dedupeOrders(rows) {
-      const seen = new Set();
+      const seenExt = new Set();
+      const seenFp = new Set();
       const clean = [];
       for (const o of rows) {
         const ext = String(o.external_ref || o.nse_ref || "").trim();
-        const fp = ext || [
+        const fp = [
           String(o.client_id || "").trim().toUpperCase(),
           String(o.order_date || "").slice(0, 10),
           normScheme(o.scheme),
           String(o.type || "").trim().toUpperCase(),
           Math.abs(Number(o.amount || 0)).toFixed(2)
         ].join("|");
-        if (seen.has(fp)) continue;
-        seen.add(fp);
+        if (ext && seenExt.has(ext)) continue;
+        if (seenFp.has(fp)) continue;
+        if (ext) seenExt.add(ext);
+        seenFp.add(fp);
         clean.push(o);
       }
       return clean;
@@ -436,16 +443,8 @@
             bucket.lastNav = Math.abs(amt) / unitsRaw;
           }
 
-          if (type === "REDEMPTION_REVERS") {
-            const revUnits = Math.abs(unitsRaw);
-            const revAmt = Math.abs(amt);
-            if (revUnits > 0) {
-              bucket.lots.push({
-                date: o.order_date,
-                units: revUnits,
-                cost: revAmt > 0 ? revAmt : revUnits * bucket.lastNav
-              });
-            }
+          // Skip reversal noise from inflating realized profit
+          if (type.includes("REVERS")) {
             continue;
           }
 
@@ -487,7 +486,10 @@
             }
 
             const redeemedAmt = Math.abs(amt);
-            const hasMissingCost = costBasis <= 1 && redeemedAmt > 100;
+            const hasMissingCost =
+              (costBasis <= 1 && redeemedAmt > 100) ||
+              (costBasis > 0 && redeemedAmt > costBasis * 2.5);
+
             bucket.exited.push({
               scheme: label,
               exitDate: o.order_date,
@@ -694,7 +696,6 @@
           const val = Number(n.nav || n.latest_nav || 0);
           if (!k || !Number.isFinite(val) || val <= 0) continue;
 
-          // Keep highest NAV per normalized scheme name so Growth NAV isn't overwritten by IDCW/payout rows
           const prev = state.navMap.get(k);
           if (!prev || val > prev.nav) {
             state.navMap.set(k, { nav: val, date: n.nav_date || "", code: n.scheme_code || "" });
