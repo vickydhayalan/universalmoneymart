@@ -1,174 +1,226 @@
-/**
- * UMM Vault CRM — Portfolio & Cost-Basis Engine (Drop-in)
- * Handles:
- *  - Scheme name normalization + '(Formerly known as ...)' stripping
- *  - Regular + Growth NAV matching (excludes Direct / IDCW) + last-known NAV fallback
- *  - Orphan SWITCH_IN / STP_IN (missing external_ref) exclusion from cost-basis inflation
- *  - Exited / zero-unit holdings separation
- */
+(function (global) {
+  "use strict";
 
-export function normalizeSchemeName(raw = '') {
-  return String(raw)
-    .replace(/\(Formerly known as[^)]*\)?/gi, '')
-    .replace(/^['"]+|['"]+$/g, '')
-    .replace(/\s*-\s*/g, ' - ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase();
-}
+  const EPS = 0.005;
+  const INFLOW_TYPES = new Set(["PURCHASE", "SWITCH_IN", "STP_IN"]);
+  const OUTFLOW_TYPES = new Set(["REDEMPTION", "SWITCH_OUT", "STP_OUT", "SWP_OUT"]);
 
-export function isRegularGrowthScheme(name = '') {
-  const s = normalizeSchemeName(name);
-  if (s.includes('direct')) return false;
-  if (s.includes('idcw') || s.includes('dividend')) return false;
-  return true;
-}
-
-export function resolveNav(schemeName, navMap = {}, fallbackNav = 0) {
-  const norm = normalizeSchemeName(schemeName);
-  const direct = navMap[norm];
-  const parsed = Number(direct);
-
-  if (Number.isFinite(parsed) && parsed > 0) {
-    return { nav: parsed, isFallback: false };
+  function clampUnits(u) {
+    const n = Number(u);
+    if (!Number.isFinite(n) || Math.abs(n) <= EPS) return 0;
+    return n;
   }
-  if (Number.isFinite(Number(fallbackNav)) && Number(fallbackNav) > 0) {
-    return { nav: Number(fallbackNav), isFallback: true };
+
+  function normalizeSchemeKey(name) {
+    return String(name || "")
+      .toLowerCase()
+      .replace(/\(formerly known as[^)]*\)/g, " ")
+      .replace(/[^a-z0-9]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
   }
-  return { nav: 0, isFallback: true };
-}
 
-function isOrphanSwitchIn(order) {
-  const t = String(order.type || '').toUpperCase();
-  const hasRef = Boolean(order.external_ref && String(order.external_ref).trim());
-  return (t === 'SWITCH_IN' || t === 'STP_IN') && !hasRef;
-}
+  function schemeKey(order) {
+    if (order && order.isin) return `ISIN:${String(order.isin).trim().toUpperCase()}`;
+    if (order && order.scheme_code) return `CODE:${String(order.scheme_code).trim()}`;
+    return `NAME:${normalizeSchemeKey(order && order.scheme)}`;
+  }
 
-export function computeClientPortfolio(orders = [], navMap = {}) {
-  const byScheme = new Map();
-  let realizedGain = 0;
-  let grossInflow = 0;
+  function resolveNav(order, navIndex) {
+    const index = navIndex || {};
+    const byIsin = index.byIsin || {};
+    const byCode = index.byCode || {};
+    const byName = index.byName || {};
 
-  const sorted = [...orders].sort(
-    (a, b) => new Date(a.order_date) - new Date(b.order_date) || (a.id || 0) - (b.id || 0)
-  );
-
-  for (const o of sorted) {
-    if (!isRegularGrowthScheme(o.scheme)) continue;
-
-    const key = normalizeSchemeName(o.scheme);
-    if (!byScheme.has(key)) {
-      byScheme.set(key, {
-        scheme: String(o.scheme || '').replace(/^['"]+|['"]+$/g, '').trim(),
-        normalizedKey: key,
-        lots: [], // FIFO lots: { units, costPerUnit }
-        lastNav: 0,
-        lastExitDate: null,
-        investedExited: 0,
-        redeemedExited: 0,
-        realizedPnl: 0,
-      });
+    const isin = order && order.isin ? String(order.isin).trim().toUpperCase() : "";
+    if (isin && byIsin[isin]) {
+      return { ...byIsin[isin], matchedBy: "isin", isFallback: false };
     }
 
-    const bucket = byScheme.get(key);
-    const type = String(o.type || '').toUpperCase();
-    const amount = Number(o.amount) || 0;
-    const units = Number(o.units) || 0;
-
-    if (units > 0 && amount > 0) {
-      bucket.lastNav = amount / units;
+    const code = order && order.scheme_code ? String(order.scheme_code).trim() : "";
+    if (code && byCode[code]) {
+      return { ...byCode[code], matchedBy: "scheme_code", isFallback: true };
     }
 
-    if (type === 'SIP' || type === 'PURCHASE' || type === 'STP_IN' || type === 'SWITCH_IN') {
-      if (isOrphanSwitchIn(o)) {
-        continue; // Prevent unlinked switch-in rows from inflating cost basis
-      }
-      if (units > 0) {
-        const effectiveAmount = Math.max(0, amount);
-        grossInflow += effectiveAmount;
-        bucket.lots.push({
-          units,
-          costPerUnit: effectiveAmount > 0 ? effectiveAmount / units : bucket.lastNav,
+    const norm = normalizeSchemeKey(order && order.scheme);
+    if (norm && byName[norm]) {
+      return { ...byName[norm], matchedBy: "name", isFallback: true };
+    }
+
+    return { nav: null, nav_date: null, matchedBy: "none", isFallback: true };
+  }
+
+  function calculateClientPortfolio(client, orders, navIndex) {
+    const clientId = client && client.id ? String(client.id) : "";
+    const clientPan = client && client.pan ? String(client.pan).trim().toUpperCase() : "";
+
+    const scopedOrders = (Array.isArray(orders) ? orders : [])
+      .filter((o) => {
+        if (!o) return false;
+        const oClient = o.client_id ? String(o.client_id) : "";
+        const oPan = o.pan ? String(o.pan).trim().toUpperCase() : "";
+        if (clientId && oClient) return oClient === clientId;
+        if (clientPan && oPan) return oPan === clientPan;
+        return false;
+      })
+      .sort((a, b) => String(a.order_date || "").localeCompare(String(b.order_date || "")));
+
+    const schemes = new Map();
+
+    for (const o of scopedOrders) {
+      const key = schemeKey(o);
+      if (!schemes.has(key)) {
+        schemes.set(key, {
+          key,
+          scheme: o.scheme || "Unknown Scheme",
+          isin: o.isin || null,
+          scheme_code: o.scheme_code || null,
+          lots: [],
+          investedTotal: 0,
+          redeemedTotal: 0,
+          realizedPnl: 0,
+          hasRealizedData: false,
+          missingBuyHistory: false,
+          exitDate: null,
         });
       }
-    } else if (type === 'REDEMPTION' || type === 'SWITCH_OUT' || type === 'STP_OUT' || type === 'SWP') {
-      let remainingToSell = Math.abs(units);
-      let lotCostUsed = 0;
 
-      while (remainingToSell > 1e-6 && bucket.lots.length > 0) {
-        const lot = bucket.lots[0];
-        const take = Math.min(lot.units, remainingToSell);
-        lotCostUsed += take * lot.costPerUnit;
-        lot.units -= take;
-        remainingToSell -= take;
-        if (lot.units <= 1e-6) bucket.lots.shift();
+      const bucket = schemes.get(key);
+      const type = String(o.type || "").toUpperCase();
+      const units = Math.abs(Number(o.units) || 0);
+      const amount = Math.abs(Number(o.amount) || 0);
+
+      if (INFLOW_TYPES.has(type)) {
+        if (units > EPS) {
+          bucket.lots.push({
+            units,
+            cost: amount,
+            nav: units > 0 ? amount / units : 0,
+            date: o.order_date || null,
+          });
+        }
+      } else if (OUTFLOW_TYPES.has(type)) {
+        let remaining = units;
+        let costDrained = 0;
+
+        while (remaining > EPS && bucket.lots.length > 0) {
+          const lot = bucket.lots[0];
+          const take = Math.min(remaining, lot.units);
+          const sliceCost = lot.units > 0 ? (lot.cost * take) / lot.units : 0;
+
+          costDrained += sliceCost;
+          lot.units = clampUnits(lot.units - take);
+          lot.cost = Math.max(0, lot.cost - sliceCost);
+          remaining = clampUnits(remaining - take);
+
+          if (lot.units <= EPS) {
+            bucket.lots.shift();
+          }
+        }
+
+        if (remaining > EPS) {
+          bucket.missingBuyHistory = true;
+        }
+
+        bucket.investedTotal += costDrained;
+        bucket.redeemedTotal += amount;
+        if (!bucket.missingBuyHistory) {
+          bucket.realizedPnl += amount - costDrained;
+          bucket.hasRealizedData = true;
+        }
+        if (!bucket.exitDate || String(o.order_date || "") > bucket.exitDate) {
+          bucket.exitDate = o.order_date || bucket.exitDate;
+        }
       }
+    }
 
-      const proceeds = Math.max(0, amount);
-      const pnl = proceeds - lotCostUsed;
-      bucket.investedExited += lotCostUsed;
-      bucket.redeemedExited += proceeds;
-      bucket.realizedPnl += pnl;
-      realizedGain += pnl;
-      bucket.lastExitDate = o.order_date;
-    } else if (type === 'REDEMPTION_REVERS') {
-      const revUnits = Math.abs(units);
-      const revAmount = Math.abs(amount);
-      if (revUnits > 0) {
-        bucket.lots.push({
-          units: revUnits,
-          costPerUnit: revAmount > 0 ? revAmount / revUnits : bucket.lastNav,
+    const activeHoldings = [];
+    const exitedSchemes = [];
+
+    for (const bucket of schemes.values()) {
+      const remainingLots = bucket.lots.filter((l) => clampUnits(l.units) > EPS);
+      const netUnits = clampUnits(remainingLots.reduce((sum, l) => sum + l.units, 0));
+      const investedActive = remainingLots.reduce((sum, l) => sum + (Number(l.cost) || 0), 0);
+
+      if (netUnits > EPS) {
+        const navMeta = resolveNav(bucket, navIndex);
+        const navVal = typeof navMeta.nav === "number" ? navMeta.nav : null;
+        const currentValue = navVal !== null ? netUnits * navVal : investedActive;
+        const unrealizedPnl = navVal !== null ? currentValue - investedActive : 0;
+
+        activeHoldings.push({
+          scheme: bucket.scheme,
+          isin: bucket.isin,
+          scheme_code: bucket.scheme_code,
+          units: Number(netUnits.toFixed(3)),
+          nav: navVal,
+          nav_date: navMeta.nav_date || null,
+          isFallbackNav: navMeta.isFallback,
+          invested: Math.round(investedActive),
+          current: Math.round(currentValue),
+          unrealized: Math.round(unrealizedPnl),
+        });
+      } else if (bucket.redeemedTotal > 0 || bucket.investedTotal > 0) {
+        exitedSchemes.push({
+          scheme: bucket.scheme,
+          isin: bucket.isin,
+          exitDate: bucket.exitDate,
+          invested: Math.round(bucket.investedTotal),
+          redeemed: Math.round(bucket.redeemedTotal),
+          pnl: bucket.missingBuyHistory || !bucket.hasRealizedData ? null : Math.round(bucket.realizedPnl),
+          missingBuyHistory: bucket.missingBuyHistory,
         });
       }
     }
+
+    const invested = activeHoldings.reduce((s, h) => s + h.invested, 0);
+    const current = activeHoldings.reduce((s, h) => s + h.current, 0);
+    const unrealized = current - invested;
+    const hasAnyRealized = exitedSchemes.some((e) => typeof e.pnl === "number");
+    const realized = hasAnyRealized
+      ? exitedSchemes.reduce((s, e) => s + (typeof e.pnl === "number" ? e.pnl : 0), 0)
+      : 0;
+
+    return {
+      clientId,
+      clientPan,
+      invested,
+      current,
+      unrealized,
+      realized,
+      hasAnyRealized,
+      activeHoldings,
+      exitedSchemes,
+      transactionHistory: scopedOrders.slice().reverse(),
+    };
   }
 
-  const activeHoldings = [];
-  const exitedSchemes = [];
-
-  let activeInvested = 0;
-  let currentValue = 0;
-
-  for (const bucket of byScheme.values()) {
-    const netUnits = bucket.lots.reduce((sum, l) => sum + l.units, 0);
-    const costBasis = bucket.lots.reduce((sum, l) => sum + l.units * l.costPerUnit, 0);
-
-    if (netUnits > 0.001) {
-      const { nav, isFallback } = resolveNav(bucket.scheme, navMap, bucket.lastNav);
-      const curVal = netUnits * nav;
-      activeInvested += costBasis;
-      currentValue += curVal;
-
-      activeHoldings.push({
-        scheme: bucket.scheme,
-        units: Number(netUnits.toFixed(3)),
-        nav: Number(nav.toFixed(2)),
-        navFallback: isFallback,
-        invested: Math.round(costBasis),
-        current: Math.round(curVal),
-        pnl: Math.round(curVal - costBasis),
-      });
-    } else if (bucket.investedExited > 0 || bucket.redeemedExited > 0) {
-      exitedSchemes.push({
-        scheme: bucket.scheme,
-        exitDate: bucket.lastExitDate,
-        invested: Math.round(bucket.investedExited),
-        redeemed: Math.round(bucket.redeemedExited),
-        pnl: Math.round(bucket.realizedPnl),
-      });
-    }
-  }
-
-  const unrealizedGain = currentValue - activeInvested;
-
-  return {
-    invested: Math.round(activeInvested),
-    current: Math.round(currentValue),
-    unrealized: Math.round(unrealizedGain),
-    realized: Math.round(realizedGain),
-    grossInflow: Math.round(grossInflow),
-    activeHoldings,
-    exitedSchemes,
+  global.VaultCalc = {
+    EPS,
+    clampUnits,
+    normalizeSchemeKey,
+    parseRtaDateCompatible: function (val, rta) {
+      if (!val) return null;
+      const m = String(val).trim().match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})/);
+      if (!m) return null;
+      let a = parseInt(m[1], 10);
+      let b = parseInt(m[2], 10);
+      let y = parseInt(m[3], 10);
+      if (y < 100) y += 2000;
+      let month = a;
+      let day = b;
+      if (a > 12 && b <= 12) {
+        day = a;
+        month = b;
+      } else if (b > 12 && a <= 12) {
+        month = a;
+        day = b;
+      } else if (String(rta || "").toUpperCase() === "KFIN") {
+        day = a;
+        month = b;
+      }
+      return `${String(y).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    },
+    calculateClientPortfolio,
   };
-}
-
+})(typeof window !== "undefined" ? window : globalThis);
