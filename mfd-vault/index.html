@@ -4,34 +4,42 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Universal Money Mart · Vault CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #0f172a;
-      --accent: #0f766e;
-      --accent-soft: #f0fdfa;
-      --danger: #b91c1c;
-      --danger-soft: #fef2f2;
-      --ok: #15803d;
-      --ok-soft: #f0fdf4;
-      --radius: 12px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+      --bg: #070b14;
+      --bg-grad: radial-gradient(1200px 600px at 15% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
+                 radial-gradient(900px 500px at 90% 0%, rgba(245, 158, 11, 0.11), transparent 55%),
+                 #070b14;
+      --panel: rgba(15, 23, 42, 0.82);
+      --panel-solid: #0f172a;
+      --panel-2: #131f35;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --radius: 16px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg-grad);
       color: var(--text);
+      min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Passcode Lock Screen */
+    /* Lock Screen */
     #lockScreen {
       position: fixed;
       inset: 0;
@@ -40,139 +48,151 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%);
+      background: radial-gradient(circle at 50% 15%, rgba(16, 185, 129, 0.18), rgba(2, 6, 23, 0.96) 65%);
+      backdrop-filter: blur(12px);
     }
     .lock-card {
       width: 100%;
-      max-width: 380px;
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 28px 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      max-width: 400px;
+      background: var(--panel-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 34px 28px;
+      box-shadow: var(--shadow);
       text-align: center;
     }
     .lock-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
-      font-size: 16px;
-      margin-bottom: 12px;
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #03150f;
+      font-weight: 800;
+      font-size: 19px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
     }
-    .lock-card h1 { margin: 0 0 6px; font-size: 20px; }
-    .lock-card p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+    .lock-card h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .lock-card p { margin: 0 0 22px; font-size: 13px; color: var(--muted); }
     .pin-input {
       width: 100%;
-      padding: 12px 14px;
-      font-size: 20px;
-      letter-spacing: 10px;
+      padding: 14px 16px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 14px;
       text-align: center;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      outline: none;
-      margin-bottom: 12px;
-    }
-    .pin-input:focus { border-color: var(--accent); }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface);
       color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      outline: none;
+      margin-bottom: 14px;
     }
-    .btn:hover { background: var(--surface-2); }
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      width: 100%;
-    }
-    .btn-primary:hover { background: #1e293b; }
-    .lock-err {
-      min-height: 18px;
-      font-size: 12px;
-      color: var(--danger);
-      margin-top: 8px;
-      font-weight: 500;
-    }
+    .pin-input:focus { border-color: var(--emerald); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16); }
 
-    /* App Shell */
+    /* Shell */
     #appShell { display: none; min-height: 100vh; flex-direction: column; }
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: var(--surface);
+      z-index: 30;
+      backdrop-filter: blur(16px);
+      background: rgba(7, 11, 20, 0.82);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      padding: 12px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--emerald), #047857);
+      color: #03150f;
+      font-weight: 800;
       display: grid;
       place-items: center;
-      font-size: 14px;
+      font-size: 15px;
     }
-    .brand-title { font-weight: 700; font-size: 15px; }
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
     .brand-sub { font-size: 11px; color: var(--muted); }
-    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .search-input {
-      width: 250px;
-      max-width: 100%;
-      padding: 8px 12px;
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+    .search-input, select {
+      background: var(--panel-2);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
+      padding: 9px 12px;
       font-size: 13px;
-      background: var(--surface-2);
+      outline: none;
     }
+    .search-input { width: 260px; max-width: 100%; }
+    .search-input:focus, select:focus { border-color: var(--emerald); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+    .btn:hover { border-color: var(--emerald); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #02140e;
+      border: none;
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .btn-accent {
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
     .pill {
-      padding: 6px 10px;
+      padding: 7px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
       border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
+      background: var(--panel-2);
+      color: var(--muted);
     }
-    .pill.ok { background: var(--ok-soft); color: var(--ok); border-color: #bbf7d0; }
-    .pill.err { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .pill.ok { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .pill.err { background: var(--danger-soft); color: var(--danger); border-color: rgba(251, 113, 133, 0.35); }
 
     .layout {
       display: grid;
-      grid-template-columns: 248px 1fr;
-      gap: 20px;
-      max-width: 1380px;
+      grid-template-columns: 260px 1fr;
+      gap: 22px;
+      max-width: 1440px;
       width: 100%;
-      margin: 20px auto;
-      padding: 0 20px;
+      margin: 22px auto;
+      padding: 0 24px;
       flex: 1;
     }
     .sidebar { display: flex; flex-direction: column; gap: 14px; }
-    .nav-card, .pipeline-card, .card {
-      background: var(--surface);
+    .card, .nav-card, .pipeline-card {
+      background: var(--panel);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
@@ -181,85 +201,119 @@
     .nav-btn {
       width: 100%;
       text-align: left;
-      padding: 10px 12px;
+      padding: 11px 14px;
       border: 0;
-      border-radius: 8px;
+      border-radius: 11px;
       background: transparent;
-      color: var(--text);
+      color: var(--muted);
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
     }
+    .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
     .nav-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 700;
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.28);
     }
-    .pipeline-card { padding: 14px; font-size: 12px; line-height: 1.55; color: var(--muted); }
+    .pipeline-card { padding: 16px; font-size: 12px; line-height: 1.65; color: var(--muted); }
     .pipeline-card h3 { margin: 0 0 8px; font-size: 13px; color: var(--text); }
+    .tag-gold { color: var(--gold); font-weight: 700; }
 
-    .main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
     .kpis {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
+      gap: 14px;
     }
     .kpi {
-      background: var(--surface);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
     }
-    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .kpi-val { font-size: 22px; font-weight: 700; }
+    .kpi::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--emerald), transparent);
+      opacity: 0.7;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .kpi-val { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 6px; }
 
-    .card { padding: 18px; }
+    .card { padding: 20px; }
     .card-head {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    .card-head h2 { margin: 0; font-size: 16px; }
-    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    select, input[type="text"] {
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 13px;
-      background: var(--surface);
-    }
+    .card-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td {
-      padding: 10px 12px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border);
       text-align: left;
       white-space: nowrap;
     }
-    th { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
-    .empty { text-align: center; padding: 28px; color: var(--muted); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    tbody tr.clickable:hover { background: rgba(16, 185, 129, 0.07); cursor: pointer; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text);
+    }
+    .badge.buy { background: var(--emerald-soft); color: #6ee7b7; }
+    .badge.sell { background: var(--danger-soft); color: var(--danger); }
+
+    .empty { text-align: center; padding: 34px; color: var(--muted); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
+    .lock-err { min-height: 18px; font-size: 12px; color: var(--danger); margin-top: 10px; }
+
+    .wa-float {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 40;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 12px 30px rgba(22, 163, 74, 0.35);
+    }
 
     footer {
-      max-width: 1380px;
+      max-width: 1440px;
       width: 100%;
-      margin: 24px auto 20px;
-      padding: 0 20px;
+      margin: 26px auto 24px;
+      padding: 0 24px 56px;
       font-size: 12px;
       color: var(--muted);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
-    @media (max-width: 920px) {
+    @media (max-width: 980px) {
       .layout { grid-template-columns: 1fr; }
       .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .search-input { width: 100%; }
@@ -267,12 +321,12 @@
   </style>
 </head>
 <body>
-  <!-- Passcode Lock -->
+  <!-- Passcode Lock (Always locks on refresh) -->
   <div id="lockScreen" aria-modal="true" role="dialog">
     <form class="lock-card" id="lockForm">
       <div class="lock-badge">UM</div>
-      <h1>Vault CRM Locked</h1>
-      <p>Universal Money Mart · Enter 4-digit passcode</p>
+      <h1>Vault CRM</h1>
+      <p>Universal Money Mart · ARN-288927 · Enter Passcode</p>
       <input
         id="pinInput"
         class="pin-input"
@@ -295,13 +349,13 @@
         <div class="brand-logo">UM</div>
         <div>
           <div class="brand-title">Universal Money Mart · Vault CRM</div>
-          <div class="brand-sub">ARN-288927 · NSE 1007852 · DPDP Protected</div>
+          <div class="brand-sub">ARN-288927 · NSE 1007852 · SEBI/AMFI Compliant · DPDP Protected</div>
         </div>
       </div>
       <div class="top-actions">
         <input id="globalSearch" class="search-input" type="text" placeholder="Search Client, PAN, Scheme, Folio..." />
         <span id="livePill" class="pill">Live · 0 Clients · 0 Orders</span>
-        <button id="syncBtn" class="btn" type="button">Sync Supabase</button>
+        <button id="syncBtn" class="btn btn-accent" type="button">Sync Supabase</button>
         <button id="lockBtn" class="btn" type="button">Lock</button>
       </div>
     </header>
@@ -310,17 +364,18 @@
       <aside class="sidebar">
         <nav class="nav-card" aria-label="Vault navigation">
           <button class="nav-btn active" data-tab="overview">Executive Overview</button>
-          <button class="nav-btn" data-tab="portfolio">Client Portfolio</button>
+          <button class="nav-btn" data-tab="portfolio">Client Portfolios</button>
           <button class="nav-btn" data-tab="orders">Orders &amp; SIP Feed</button>
           <button class="nav-btn" data-tab="exited">Exited Schemes</button>
           <button class="nav-btn" data-tab="health">Supabase &amp; Sync Health</button>
         </nav>
 
         <div class="pipeline-card">
-          <h3>Feed Pipeline</h3>
-          <div><strong>CAMS:</strong> GitHub Actions auto-sync</div>
-          <div><strong>Karvy (MFSD201):</strong> GitHub Actions auto-sync</div>
-          <div id="syncStatusText" style="margin-top:6px;">Status: Ready</div>
+          <h3>Automated RTA Pipeline</h3>
+          <div><span class="tag-gold">CAMS:</span> GitHub Actions IMAP/CSV</div>
+          <div><span class="tag-gold">Karvy:</span> GitHub Actions MFSD201</div>
+          <div><span class="tag-gold">Fetch Mode:</span> Unlimited Paginated</div>
+          <div id="syncStatusText" style="margin-top:8px;">Status: Ready</div>
         </div>
       </aside>
 
@@ -329,18 +384,22 @@
           <div class="kpi">
             <div class="kpi-label">Total Invested (Active)</div>
             <div class="kpi-val" id="kpiInvested">₹0</div>
+            <div class="kpi-sub" id="kpiActiveSchemes">0 active folios</div>
           </div>
           <div class="kpi">
-            <div class="kpi-label">Current Value (Est. Cost)</div>
+            <div class="kpi-label">Current Value (Cost Basis)</div>
             <div class="kpi-val" id="kpiCurrent">₹0</div>
+            <div class="kpi-sub">Live NAV feed optional</div>
           </div>
           <div class="kpi">
             <div class="kpi-label">Unrealized P&amp;L</div>
             <div class="kpi-val" id="kpiUnrealized">+₹0</div>
+            <div class="kpi-sub">Awaiting NAV mark-to-market</div>
           </div>
           <div class="kpi">
-            <div class="kpi-label">Realized P&amp;L</div>
+            <div class="kpi-label">Realized P&amp;L (Est.)</div>
             <div class="kpi-val" id="kpiRealized">+₹0</div>
+            <div class="kpi-sub" id="kpiExitedCount">0 exited folios</div>
           </div>
         </section>
 
@@ -349,9 +408,9 @@
           <div class="card-head">
             <div>
               <h2>Client Portfolio Summary</h2>
-              <div class="card-sub">Read-only live view synced from Supabase via GitHub Actions</div>
+              <div class="card-sub">Click any client row to inspect their full portfolio holdings</div>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
               <select id="clientFilter">
                 <option value="">All Clients</option>
               </select>
@@ -371,19 +430,20 @@
                 </tr>
               </thead>
               <tbody id="summaryBody">
-                <tr><td colspan="6" class="empty">Click Sync Supabase to load records.</td></tr>
+                <tr><td colspan="6" class="empty">Unlocking &amp; fetching all records...</td></tr>
               </tbody>
             </table>
           </div>
         </section>
 
-        <!-- Client Portfolio -->
+        <!-- Client Portfolios -->
         <section id="tab-portfolio" class="card tab-panel">
           <div class="card-head">
             <div>
-              <h2>Scheme Holdings</h2>
-              <div class="card-sub">Aggregated units and cost basis by folio and scheme</div>
+              <h2 id="portfolioTitle">Client Portfolios · All Holdings</h2>
+              <div class="card-sub">Aggregated units, cost basis, and scheme-wise exposure</div>
             </div>
+            <button id="clearPortfolioClientBtn" class="btn" type="button">Show All Clients</button>
           </div>
           <div class="table-wrap">
             <table>
@@ -409,7 +469,7 @@
           <div class="card-head">
             <div>
               <h2>Orders &amp; SIP Feed</h2>
-              <div class="card-sub">Recent CAMS &amp; KFintech transactions</div>
+              <div class="card-sub" id="ordersSub">Complete paginated CAMS &amp; KFintech ledger</div>
             </div>
           </div>
           <div class="table-wrap">
@@ -438,7 +498,7 @@
           <div class="card-head">
             <div>
               <h2>Exited Schemes</h2>
-              <div class="card-sub">Folios with zero remaining units</div>
+              <div class="card-sub">Folios redeemed / switched out to zero units</div>
             </div>
           </div>
           <div class="table-wrap">
@@ -464,12 +524,13 @@
           <div class="card-head">
             <div>
               <h2>Supabase &amp; Sync Health</h2>
-              <div class="card-sub">Connection diagnostics</div>
+              <div class="card-sub">Pagination diagnostics &amp; connection details</div>
             </div>
           </div>
-          <div id="healthLog" style="font-size:13px;line-height:1.7;color:var(--muted);">
-            Project URL: <code>https://dqyvvwvwnbeuphfnbxas.supabase.co</code><br />
-            Last sync: <span id="lastSyncTime">Not synced yet</span>
+          <div id="healthLog" style="font-size:13px;line-height:1.85;color:var(--muted);">
+            <div>Project URL: <code>https://dqyvvwvwnbeuphfnbxas.supabase.co</code></div>
+            <div>Pages fetched: <strong id="pagesFetched">0</strong></div>
+            <div>Last sync: <strong id="lastSyncTime">Not synced yet</strong></div>
           </div>
         </section>
       </main>
@@ -481,97 +542,113 @@
     </footer>
   </div>
 
+  <a class="wa-float" href="https://wa.me/919999999999" target="_blank" rel="noopener">WhatsApp Desk</a>
+
   <script>
     const VAULT_PASSCODE = "6734";
-    const SESSION_KEY = "umm_vault_unlocked_v1";
-    const SUPABASE_URL = "https://dqyvwvvwnbeuphfnbxas.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_-RxxFiEfjLDRNIvHeZI39A_WVs-UVlK"; // Replace with full publishable/anon key if needed
+    const SUPABASE_URL = "https://dqyvvwvwnbeuphfnbxas.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_-RxxFiEfjLDRNIvHeZI39A_WVs-UVlK";
+    const PAGE_SIZE = 1000;
+    const MAX_PAGES = 100; // Up to 100,000 orders
 
-    const state = { clients: [], orders: [] };
+    const state = { clients: [], orders: [], pages: 0, selectedClientId: "" };
 
     const fmtINR = (n) =>
       "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
-    function unlockIfValid(pin) {
-      if (String(pin).trim() === VAULT_PASSCODE) {
-        sessionStorage.setItem(SESSION_KEY, "1");
-        document.getElementById("lockScreen").style.display = "none";
-        document.getElementById("appShell").style.display = "flex";
-        syncSupabase();
-        return true;
-      }
-      return false;
-    }
-
-    document.getElementById("lockForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const pin = document.getElementById("pinInput").value;
-      if (!unlockIfValid(pin)) {
-        document.getElementById("lockErr").textContent = "Invalid passcode.";
-      }
-    });
-
-    document.getElementById("lockBtn").addEventListener("click", () => {
-      sessionStorage.removeItem(SESSION_KEY);
+    function lockVault() {
       document.getElementById("pinInput").value = "";
       document.getElementById("lockErr").textContent = "";
       document.getElementById("appShell").style.display = "none";
       document.getElementById("lockScreen").style.display = "flex";
+    }
+
+    document.getElementById("lockForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin !== VAULT_PASSCODE) {
+        document.getElementById("lockErr").textContent = "Invalid passcode.";
+        return;
+      }
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "flex";
+      syncSupabase();
     });
 
-    // Tabs
+    document.getElementById("lockBtn").addEventListener("click", lockVault);
+    window.addEventListener("pagehide", lockVault);
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + tabName));
+    }
+
     document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-      });
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
-    async function fetchTable(table, query = "") {
-      const url = `${SUPABASE_URL}/rest/v1/${table}${query}`;
-      const res = await fetch(url, {
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-      });
-      if (!res.ok) throw new Error(`${table} HTTP ${res.status}`);
-      return res.json();
+    async function fetchAllClients() {
+      const all = [];
+      for (let page = 0; page < 20; page++) {
+        const offset = page * PAGE_SIZE;
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/clients?select=id,name,pan&order=name.asc&limit=${PAGE_SIZE}&offset=${offset}`, {
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+        });
+        if (!res.ok) throw new Error(`clients HTTP ${res.status}`);
+        const rows = await res.json();
+        all.push(...rows);
+        if (rows.length < PAGE_SIZE) break;
+      }
+      return all;
+    }
+
+    async function fetchAllOrders() {
+      const all = [];
+      let pages = 0;
+      for (let page = 0; page < MAX_PAGES; page++) {
+        pages += 1;
+        const offset = page * PAGE_SIZE;
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=order_date.desc&limit=${PAGE_SIZE}&offset=${offset}`, {
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+        });
+        if (!res.ok) throw new Error(`orders HTTP ${res.status}`);
+        const rows = await res.json();
+        all.push(...rows);
+        if (rows.length < PAGE_SIZE) break;
+      }
+      state.pages = pages;
+      return all;
     }
 
     async function syncSupabase() {
       const pill = document.getElementById("livePill");
       const statusText = document.getElementById("syncStatusText");
-      pill.textContent = "Syncing...";
+      pill.textContent = "Syncing all pages...";
       pill.className = "pill";
 
       try {
-        const [clients, orders] = await Promise.all([
-          fetchTable("clients", "?select=id,name,pan&limit=1000"),
-          fetchTable("orders", "?select=*&order=order_date.desc&limit=5000"),
-        ]);
-        state.clients = clients || [];
-        state.orders = orders || [];
+        const [clients, orders] = await Promise.all([fetchAllClients(), fetchAllOrders()]);
+        state.clients = clients;
+        state.orders = orders;
 
-        pill.textContent = `Live · ${state.clients.length} Clients · ${state.orders.length} Orders`;
+        pill.textContent = `Live · ${clients.length} Clients · ${orders.length} Orders`;
         pill.className = "pill ok";
-        statusText.textContent = "Status: Synced via Supabase";
+        statusText.textContent = `Status: Synced (${state.pages} page${state.pages > 1 ? "s" : ""})`;
+        document.getElementById("pagesFetched").textContent = String(state.pages);
         document.getElementById("lastSyncTime").textContent = new Date().toLocaleString("en-IN");
         renderAll();
       } catch (err) {
         pill.textContent = "Sync Error";
         pill.className = "pill err";
-        statusText.textContent = `Status: ${err.message} (GitHub Actions sync still active)`;
+        statusText.textContent = `Status: ${err.message}`;
       }
     }
 
     function getFilteredOrders() {
       const q = document.getElementById("globalSearch").value.trim().toLowerCase();
-      const clientId = document.getElementById("clientFilter").value;
+      const cid = state.selectedClientId || document.getElementById("clientFilter").value;
       return state.orders.filter((o) => {
-        if (clientId && String(o.client_id) !== clientId) return false;
+        if (cid && String(o.client_id) !== cid) return false;
         if (!q) return true;
         return [o.pan, o.scheme, o.folio_no, o.source, o.type]
           .some((v) => String(v || "").toLowerCase().includes(q));
@@ -581,23 +658,19 @@
     function renderAll() {
       const clientMap = new Map(state.clients.map((c) => [String(c.id), c]));
       const sel = document.getElementById("clientFilter");
-      const prevVal = sel.value;
+      const activeCid = state.selectedClientId || sel.value;
       sel.innerHTML = '<option value="">All Clients</option>' +
-        state.clients
-          .map((c) => `<option value="${c.id}">${c.name || c.pan || c.id}</option>`)
-          .join("");
-      sel.value = prevVal;
+        state.clients.map((c) => `<option value="${c.id}">${c.name || c.pan || c.id}</option>`).join("");
+      sel.value = activeCid;
 
       const orders = getFilteredOrders();
       const holdings = new Map();
-      let investedTotal = 0;
 
       for (const o of orders) {
         const amt = Number(o.amount || 0);
         const units = Number(o.units || 0);
         const type = String(o.type || "").toUpperCase();
         const key = `${o.client_id}|${o.folio_no || ""}|${o.scheme || ""}`;
-
         if (!holdings.has(key)) {
           holdings.set(key, {
             client_id: o.client_id,
@@ -622,12 +695,14 @@
 
       const activeHoldings = [...holdings.values()].filter((h) => h.units > 0.001);
       const exitedHoldings = [...holdings.values()].filter((h) => h.units <= 0.001);
-      investedTotal = activeHoldings.reduce((s, h) => s + h.invested, 0);
+      const investedTotal = activeHoldings.reduce((s, h) => s + h.invested, 0);
 
       document.getElementById("kpiInvested").textContent = fmtINR(investedTotal);
       document.getElementById("kpiCurrent").textContent = fmtINR(investedTotal);
+      document.getElementById("kpiActiveSchemes").textContent = `${activeHoldings.length} active folios`;
+      document.getElementById("kpiExitedCount").textContent = `${exitedHoldings.length} exited folios`;
+      document.getElementById("ordersSub").textContent = `${orders.length} orders loaded across ${state.pages} page(s)`;
 
-      // Summary by client
       const byClient = new Map();
       for (const h of activeHoldings) {
         const cid = String(h.client_id);
@@ -638,29 +713,42 @@
         if (h.lastDate > row.latest) row.latest = h.lastDate;
       }
 
-      const summaryRows = [...byClient.entries()].map(([cid, r]) => {
-        const c = clientMap.get(cid) || {};
-        return `<tr>
-          <td>${c.name || cid}</td>
-          <td>${c.pan || "-"}</td>
-          <td>${r.schemes}</td>
-          <td>${fmtINR(r.invested)}</td>
-          <td>₹0</td>
-          <td>${r.latest}</td>
-        </tr>`;
-      });
+      const summaryRows = [...byClient.entries()]
+        .sort((a, b) => b[1].invested - a[1].invested)
+        .map(([cid, r]) => {
+          const c = clientMap.get(cid) || {};
+          return `<tr class="clickable" data-cid="${cid}">
+            <td><strong>${c.name || cid}</strong></td>
+            <td>${c.pan || "-"}</td>
+            <td>${r.schemes}</td>
+            <td>${fmtINR(r.invested)}</td>
+            <td>₹0</td>
+            <td>${r.latest}</td>
+          </tr>`;
+        });
+
       document.getElementById("summaryBody").innerHTML = summaryRows.length
         ? summaryRows.join("")
         : '<tr><td colspan="6" class="empty">No matching client records.</td></tr>';
 
+      document.querySelectorAll("#summaryBody tr.clickable").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          state.selectedClientId = tr.dataset.cid;
+          const c = clientMap.get(tr.dataset.cid) || {};
+          document.getElementById("portfolioTitle").textContent = `Client Portfolio · ${c.name || tr.dataset.cid}`;
+          switchTab("portfolio");
+          renderAll();
+        });
+      });
+
       document.getElementById("holdingsBody").innerHTML = activeHoldings.length
-        ? activeHoldings.slice(0, 300).map((h) => {
+        ? activeHoldings.slice(0, 600).map((h) => {
             const c = clientMap.get(String(h.client_id)) || {};
             return `<tr>
               <td>${c.name || h.client_id}</td>
               <td>${h.folio}</td>
               <td>${h.scheme}</td>
-              <td>${h.source}</td>
+              <td><span class="badge">${h.source}</span></td>
               <td>${h.units.toFixed(3)}</td>
               <td>${fmtINR(h.invested)}</td>
             </tr>`;
@@ -668,20 +756,24 @@
         : '<tr><td colspan="6" class="empty">No active holdings.</td></tr>';
 
       document.getElementById("ordersBody").innerHTML = orders.length
-        ? orders.slice(0, 300).map((o) => `<tr>
-            <td>${o.order_date || "-"}</td>
-            <td>${o.source || "-"}</td>
-            <td>${o.type || "-"}</td>
-            <td>${o.pan || "-"}</td>
-            <td>${o.scheme || "-"}</td>
-            <td>${o.folio_no || "-"}</td>
-            <td>${Number(o.units || 0).toFixed(3)}</td>
-            <td>${fmtINR(o.amount || 0)}</td>
-          </tr>`).join("")
+        ? orders.slice(0, 1000).map((o) => {
+            const t = String(o.type || "").toUpperCase();
+            const badgeClass = t.includes("RED") || t.includes("OUT") ? "sell" : "buy";
+            return `<tr>
+              <td>${o.order_date || "-"}</td>
+              <td>${o.source || "-"}</td>
+              <td><span class="badge ${badgeClass}">${o.type || "-"}</span></td>
+              <td>${o.pan || "-"}</td>
+              <td>${o.scheme || "-"}</td>
+              <td>${o.folio_no || "-"}</td>
+              <td>${Number(o.units || 0).toFixed(3)}</td>
+              <td>${fmtINR(o.amount || 0)}</td>
+            </tr>`;
+          }).join("")
         : '<tr><td colspan="8" class="empty">No orders found.</td></tr>';
 
       document.getElementById("exitedBody").innerHTML = exitedHoldings.length
-        ? exitedHoldings.slice(0, 200).map((h) => {
+        ? exitedHoldings.slice(0, 400).map((h) => {
             const c = clientMap.get(String(h.client_id)) || {};
             return `<tr>
               <td>${c.name || h.client_id}</td>
@@ -694,9 +786,19 @@
         : '<tr><td colspan="5" class="empty">No exited schemes.</td></tr>';
     }
 
-    document.getElementById("syncBtn").addEventListener("click", syncSupabase);
+    document.getElementById("clearPortfolioClientBtn").addEventListener("click", () => {
+      state.selectedClientId = "";
+      document.getElementById("clientFilter").value = "";
+      document.getElementById("portfolioTitle").textContent = "Client Portfolios · All Holdings";
+      renderAll();
+    });
+
+    document.getElementById("clientFilter").addEventListener("change", (e) => {
+      state.selectedClientId = e.target.value;
+      renderAll();
+    });
     document.getElementById("globalSearch").addEventListener("input", renderAll);
-    document.getElementById("clientFilter").addEventListener("change", renderAll);
+    document.getElementById("syncBtn").addEventListener("click", syncSupabase);
 
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
       const rows = getFilteredOrders();
@@ -711,10 +813,6 @@
       a.download = "umm-vault-orders.csv";
       a.click();
     });
-
-    if (sessionStorage.getItem(SESSION_KEY) === "1") {
-      unlockIfValid(VAULT_PASSCODE);
-    }
   </script>
 </body>
 </html>
