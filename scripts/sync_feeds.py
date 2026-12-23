@@ -37,39 +37,55 @@ SB_HEADERS = {
 }
 
 
+def clean_pan(val: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", str(val or "").strip().upper())
+
+
 def load_client_pan_map() -> tuple[dict[str, str], set[str]]:
     resp = requests.get(
-        f"{SB_URL}/rest/v1/clients?select=id,pan",
+        f"{SB_URL}/rest/v1/clients?select=id,pan&limit=10000",
         headers={"apikey": SB_KEY, "Authorization": f"Bearer {SB_KEY}"},
         timeout=30,
     )
     resp.raise_for_status()
+    clients = resp.json() if isinstance(resp.json(), list) else []
     pan_map: dict[str, str] = {}
     valid_ids: set[str] = set()
-    for row in resp.json():
+
+    for row in clients:
         cid = str(row.get("id") or "").strip()
-        pan = str(row.get("pan") or "").strip().upper()
+        pan = clean_pan(row.get("pan") or "")
         if cid:
             valid_ids.add(cid)
-            pan_map[cid.upper()] = cid
+            cid_clean = clean_pan(cid)
+            pan_map[cid_clean] = cid
+            if cid_clean.startswith("PAN"):
+                pan_map[cid_clean[3:]] = cid
         if pan:
             pan_map[pan] = cid
+            pan_map[f"PAN{pan}"] = cid
             pan_map[f"PAN_{pan}"] = cid
+
+    sample_ids = sorted(valid_ids)[:5]
+    print(f"[CLIENTS] loaded={len(valid_ids)} map_keys={len(pan_map)} sample_ids={sample_ids}")
     return pan_map, valid_ids
 
 
 def resolve_client_id(
     pan: str, pan_map: dict[str, str], valid_ids: set[str]
 ) -> str | None:
-    clean_pan = (pan or "").strip().upper()
-    if not clean_pan or len(clean_pan) < 5:
+    p = clean_pan(pan)
+    if len(p) < 5:
         return None
-    for candidate in (clean_pan, f"PAN_{clean_pan}", f"PAN_{clean_pan[:9]}"):
-        mapped = pan_map.get(candidate)
+    candidates = [p, f"PAN{p}", f"PAN_{p}"]
+    if len(p) >= 9:
+        candidates.extend([p[:9], f"PAN{p[:9]}", f"PAN_{p[:9]}"])
+    for cand in candidates:
+        mapped = pan_map.get(cand)
         if mapped and mapped in valid_ids:
             return mapped
-        if candidate in valid_ids:
-            return candidate
+        if cand in valid_ids:
+            return cand
     return None
 
 
@@ -246,18 +262,19 @@ def normalize_rta_df(
     missing_dates = 0
 
     for _, r in df.iterrows():
-        pan = str(
+        pan_raw = (
             r.get("PAN")
             or r.get("PAN_NO")
             or r.get("PAN1")
             or r.get("PRIMARY HOLDER PAN")
             or r.get("USERCODE")
             or ""
-        ).strip().upper()
-        client_id = resolve_client_id(pan, pan_map, valid_ids)
+        )
+        client_id = resolve_client_id(pan_raw, pan_map, valid_ids)
         if not client_id:
-            if pan:
-                unmatched_pans.add(pan)
+            p = clean_pan(pan_raw)
+            if p:
+                unmatched_pans.add(p)
             continue
 
         trxn_no = str(
@@ -290,7 +307,9 @@ def normalize_rta_df(
             or "SIP"
         ).strip().upper()
 
-        is_red = any(k in trxn_type for k in ("RED", "SWO", "SELL", "EXIT"))
+        is_red = trxn_type in ("R", "SO", "RED", "REDEMPTION", "SWO", "SELL", "EXIT") or any(
+            k in trxn_type for k in ("RED", "SWO", "SELL", "EXIT")
+        )
         order_type = "REDEMPTION" if is_red else "SIP"
 
         amt_raw = (
@@ -314,7 +333,7 @@ def normalize_rta_df(
         ext_ref = (
             f"{prefix}:{trxn_no}"
             if trxn_no
-            else f"{prefix}:{pan}:{date_iso}:{folio}:{order_type}:{abs(amt):.2f}"
+            else f"{prefix}:{clean_pan(pan_raw)}:{date_iso}:{folio}:{order_type}:{abs(amt):.2f}"
         )
         stat_raw = str(r.get("TRXNSTAT") or r.get("TRANSACTION STATUS") or "").strip().upper()
         status = "ALLOTMENT DONE" if stat_raw in ("Y", "ALLOTTED", "SUCCESS") else "PENDING"
@@ -336,8 +355,8 @@ def normalize_rta_df(
 
     if not rows:
         print(
-            f"[DEBUG] {source_tag} cols={list(df.columns)} "
-            f"missing_dates={missing_dates} unmatched_pans={sorted(unmatched_pans)[:8]}"
+            f"[DEBUG] {source_tag} missing_dates={missing_dates} "
+            f"unmatched_pans={sorted(unmatched_pans)[:10]}"
         )
     return rows
 
@@ -351,10 +370,10 @@ def normalize_nse_xlsx_bytes(
     rows: list[dict] = []
 
     for _, r in df.iterrows():
-        pan = str(
+        pan_raw = (
             r.get("PRIMARY HOLDER PAN") or r.get("CLIENT PAN") or r.get("USERCODE") or ""
-        ).strip().upper()
-        client_id = resolve_client_id(pan, pan_map, valid_ids)
+        )
+        client_id = resolve_client_id(pan_raw, pan_map, valid_ids)
         if not client_id:
             continue
 
@@ -380,7 +399,7 @@ def normalize_nse_xlsx_bytes(
             continue
 
         date_iso = payout_dt.strftime("%Y-%m-%d")
-        ext_ref = f"NSE:{prod_id}:{date_iso}" if prod_id else f"NSE:{pan}:{date_iso}:{folio}:{abs(amt):.2f}"
+        ext_ref = f"NSE:{prod_id}:{date_iso}" if prod_id else f"NSE:{clean_pan(pan_raw)}:{date_iso}:{folio}:{abs(amt):.2f}"
         rows.append(
             {
                 "external_ref": ext_ref,
