@@ -285,7 +285,8 @@
     (function () {
       const SUPABASE_URL = "https://dqyvvwvwnbeuphfnbxas.supabase.co";
       const EDGE_IMPORT_URL = `${SUPABASE_URL}/functions/v1/import-rta-orders`;
-      const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "sb_publishable_-RxxFiEfjLDRNIvHeZI39A_WVs-UVlK";
+      const SUPABASE_ANON_KEY =
+        window.SUPABASE_ANON_KEY || "sb_publishable_-RxxFiEfjLDRNIvHeZI39A_WVs-UVlK";
 
       const state = {
         clients: [],
@@ -496,14 +497,31 @@
         return out;
       }
 
-      function mapKfinType(t, nat) {
-        const u = String(t || "").toUpperCase();
-        const rej = new Set(["STPOD","STPAD","SIND","ADDD","NEWD","LTOFD","FULR"]);
+      function parseDdMmYyyy(val) {
+        const s = String(val || "").trim();
+        const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (!m) return null;
+        const day = Number(m[1]);
+        const month = Number(m[2]);
+        const year = Number(m[3]);
+        if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+        return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      }
+
+      function mapKfinType(t, head, nat) {
+        const u = String(t || "").trim().toUpperCase();
+        const h = String(head || "").trim().toUpperCase();
+        const rej = new Set(["STPOD", "STPAD", "SIND", "ADDD", "NEWD", "LTOFD", "FULR"]);
         if (rej.has(u)) return null;
-        if (["P","PUR","PURCHASE","NFO","SIP","ADDP"].includes(u)) return "PURCHASE";
-        if (["R","RED","REDEMPTION","SWP"].includes(u)) return "REDEMPTION";
-        if (["SI","SWITCH_IN","STI","STP_IN"].includes(u)) return "SWITCH_IN";
-        if (["SO","SWITCH_OUT","STO","STP_OUT"].includes(u)) return "SWITCH_OUT";
+
+        if (["ADD", "NEW", "IPO", "LTIA", "LTIN", "PUR", "PURCHASE", "SIP", "ADDP"].includes(u)) return "PURCHASE";
+        if (["SIN", "STPA", "SWIA", "SWITCH_IN", "STI", "STP_IN"].includes(u)) return "SWITCH_IN";
+        if (["FUL", "RED", "LTOP", "LTOF", "SWD", "REDEMPTION", "SWP"].includes(u)) return "REDEMPTION";
+        if (["STPO", "SWITCH_OUT", "STO", "STP_OUT"].includes(u)) return "SWITCH_OUT";
+
+        if (h === "P") return "PURCHASE";
+        if (h === "R") return "REDEMPTION";
+
         const n = String(nat || "").toUpperCase();
         if (n.includes("SWITCH") && n.includes("OUT")) return "SWITCH_OUT";
         if (n.includes("SWITCH")) return "SWITCH_IN";
@@ -529,32 +547,38 @@
           kfinPreview.textContent = "CSV has no data rows.";
           return;
         }
-        const headers = parseCsvLine(lines[0]).map((h) => h.toUpperCase());
+        const headers = parseCsvLine(lines[0]).map((h) => h.replace(/^'+|'+$/g, "").toUpperCase());
         const idx = (name) => headers.indexOf(name);
         const rows = [];
 
         for (let i = 1; i < lines.length; i++) {
-          const cols = parseCsvLine(lines[i]);
+          const cols = parseCsvLine(lines[i]).map((c) => c.replace(/^'+|'+$/g, ""));
           const status = (cols[idx("TRANSACTION STATUS")] || "").toUpperCase();
           if (status && !["Y", "ALLOTTED", "SUCCESS"].includes(status)) continue;
 
-          const type = mapKfinType(cols[idx("TRANSACTION TYPE")], cols[idx("TRANSACTION NATURE")]);
-          const orderDate = window.VaultCalc.parseRtaDateCompatible(
-            cols[idx("TRANSACTION DATE")] || cols[idx("TRADDATE")],
-            "KFIN"
+          const type = mapKfinType(
+            cols[idx("TRANSACTION TYPE")],
+            cols[idx("TRANSACTION HEAD")],
+            cols[idx("TRANSACTION DESCRIPTION")] || cols[idx("TRANSACTION NATURE")]
           );
+          const rawDate = cols[idx("TRANSACTION DATE")] || cols[idx("TRADDATE")];
+          const orderDate =
+            parseDdMmYyyy(rawDate) ||
+            window.VaultCalc?.parseRtaDateCompatible?.(rawDate, "KFIN") ||
+            null;
           if (!type || !orderDate) continue;
 
           const pan = (cols[idx("PAN1")] || cols[idx("PAN")] || "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-          const scheme = cols[idx("SCHEME NAME")] || cols[idx("SCHEME")] || "";
-          const folio = cols[idx("FOLIO NO")] || cols[idx("FOLIO_NO")] || "";
+          const scheme = cols[idx("SCHEME")] || cols[idx("SCHEME NAME")] || "";
+          const folio = cols[idx("FOLIO NUMBER")] || cols[idx("FOLIO_NO")] || "";
           const units = Math.abs(parseFloat(String(cols[idx("UNITS")] || "0").replace(/,/g, "")) || 0);
           const amount = Math.abs(parseFloat(String(cols[idx("AMOUNT")] || "0").replace(/,/g, "")) || 0);
           const nav = parseFloat(String(cols[idx("NAV")] || cols[idx("PRICE")] || "0").replace(/,/g, "")) || null;
           const isin = (cols[idx("ISIN")] || "").toUpperCase() || null;
-          const rawRef = cols[idx("TRANSACTION ID")] || cols[idx("TXNNO")] || "";
+          const schemeCode = (cols[idx("SCHEME CODE")] || "").trim() || null;
+          const rawRef = cols[idx("TRANSACTION ID")] || cols[idx("TRANSACTION NUMBER")] || cols[idx("TXNNO")] || "";
 
-          const sig = `KFIN|${pan}|${folio}|${orderDate}|${type}|${scheme}|${units.toFixed(4)}|${amount.toFixed(2)}|${rawRef}|${i}`;
+          const sig = `KFIN|${pan}|${folio}|${orderDate}|${type}|${scheme}|${units.toFixed(4)}|${amount.toFixed(2)}|${rawRef}`;
           const extRef = `KFIN:${await sha256Short(sig)}`;
 
           rows.push({
@@ -565,6 +589,7 @@
             type,
             scheme,
             isin,
+            scheme_code: schemeCode,
             folio_no: folio || null,
             units,
             nav,
@@ -585,21 +610,35 @@
       kfinImportBtn.addEventListener("click", async () => {
         if (!state.parsedKfinOrders.length) return;
         kfinImportBtn.disabled = true;
-        kfinPreview.textContent = "Importing via import-rta-orders Edge Function...";
+
+        const headers = { "Content-Type": "application/json" };
+        if (SUPABASE_ANON_KEY) {
+          headers.apikey = SUPABASE_ANON_KEY;
+          headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+        }
+
+        const chunkSize = 200;
+        let received = 0;
+        let upserted = 0;
+        let quarantine = 0;
+
         try {
-          const headers = { "Content-Type": "application/json" };
-          if (SUPABASE_ANON_KEY) {
-            headers.apikey = SUPABASE_ANON_KEY;
-            headers.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+          for (let i = 0; i < state.parsedKfinOrders.length; i += chunkSize) {
+            const batch = state.parsedKfinOrders.slice(i, i + chunkSize);
+            kfinPreview.textContent = `Importing batch ${Math.floor(i / chunkSize) + 1} (${i + batch.length}/${state.parsedKfinOrders.length})...`;
+            const res = await fetch(EDGE_IMPORT_URL, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ orders: batch }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || res.statusText);
+            received += Number(data.received || batch.length);
+            upserted += Number(data.upserted || 0);
+            quarantine += Number(data.quarantine || 0);
           }
-          const res = await fetch(EDGE_IMPORT_URL, {
-            method: "POST",
-            headers,
-            body: JSON.stringify({ orders: state.parsedKfinOrders }),
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || res.statusText);
-          kfinPreview.innerHTML = `<b>Done!</b> Received: ${data.received}, Upserted: ${data.upserted}, Quarantine: ${data.quarantine}`;
+
+          kfinPreview.innerHTML = `<b>Done!</b> Received: ${received}, Upserted: ${upserted}, Quarantine: ${quarantine}`;
           await syncSupabase();
         } catch (err) {
           kfinPreview.textContent = `Import error: ${err.message}`;
