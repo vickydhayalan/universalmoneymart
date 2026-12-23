@@ -453,14 +453,11 @@
 
           if (!isSell) {
             if (isOrphanSwitchIn(o)) continue;
-
             const effAmt = Math.abs(amt);
             grossInflow += effAmt;
             const nav = Number(o.nav || 0) || resolveNav(key, bucket.lastNav).nav;
             const units = unitsRaw > 0 ? unitsRaw : (nav > 0 ? effAmt / nav : 0);
-            if (units > 0) {
-              bucket.lots.push({ date: o.order_date, units, cost: effAmt });
-            }
+            if (units > 0) bucket.lots.push({ date: o.order_date, units, cost: effAmt });
           } else {
             bucket.lastExitDate = o.order_date;
             let remUnits = Math.abs(unitsRaw);
@@ -488,12 +485,16 @@
                 if (lot.cost <= 1) bucket.lots.shift();
               }
             }
+
+            const redeemedAmt = Math.abs(amt);
+            const hasMissingCost = costBasis <= 1 && redeemedAmt > 100;
             bucket.exited.push({
               scheme: label,
               exitDate: o.order_date,
               invested: costBasis,
-              redeemed: Math.abs(amt),
-              pnl: Math.abs(amt) - costBasis
+              redeemed: redeemedAmt,
+              pnl: hasMissingCost ? 0 : redeemedAmt - costBasis,
+              missingCost: hasMissingCost
             });
           }
         }
@@ -515,7 +516,9 @@
           } else if (b.exited.length) {
             const totalInv = b.exited.reduce((s, e) => s + e.invested, 0);
             const totalRed = b.exited.reduce((s, e) => s + e.redeemed, 0);
-            exited.push({ scheme: b.scheme, exitDate: b.lastExitDate, invested: totalInv, redeemed: totalRed, pnl: totalRed - totalInv });
+            const totalPnl = b.exited.reduce((s, e) => s + e.pnl, 0);
+            const missingCost = b.exited.some((e) => e.missingCost);
+            exited.push({ scheme: b.scheme, exitDate: b.lastExitDate, invested: totalInv, redeemed: totalRed, pnl: totalPnl, missingCost });
           }
           for (const ex of b.exited) realized += ex.pnl;
         }
@@ -622,7 +625,7 @@
       document.getElementById("exitsTableBody").innerHTML = allExits.map((e) => `
         <tr>
           <td class="px-5 py-2.5 font-medium">${e.client}</td>
-          <td class="px-4 py-2.5 text-xs">${e.scheme}</td>
+          <td class="px-4 py-2.5 text-xs">${e.scheme}${e.missingCost ? ' <span class="text-amber-600">(no cost)</span>' : ''}</td>
           <td class="px-4 py-2.5 text-xs font-mono">${e.exitDate}</td>
           <td class="px-4 py-2.5 text-right">${fmtINR(e.invested)}</td>
           <td class="px-4 py-2.5 text-right">${fmtINR(e.redeemed)}</td>
@@ -655,7 +658,7 @@
           <h4 class="text-sm font-bold text-slate-900 mb-2">Exited / Redeemed Schemes</h4>
           <table class="w-full text-xs border border-slate-200">
             <thead class="bg-slate-50"><tr><th class="p-2 text-left">Scheme</th><th class="p-2">Exit Date</th><th class="p-2 text-right">Invested</th><th class="p-2 text-right">Redeemed</th><th class="p-2 text-right">P&amp;L</th></tr></thead>
-            <tbody>${r.exited.map((e) => `<tr class="border-t"><td class="p-2">${e.scheme}</td><td class="p-2 text-center">${e.exitDate}</td><td class="p-2 text-right">${fmtINR(e.invested)}</td><td class="p-2 text-right">${fmtINR(e.redeemed)}</td><td class="p-2 text-right font-semibold ${e.pnl >= 0 ? "text-emerald-600" : "text-rose-600"}">${(e.pnl >= 0 ? "+" : "") + fmtINR(e.pnl)}</td></tr>`).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">No exited schemes</td></tr>`}</tbody>
+            <tbody>${r.exited.map((e) => `<tr class="border-t"><td class="p-2">${e.scheme}${e.missingCost ? ' <span class="text-amber-600">(no cost)</span>' : ''}</td><td class="p-2 text-center">${e.exitDate}</td><td class="p-2 text-right">${fmtINR(e.invested)}</td><td class="p-2 text-right">${fmtINR(e.redeemed)}</td><td class="p-2 text-right font-semibold ${e.pnl >= 0 ? "text-emerald-600" : "text-rose-600"}">${(e.pnl >= 0 ? "+" : "") + fmtINR(e.pnl)}</td></tr>`).join("") || `<tr><td colspan="5" class="p-3 text-center text-slate-400">No exited schemes</td></tr>`}</tbody>
           </table>
         </div>
         <div>
@@ -684,15 +687,20 @@
         state.clients = clients;
         state.orders = orders;
         state.navMap.clear();
+
         for (const n of navs) {
           const rawName = n.scheme_name || n.scheme || n.amfi_scheme_name || "";
-          if (!isRegularGrowthScheme(rawName)) continue;
           const k = normScheme(rawName);
           const val = Number(n.nav || n.latest_nav || 0);
-          if (k && Number.isFinite(val) && val > 0) {
-            state.navMap.set(k, { nav: val, date: n.nav_date || "" });
+          if (!k || !Number.isFinite(val) || val <= 0) continue;
+
+          // Keep highest NAV per normalized scheme name so Growth NAV isn't overwritten by IDCW/payout rows
+          const prev = state.navMap.get(k);
+          if (!prev || val > prev.nav) {
+            state.navMap.set(k, { nav: val, date: n.nav_date || "", code: n.scheme_code || "" });
           }
         }
+
         state.lastSync = new Date().toISOString();
         pill.className = "badge bg-emerald-50 text-emerald-700 border border-emerald-200";
         pill.textContent = `Live · ${clients.length} Clients · ${orders.length.toLocaleString("en-IN")} Orders`;
@@ -701,7 +709,14 @@
           <div class="rounded-xl bg-slate-50 p-3">Orders (Deduped): <b>${orders.length.toLocaleString("en-IN")}</b></div>
           <div class="rounded-xl bg-slate-50 p-3">Live NAVs: <b>${state.navMap.size.toLocaleString("en-IN")}</b></div>
         `;
-        document.getElementById("syncLogBox").textContent = JSON.stringify({ lastSync: state.lastSync, rawOrders: rawOrders.length, dedupedOrders: orders.length, latestOrderDate: orders[0]?.order_date || null, navRows: navs.length, mappedRegularNavs: state.navMap.size }, null, 2);
+        document.getElementById("syncLogBox").textContent = JSON.stringify({
+          lastSync: state.lastSync,
+          rawOrders: rawOrders.length,
+          dedupedOrders: orders.length,
+          latestOrderDate: orders[0]?.order_date || null,
+          navRows: navs.length,
+          mappedRegularNavs: state.navMap.size
+        }, null, 2);
         computePortfolios();
         purgeDuplicateFooters();
         alert(`Synced all ${clients.length} clients, ${orders.length} deduped orders & ${state.navMap.size} live NAVs.`);
