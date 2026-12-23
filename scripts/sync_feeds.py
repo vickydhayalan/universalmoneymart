@@ -192,22 +192,31 @@ def parse_karvy_dir(folder: Path) -> list[dict]:
     return orders
 
 
+def extract_missing_column(resp_text: str) -> str | None:
+    m = re.search(r"Could not find the '([^']+)' column", resp_text)
+    return m.group(1) if m else None
+
+
 def upsert_orders_chunk(headers: dict, chunk: list[dict], chunk_idx: int) -> None:
     url = f"{SUPABASE_URL}/rest/v1/orders?on_conflict=external_ref"
-    r = requests.post(url, headers=headers, data=json.dumps(chunk), timeout=60)
-    if r.ok:
-        return
+    payload = [dict(row) for row in chunk]
+    dropped = []
 
-    # If 'pan' column does not exist on orders table, retry without 'pan'
-    if r.status_code == 400 and "pan" in r.text.lower():
-        stripped = [{k: v for k, v in row.items() if k != "pan"} for row in chunk]
-        r2 = requests.post(url, headers=headers, data=json.dumps(stripped), timeout=60)
-        if r2.ok:
+    for _ in range(10):
+        r = requests.post(url, headers=headers, data=json.dumps(payload), timeout=60)
+        if r.ok:
             return
-        raise RuntimeError(f"SUPABASE_400 (retry without pan) chunk {chunk_idx}: {r2.status_code} {r2.text}")
+        missing_col = extract_missing_column(r.text)
+        if r.status_code == 400 and missing_col and any(missing_col in row for row in payload):
+            dropped.append(missing_col)
+            payload = [{k: v for k, v in row.items() if k != missing_col} for row in payload]
+            continue
+        sample = json.dumps(payload[0])[:600] if payload else "{}"
+        raise RuntimeError(
+            f"SUPABASE_400 chunk {chunk_idx} dropped={dropped}: {r.status_code} {r.text} | sample={sample}"
+        )
 
-    sample = json.dumps(chunk[0])[:600] if chunk else "{}"
-    raise RuntimeError(f"SUPABASE_400 chunk {chunk_idx}: {r.status_code} {r.text} | sample={sample}")
+    raise RuntimeError(f"SUPABASE_400 chunk {chunk_idx}: too many missing columns {dropped}")
 
 
 def main() -> None:
