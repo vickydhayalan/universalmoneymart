@@ -23,8 +23,8 @@
     .lock-card h1 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 32px; margin: 0; }
     .pin { width: 100%; padding: 13px; border: 1px solid var(--line); border-radius: 12px; font-size: 24px; letter-spacing: 12px; text-align: center; margin: 16px 0 10px; }
     .lock-alert { font-size: 11.5px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 10px; margin-top: 10px; }
-    #appShell { display: none; min-height: 100vh; flex-direction: column; }
-    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    #appShell { display: none; height: 100vh; overflow: hidden; flex-direction: column; }
+    .topbar { position: sticky; top: 0; z-index: 30; flex-shrink: 0; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
     .brand-h { font-family: "Instrument Serif", Georgia, serif; font-size: 24px; line-height: 1; }
     .brand-s { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -36,7 +36,7 @@
     .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); width: 100%; padding: 12px; font-size: 14px; }
     .btn-wa { background: #16a34a; color: #fff; border-color: #16a34a; }
     .btn-mail { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
-    .container { max-width: 1460px; width: 100%; margin: 16px auto; padding: 0 24px; flex: 1; }
+    .container { max-width: 1460px; width: 100%; margin: 0 auto; padding: 16px 24px 28px; flex: 1; overflow-y: auto; }
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; background: var(--paper); padding: 6px; border-radius: 14px; border: 1px solid var(--line); }
     .tab { background: transparent; color: var(--muted); padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
     .tab.active { background: var(--navy); color: #fff; }
@@ -76,7 +76,7 @@
     .view { display: none; } .view.active { display: block; }
     .cg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
     .cg-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 13px 16px; }
-    .status-bar { background: var(--paper); border-top: 1px solid var(--line); padding: 10px 24px; font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    .status-bar { position: sticky; bottom: 0; z-index: 40; flex-shrink: 0; background: var(--paper); border-top: 1px solid var(--line); padding: 10px 24px; font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; box-shadow: 0 -4px 14px rgba(15,23,42,0.06); }
     .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; margin-right: 6px; }
     .dot.live { background: #16a34a; }
     .modal-bg { position: fixed; inset: 0; z-index: 900; background: rgba(15,23,42,0.62); display: none; align-items: center; justify-content: center; padding: 20px; }
@@ -206,8 +206,8 @@
 
       <section id="view-alerts" class="grid-2 view">
         <div class="card">
-          <h3 style="margin:0 0 4px;font-size:15px;">Grouped Client Nudges (Tamil / Tanglish + English)</h3>
-          <div class="panel-sub">One combined message per client — no spam</div>
+          <h3 style="margin:0 0 4px;font-size:15px;">Grouped Client Nudges (English)</h3>
+          <div class="panel-sub">One combined message per client — accurate labels (not assuming all buys are SIPs)</div>
           <div id="alertsList"></div>
         </div>
         <div class="card">
@@ -341,7 +341,9 @@
       }
       const hasOrderNav = state.orders.some((o)=>Number(o.nav||0)>0);
       state.navLoaded = hasOrderNav; if(hasOrderNav && !state.amfiNavDate) state.amfiNavDate = "Order-Feed";
-      updateNavFooter(hasOrderNav?"NAV Ready (Order-Feed)":"NAV Sync Pending", hasOrderNav); state.syncingNav=false;
+      el.textContent = hasOrderNav ? "Using order-feed NAV (verify AMFI date)" : "NAV fallback active (order feed NAV)";
+      updateNavFooter(hasOrderNav?"NAV Ready (Order-Feed)":"NAV Sync Pending · Using order feed NAV", hasOrderNav);
+      state.syncingNav=false;
     }
 
     function unlockVault(){ document.getElementById("lockScreen").style.display="none"; document.getElementById("appShell").style.display="flex"; syncFeeds(); syncAmfiNav(); }
@@ -407,7 +409,7 @@
       const c = state.clients.find((x)=>String(x.id)===String(cid));
       if(channel==="wa") return window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
       const to = (c?.email||"").trim();
-      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent("Universal Money Mart · Portfolio Update / Review")}&body=${encodeURIComponent(msg)}`,"_blank","noopener");
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent("Universal Money Mart · Portfolio Check-In")}&body=${encodeURIComponent(msg)}`,"_blank","noopener");
     };
 
     function render(){
@@ -454,40 +456,35 @@
       document.getElementById("bestPerfList").innerHTML=renderPerf([...schPerf].sort((a,b)=>b.pct-a.pct).slice(0,3));
       document.getElementById("worstPerfList").innerHTML=renderPerf([...schPerf].sort((a,b)=>a.pct-b.pct).slice(0,3));
 
-      // Grouped Client Nudges (Tamil/Tanglish + English combined, 1 message per client)
+      // Grouped Client Nudges (English, accurate labels, no scheme spam)
       const grouped = new Map();
       for (const h of active) {
         const pctH = h.invested > 0 ? (h.gain / h.invested) * 100 : 0;
-        const entry = grouped.get(h.cid) || { cid: h.cid, name: h.name, tags: new Set(), points: [] };
-        if (h.buyCount >= 6) {
-          entry.tags.add("SIP Step-Up");
-          entry.points.push(`• ${h.scheme}: ${h.buyCount} SIPs done — Step-up review`);
-        }
-        if (h.ltcgVal >= 25000 && pctH >= 12) {
-          entry.tags.add("LTCG Book");
-          entry.points.push(`• ${h.scheme}: ${inr(h.ltcgVal)} >12M eligible (+${pctH.toFixed(1)}%)`);
-        }
-        if (pctH <= -8) {
-          entry.tags.add("Switch Review");
-          entry.points.push(`• ${h.scheme}: ${pctH.toFixed(1)}% — Goal/switch check`);
-        }
-        if (entry.points.length) grouped.set(h.cid, entry);
+        const entry = grouped.get(h.cid) || { cid: h.cid, name: h.name, tags: new Set(), multiBuyFolios: 0, ltcgVal: 0, lagFolios: 0 };
+        if (h.buyCount >= 6) { entry.tags.add("Accumulation Review"); entry.multiBuyFolios += 1; }
+        if (h.ltcgVal >= 25000 && pctH >= 12) { entry.tags.add("LTCG Booking"); entry.ltcgVal += h.ltcgVal; }
+        if (pctH <= -8) { entry.tags.add("Rebalance / Switch Check"); entry.lagFolios += 1; }
+        if (entry.tags.size) grouped.set(h.cid, entry);
       }
       const groupedList = [...grouped.values()].slice(0, 15);
       document.getElementById("alertsList").innerHTML = groupedList.map((g) => {
+        const lines = [];
+        if (g.multiBuyFolios > 0) lines.push(`• ${g.multiBuyFolios} folio(s) have repeated buy entries (SIP or top-up) — review contribution/step-up if needed.`);
+        if (g.ltcgVal >= 25000) lines.push(`• ${inr(g.ltcgVal)} is >12M eligible — optional LTCG profit-booking or rebalancing check.`);
+        if (g.lagFolios > 0) lines.push(`• ${g.lagFolios} folio(s) are below cost — review goal horizon before any switch or redemption.`);
         const msg = [
-          `Vanakkam ${g.name} / Hello ${g.name},`,
-          `Unga portfolio-la oru chinna review update (Quick review):`,
-          ...g.points,
-          `Goal-ku etha maari SIP step-up, LTCG profit booking, or switch plan pannalaam. Call/message pannunga.`,
-          `— Vignesh D, Universal Money Mart (ARN-288927)`,
+          `Hello ${g.name},`,
+          `Quick portfolio check-in from Universal Money Mart:`,
+          ...lines,
+          `We can review your contribution plan, LTCG booking, or rebalancing whenever convenient.`,
+          `— Vignesh D, AMFI Registered Mutual Fund Distributor (ARN-288927)`,
           `${DISCLAIMER_TEXT}`
         ].join("\n");
         const tagsHtml = [...g.tags].map((t) => `<span class="pill pill-kfin">${esc(t)}</span>`).join("");
         return `<div class="alert-item">
           <div style="flex:1;min-width:240px;">
             <div><strong>${esc(g.name)}</strong> ${tagsHtml}</div>
-            <div class="panel-sub" style="margin-top:4px;white-space:pre-line;">${esc(g.points.join("\n"))}</div>
+            <div class="panel-sub" style="margin-top:4px;white-space:pre-line;">${esc(lines.join("\n"))}</div>
           </div>
           <div class="controls">
             <button class="btn btn-sm btn-wa" onclick="sendNudge('wa','${g.cid}',decodeURIComponent('${encodeURIComponent(msg)}'))">WA</button>
@@ -499,7 +496,7 @@
       const mmdd = new Date().toISOString().slice(5,10);
       const bdays = state.clients.filter((c)=>String(c.dob||"").slice(5,10)===mmdd);
       document.getElementById("wishesList").innerHTML = bdays.map((c)=>{
-        const msg=`Happy Birthday ${c.name}! Iniya pirandhanaal nalvazhthukkal. Wishing you health, peace, and prosperity. — Vignesh D, Universal Money Mart (ARN-288927)`;
+        const msg=`Happy Birthday ${c.name}! Wishing you good health, peace, and prosperity ahead. — Vignesh D, Universal Money Mart (ARN-288927)`;
         return `<div class="alert-item"><div><strong>${esc(c.name)}</strong> <span class="panel-sub">(${esc(c.dob)})</span></div><div class="controls"><button class="btn btn-sm btn-wa" onclick="sendNudge('wa','${c.id}',decodeURIComponent('${encodeURIComponent(msg)}'))">WA Wish</button><button class="btn btn-sm btn-mail" onclick="sendNudge('mail','${c.id}',decodeURIComponent('${encodeURIComponent(msg)}'))">Gmail Wish</button></div></div>`;
       }).join("") || `<div class="panel-sub">No client birthdays today (${mmdd}). Add DOB in clients table to enable daily wishes.</div>`;
 
@@ -511,7 +508,7 @@
       document.getElementById("txnBody").innerHTML = txnRows.slice(0,500).map((o)=>`<tr><td>${fmtDate(o._iso)}</td><td><span class="pill ${o._feed==="KARVY"?"pill-kfin":"pill-cams"}">${o._feed}</span></td><td>${esc(o._type)}</td><td>${esc(o._name)}</td><td>${esc(o._pan)}</td><td>${esc(o._folio)}</td><td>${esc(o._scheme)}</td><td>${o._units.toFixed(3)}</td><td>${inr(o._amt)}</td></tr>`).join("");
 
       document.getElementById("clientsBody").innerHTML = clientList.map((cl)=>{
-        const msg = `Vanakkam ${cl.name}, Invested ${inr(cl.invested)} | Current ${inr(cl.currentVal)} | Gain ${signed(cl.currentVal-cl.invested)} — Vignesh D (ARN-288927)\n${DISCLAIMER_TEXT}`;
+        const msg = `Hello ${cl.name}, Invested ${inr(cl.invested)} | Current ${inr(cl.currentVal)} | Gain ${signed(cl.currentVal-cl.invested)} — Vignesh D (ARN-288927)\n${DISCLAIMER_TEXT}`;
         return `<tr><td><strong>${esc(cl.name)}</strong></td><td>${esc(cl.pan||"-")}</td><td>${esc(cl.email||"-")}</td><td>${esc(cl.dob||"-")}</td><td>${cl.schemes}</td><td>${inr(cl.invested)}</td><td>${inr(cl.currentVal)}</td><td class="${cleanZero(cl.currentVal-cl.invested)>=0?"up":"down"}">${signed(cl.currentVal-cl.invested)}</td><td class="${cleanZero(cl.booked)>=0?"up":"down"}">${signed(cl.booked)}</td><td class="controls"><button class="btn btn-sm" onclick="downloadPdfForClient('${cl.cid}')">PDF</button><button class="btn btn-sm btn-wa" onclick="sendNudge('wa','${cl.cid}',decodeURIComponent('${encodeURIComponent(msg)}'))">WA</button><button class="btn btn-sm btn-mail" onclick="sendNudge('mail','${cl.cid}',decodeURIComponent('${encodeURIComponent(msg)}'))">Gmail</button></td></tr>`;
       }).join("");
       document.getElementById("amcBody").innerHTML = amcList.map((a)=>`<tr><td><strong>${esc(a.amc)}</strong></td><td>${a.folios}</td><td>${inr(a.invested)}</td><td>${inr(a.currentVal)}</td><td class="${cleanZero(a.currentVal-a.invested)>=0?"up":"down"}">${signed(a.currentVal-a.invested)}</td><td class="${cleanZero(a.booked)>=0?"up":"down"}">${signed(a.booked)}</td></tr>`).join("");
