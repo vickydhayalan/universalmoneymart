@@ -54,6 +54,9 @@ jobs:
               .replace(/[^a-z0-9]+/g, " ")
               .trim();
 
+          const stripQuotes = (s) =>
+            String(s || "").trim().replace(/^"+|"+$/g, "").trim();
+
           const buf = fs.readFileSync("/tmp/NAVAll.txt");
           let txt;
           if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) {
@@ -76,42 +79,50 @@ jobs:
           const byName = {};
           let navDate = "";
           let count = 0;
-          const sampleLines = [];
 
           for (const rawLine of txt.split(/\r?\n/)) {
-            const line = rawLine.trim();
+            const line = stripQuotes(rawLine);
             if (!line) continue;
-            if (sampleLines.length < 5) sampleLines.push(line.slice(0, 140));
 
             const delim = line.includes(";") ? ";" : (line.includes("|") ? "|" : null);
             if (!delim) continue;
 
-            const p = line.split(delim);
-            if (p.length < 5) continue;
+            const p = line.split(delim).map(stripQuotes);
+            if (p.length < 7) continue;
 
             const code = (p[0] || "").replace(/\D/g, "").trim();
             if (!/^\d{4,}$/.test(code)) continue;
 
-            const isin1 = (p[1] || "").trim().toUpperCase();
-            const isin2 = (p[2] || "").trim().toUpperCase();
-            const name = (p[3] || "").trim();
-            const navStr = (p[4] || "").replace(/,/g, "").trim();
-            const nav = Number(navStr);
-            const d = (p[5] || "").trim();
+            const isin1 = (p[1] || "").toUpperCase();
+            const isin2 = (p[2] || "").toUpperCase();
+            const schemeBase = p[3] || "";
+            const plan = p[4] || "";
+            const option = p[5] || "";
+            const fullName = [schemeBase, plan, option].filter(Boolean).join(" - ");
 
-            if (!name || !Number.isFinite(nav) || nav <= 0) continue;
+            // Support both 8-col (with Plan & Option) and 6-col layouts
+            let nav = Number((p[6] || "").replace(/,/g, ""));
+            let d = p[7] || "";
+            if (!Number.isFinite(nav) || nav <= 0) {
+              nav = Number((p[4] || "").replace(/,/g, ""));
+              d = p[5] || "";
+            }
+
+            if (!fullName || !Number.isFinite(nav) || nav <= 0) continue;
             if (!navDate && d) navDate = d;
 
-            const entry = { code, name, nav, date: d || navDate };
+            const entry = { code, name: fullName, nav, date: d || navDate };
             byCode[code] = entry;
             if (isin1 && isin1 !== "-" && isin1 !== "NA") byIsin[isin1] = entry;
             if (isin2 && isin2 !== "-" && isin2 !== "NA") byIsin[isin2] = entry;
-            const nk = norm(name);
+
+            const nk = norm(fullName);
             if (nk) byName[nk] = entry;
+            const nkBase = norm(schemeBase);
+            if (nkBase && !byName[nkBase]) byName[nkBase] = entry;
             count++;
           }
 
-          console.log("Sample lines:", sampleLines);
           console.log("Parsed schemes:", count, "navDate:", navDate);
 
           if (count < 1000) {
