@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <style>
     :root {
       --bg: #eef2f6; --paper: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0;
@@ -35,9 +36,9 @@
     .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); width: 100%; padding: 12px; font-size: 14px; }
     .btn-wa { background: #16a34a; color: #fff; border-color: #16a34a; }
     .btn-mail { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
-    .container { max-width: 1440px; width: 100%; margin: 16px auto; padding: 0 24px; flex: 1; }
+    .container { max-width: 1460px; width: 100%; margin: 16px auto; padding: 0 24px; flex: 1; }
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; background: var(--paper); padding: 6px; border-radius: 14px; border: 1px solid var(--line); }
-    .tab { background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .tab { background: transparent; color: var(--muted); padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
     .tab.active { background: var(--navy); color: #fff; }
     .hero-card { background: linear-gradient(125deg, #0b1120 0%, #115e59 100%); color: #fff; border-radius: 18px; padding: 18px 24px; margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
     .focus-name { font-family: "Instrument Serif", Georgia, serif; font-size: 30px; line-height: 1.05; }
@@ -48,17 +49,14 @@
     .stat-v { font-size: 22px; font-weight: 800; margin-top: 5px; }
     .stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
     .up { color: var(--up); font-weight: 800; } .down { color: var(--down); font-weight: 800; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
     .top3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
-    .top3-card { background: var(--paper); border: 1px solid var(--line); border-radius: 15px; padding: 15px 18px; cursor: pointer; }
+    .top3-card, .card { background: var(--paper); border: 1px solid var(--line); border-radius: 15px; padding: 15px 18px; }
+    .top3-card { cursor: pointer; }
     .rank-badge { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-bottom: 6px; }
     .top3-name { font-size: 15px; font-weight: 800; }
     .top3-row { display: flex; justify-content: space-between; font-size: 12px; margin-top: 6px; color: var(--muted); }
-    .perf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    .perf-card { background: var(--paper); border: 1px solid var(--line); border-radius: 15px; padding: 15px 18px; }
-    .perf-card h3 { margin: 0 0 10px; font-size: 13.5px; display: flex; align-items: center; gap: 6px; }
-    .perf-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 12.5px; cursor: pointer; }
-    .perf-row:first-of-type { border-top: none; }
-    .perf-row:hover { color: var(--accent); }
+    .alert-item { border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; margin-top: 9px; background: #f8fafc; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
     .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
     .panel-top { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .panel-sub { font-size: 12px; color: var(--muted); }
@@ -66,8 +64,7 @@
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
     th { font-size: 10.5px; text-transform: uppercase; color: var(--muted); background: #f8fafc; position: sticky; top: 0; z-index: 2; user-select: none; }
-    th.sortable { cursor: pointer; transition: background 0.15s ease; }
-    th.sortable:hover { background: #e2e8f0; color: var(--ink); }
+    th.sortable { cursor: pointer; }
     .sort-ind { margin-left: 5px; font-size: 10px; color: #94a3b8; }
     th.sort-asc .sort-ind, th.sort-desc .sort-ind { color: var(--accent); }
     .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
@@ -87,8 +84,8 @@
     .field { margin-top: 12px; }
     .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
     .field input, .field select, .field textarea { width: 100%; }
-    @media (max-width: 980px) { .kpi-grid, .top3-grid, .cg-grid, .perf-grid { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 640px) { .kpi-grid, .top3-grid, .cg-grid, .perf-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .kpi-grid, .top3-grid, .cg-grid, .grid-2 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 640px) { .kpi-grid, .top3-grid, .cg-grid, .grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -123,13 +120,13 @@
       <div class="tabs">
         <button class="tab active" data-view="dashboard">Dashboard</button>
         <button class="tab" data-view="holdings">Active Holdings</button>
+        <button class="tab" data-view="transactions">Transactions</button>
+        <button class="tab" data-view="alerts">Alerts &amp; Wishes</button>
         <button class="tab" data-view="clients">Client-wise</button>
         <button class="tab" data-view="amc">AMC-wise</button>
         <button class="tab" data-view="schemes">Scheme-wise</button>
         <button class="tab" data-view="capgains">Capital Gains (FY)</button>
         <button class="tab" data-view="exited">Exited</button>
-        <button class="tab" data-view="cams">CAMS Feed</button>
-        <button class="tab" data-view="karvy">Karvy Feed</button>
         <button class="tab" data-view="rejected">Rejected</button>
       </div>
 
@@ -148,22 +145,20 @@
         <div class="kpi-grid">
           <div class="kpi-card"><div class="stat-k">Total Invested</div><div class="stat-v" id="sInvested">₹0</div><div class="stat-sub" id="sActiveCount">0 active schemes</div></div>
           <div class="kpi-card"><div class="stat-k">Current Value</div><div class="stat-v" id="sCurrent">₹0</div><div class="stat-sub" id="sNavMeta">Order / cached NAV</div></div>
-          <div class="kpi-card"><div class="stat-k">Current Profit (Unrealised)</div><div class="stat-v" id="sUnreal">₹0</div><div class="stat-sub" id="sUnrealPct">0.00%</div></div>
-          <div class="kpi-card"><div class="stat-k">Booked Profit (FIFO Realised)</div><div class="stat-v" id="sBooked">₹0</div><div class="stat-sub" id="sExitCount">0 exited folios</div></div>
+          <div class="kpi-card"><div class="stat-k">Unrealised Gain</div><div class="stat-v" id="sUnreal">₹0</div><div class="stat-sub" id="sUnrealPct">0.00%</div></div>
+          <div class="kpi-card"><div class="stat-k">Booked P&amp;L (FIFO)</div><div class="stat-v" id="sBooked">₹0</div><div class="stat-sub" id="sExitCount">0 exited folios</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card"><h3 style="margin:0 0 10px;font-size:14px;">Portfolio vs LTCG Eligible (₹)</h3><canvas id="portChart" height="175"></canvas></div>
+          <div class="card"><h3 style="margin:0 0 10px;font-size:14px;">Top AMC Allocation</h3><canvas id="amcChart" height="175"></canvas></div>
         </div>
 
         <div id="top3Section" class="top3-grid"></div>
 
-        <!-- Best & Worst Performing Schemes -->
-        <div class="perf-grid">
-          <div class="perf-card">
-            <h3><span class="up">▲</span> Best Performing Schemes</h3>
-            <div id="bestPerfList"><div class="panel-sub">Syncing schemes...</div></div>
-          </div>
-          <div class="perf-card">
-            <h3><span class="down">▼</span> Worst Performing Schemes (Review / Switch)</h3>
-            <div id="worstPerfList"><div class="panel-sub">Syncing schemes...</div></div>
-          </div>
+        <div class="grid-2">
+          <div class="card"><h3 style="margin:0 0 8px;font-size:14px;"><span class="up">▲</span> Best Performing Schemes</h3><div id="bestPerfList"></div></div>
+          <div class="card"><h3 style="margin:0 0 8px;font-size:14px;"><span class="down">▼</span> Worst Performing Schemes (Review / Switch)</h3><div id="worstPerfList"></div></div>
         </div>
 
         <div class="panel">
@@ -176,51 +171,56 @@
       </section>
 
       <section id="view-holdings" class="panel view">
-        <div class="panel-top">
-          <div>
-            <h2 style="margin:0;font-size:16px;">Active Holdings</h2>
-            <div class="panel-sub">Includes <strong>&gt;12M (LTCG Eligible)</strong> value based on FIFO lots held &gt; 365 days</div>
-          </div>
-        </div>
+        <div class="panel-top"><div><h2 style="margin:0;font-size:16px;">Active Holdings</h2><div class="panel-sub">Includes <strong>&gt;12M (LTCG)</strong> eligible value for profit booking</div></div></div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Client</th><th>Feed</th><th>AMC</th><th>Folio</th><th>Scheme</th>
-                <th>Units</th><th>Avg NAV</th><th>Current NAV</th><th>Invested</th><th>Current Value</th><th>&gt;12M (LTCG)</th><th>Gain</th><th>Booked P&amp;L</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Client</th><th>Feed</th><th>AMC</th><th>Folio</th><th>Scheme</th><th>Units</th><th>Avg NAV</th><th>Current NAV</th><th>Invested</th><th>Current Value</th><th>&gt;12M (LTCG)</th><th>Gain</th><th>Booked P&amp;L</th></tr></thead>
             <tbody id="holdingsBody"></tbody>
           </table>
         </div>
       </section>
 
-      <section id="view-clients" class="panel view"><div class="panel-top"><h2 style="margin:0;font-size:16px;">Client-wise Portfolio</h2></div><div class="table-wrap"><table><thead><tr><th>Client</th><th>PAN</th><th>Email</th><th>Schemes</th><th>Invested</th><th>Current Value</th><th>Unrealised Gain</th><th>Booked P&amp;L</th><th>Actions</th></tr></thead><tbody id="clientsBody"></tbody></table></div></section>
-      <section id="view-amc" class="panel view"><div class="panel-top"><h2 style="margin:0;font-size:16px;">AMC-wise Holdings</h2></div><div class="table-wrap"><table><thead><tr><th>AMC</th><th>Folios</th><th>Invested</th><th>Current Value</th><th>Unrealised Gain</th><th>Booked P&amp;L</th></tr></thead><tbody id="amcBody"></tbody></table></div></section>
-      <section id="view-schemes" class="panel view"><div class="panel-top"><h2 style="margin:0;font-size:16px;">Scheme-wise Holdings</h2></div><div class="table-wrap"><table><thead><tr><th>Scheme</th><th>AMC</th><th>Units</th><th>Avg NAV</th><th>Current NAV</th><th>Invested</th><th>Current Value</th><th>Gain</th></tr></thead><tbody id="schemesBody"></tbody></table></div></section>
-
-      <section id="view-capgains" class="panel view">
+      <section id="view-transactions" class="panel view">
         <div class="panel-top">
-          <div>
-            <h2 style="margin:0;font-size:16px;">Capital Gains Report (FIFO Estimate)</h2>
-            <div class="panel-sub">Filter by Client (top bar) &amp; FY below, then download a dedicated CG PDF statement</div>
-          </div>
+          <div><h2 style="margin:0;font-size:16px;">Transactions (CAMS + Karvy Combined)</h2><div class="panel-sub" id="txnMeta">0 rows</div></div>
           <div class="controls">
-            <select id="fyFilter"><option value="ALL">All Financial Years</option></select>
-            <button id="cgPdfBtn" class="btn btn-dark" type="button">Download CG PDF</button>
+            <select id="txnFeedFilter"><option value="ALL">All Feeds</option><option value="CAMS">CAMS</option><option value="KARVY">KARVY</option></select>
+            <select id="txnTypeFilter"><option value="ALL">All Types</option><option value="PURCHASE">PURCHASE</option><option value="REDEMPTION">REDEMPTION</option><option value="SWITCH">SWITCH</option></select>
           </div>
         </div>
-        <div class="cg-grid">
-          <div class="cg-box"><div class="stat-k">Total Realised Gain</div><div class="stat-v" id="cgTotal">₹0</div></div>
-          <div class="cg-box"><div class="stat-k">Short-Term (&le; 365 days)</div><div class="stat-v" id="cgStcg">₹0</div></div>
-          <div class="cg-box"><div class="stat-k">Long-Term (&gt; 365 days)</div><div class="stat-v" id="cgLtcg">₹0</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Feed</th><th>Type</th><th>Client</th><th>PAN</th><th>Folio</th><th>Scheme</th><th>Units</th><th>Amount</th></tr></thead>
+            <tbody id="txnBody"></tbody>
+          </table>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>FY</th><th>Sell Date</th><th>Client</th><th>Scheme</th><th>Folio</th><th>Units</th><th>Buy Date</th><th>Days</th><th>Term</th><th>Buy Value</th><th>Sell Value</th><th>Gain / Loss</th></tr></thead><tbody id="cgBody"></tbody></table></div>
       </section>
 
+      <section id="view-alerts" class="grid-2 view">
+        <div class="card">
+          <h3 style="margin:0 0 4px;font-size:15px;">Advisory Nudges (SIP Step-Up · LTCG Book · Switch)</h3>
+          <div class="panel-sub">One-click WhatsApp / Gmail pre-filled drafts</div>
+          <div id="alertsList"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 4px;font-size:15px;">Today's Birthday &amp; Engagement Wishes</h3>
+          <div class="panel-sub">Matches <code>clients.dob</code> (MM-DD) · Compliant greeting only</div>
+          <div id="wishesList"></div>
+        </div>
+      </section>
+
+      <section id="view-clients" class="panel view"><div class="panel-top"><h2 style="margin:0;font-size:16px;">Client-wise Portfolio</h2></div><div class="table-wrap"><table><thead><tr><th>Client</th><th>PAN</th><th>Email</th><th>DOB</th><th>Schemes</th><th>Invested</th><th>Current Value</th><th>Gain</th><th>Booked P&amp;L</th><th>Actions</th></tr></thead><tbody id="clientsBody"></tbody></table></div></section>
+      <section id="view-amc" class="panel view"><div class="panel-top"><h2 style="margin:0;font-size:16px;">AMC-wise Holdings</h2></div><div class="table-wrap"><table><thead><tr><th>AMC</th><th>Folios</th><th>Invested</th><th>Current Value</th><th>Gain</th><th>Booked P&amp;L</th></tr></thead><tbody id="amcBody"></tbody></table></div></section>
+      <section id="view-schemes" class="panel view"><div class="panel-top"><h2 style="margin:0;font-size:16px;">Scheme-wise Holdings</h2></div><div class="table-wrap"><table><thead><tr><th>Scheme</th><th>AMC</th><th>Units</th><th>Avg NAV</th><th>Current NAV</th><th>Invested</th><th>Current Value</th><th>Gain</th></tr></thead><tbody id="schemesBody"></tbody></table></div></section>
+      <section id="view-capgains" class="panel view">
+        <div class="panel-top">
+          <h2 style="margin:0;font-size:16px;">Capital Gains Report (FIFO)</h2>
+          <div class="controls"><select id="fyFilter"><option value="ALL">All Financial Years</option></select><button id="cgPdfBtn" class="btn btn-dark" type="button">Download CG PDF</button></div>
+        </div>
+        <div class="cg-grid"><div class="cg-box"><div class="stat-k">Total Realised</div><div class="stat-v" id="cgTotal">₹0</div></div><div class="cg-box"><div class="stat-k">STCG (&le;365d)</div><div class="stat-v" id="cgStcg">₹0</div></div><div class="cg-box"><div class="stat-k">LTCG (&gt;365d)</div><div class="stat-v" id="cgLtcg">₹0</div></div></div>
+        <div class="table-wrap"><table><thead><tr><th>FY</th><th>Sell Date</th><th>Client</th><th>Scheme</th><th>Folio</th><th>Units</th><th>Buy Date</th><th>Days</th><th>Term</th><th>Buy Value</th><th>Sell Value</th><th>Gain / Loss</th></tr></thead><tbody id="cgBody"></tbody></table></div>
+      </section>
       <section id="view-exited" class="panel view"><div class="panel-top"><h2 style="margin:0;font-size:16px;">Exited Folios</h2></div><div class="table-wrap"><table><thead><tr><th>Client</th><th>Feed</th><th>Folio</th><th>Scheme</th><th>Booked P&amp;L</th><th>Last Date</th></tr></thead><tbody id="exitedBody"></tbody></table></div></section>
-      <section id="view-cams" class="panel view"><div class="panel-top"><h2 style="margin:0;font-size:16px;">CAMS Feed</h2><div class="panel-sub" id="camsMeta">0 rows</div></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>PAN</th><th>Folio</th><th>Scheme</th><th>Units</th><th>Amount</th></tr></thead><tbody id="camsBody"></tbody></table></div></section>
-      <section id="view-karvy" class="panel view"><div class="panel-top"><h2 style="margin:0;font-size:16px;">Karvy Feed</h2><div class="panel-sub" id="karvyMeta">0 rows</div></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>PAN</th><th>Folio</th><th>Scheme</th><th>Units</th><th>Amount</th></tr></thead><tbody id="karvyBody"></tbody></table></div></section>
       <section id="view-rejected" class="panel view"><div class="panel-top"><h2 style="margin:0;font-size:16px;">Rejected</h2><div class="panel-sub" id="rejMeta">0 rows</div></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Feed</th><th>Type</th><th>Folio</th><th>Scheme</th><th>Amount</th><th>Reason</th></tr></thead><tbody id="rejBody"></tbody></table></div></section>
     </div>
 
@@ -232,513 +232,282 @@
 
   <div class="modal-bg" id="newClientModal">
     <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:start;"><div><h3 style="margin:0;">New Client Onboarding</h3></div><button class="btn" type="button" id="closeModalBtn">Close</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:start;">
+        <div><h3 style="margin:0;">New Client Onboarding</h3><div class="panel-sub">First-time intro or KYC checklist on WhatsApp</div></div>
+        <button class="btn" type="button" id="closeModalBtn">Close</button>
+      </div>
       <div class="field"><label>Client Name</label><input id="ncName" type="text" placeholder="e.g., Karthik" /></div>
       <div class="field"><label>WhatsApp Number (with 91)</label><input id="ncPhone" type="tel" placeholder="e.g., 919876543210" /></div>
       <div class="field"><label>Lead Source</label><select id="ncSource"><option>YouTube</option><option>Website</option><option>Referral / Known Contact</option></select></div>
-      <div class="field"><label>Message Stage</label><select id="ncStage"><option value="intro">1. First-Time Intro</option><option value="new_kyc">2. New KYC Checklist</option><option value="existing_kyc">3. Already KYC Verified</option></select></div>
+      <div class="field"><label>Message Stage</label><select id="ncStage"><option value="intro">1. First-Time Intro</option><option value="new_kyc">2. New KYC Checklist (16 items)</option><option value="existing_kyc">3. Already KYC Verified (Short checklist)</option></select></div>
       <div class="field"><label>Onboarding Form Link</label><input id="ncFormUrl" type="text" value="https://universalmoneymart.onrender.com/mfd-vault/onboard.html" /></div>
-      <div class="field"><label>Preview</label><textarea id="ncPreview" rows="7"></textarea></div>
+      <div class="field"><label>Preview</label><textarea id="ncPreview" rows="8"></textarea></div>
       <div class="controls" style="margin-top:14px;"><button class="btn btn-wa" type="button" id="ncSendBtn">Send on WhatsApp</button><button class="btn" type="button" id="ncCopyBtn">Copy</button></div>
     </div>
   </div>
 
   <script>
-    const PASSCODE = "6734";
-    const SUPABASE_URL = "https://dqyvwvvwnbeuphfnbxas.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_-RxxFiEfjLDRNIvHeZI39A_WVs-UVlK";
-    const WHATSAPP_NO = "917200752628";
-    const BATCH = 1000;
-    const AMFI_CACHE_KEY = "umm_amfi_nav_v5";
-    const DISCLAIMER_TEXT = "Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Distributed by Universal Money Mart (trade name) — AMFI Registered Mutual Fund Distributor ARN-288927, registered in the name of Vignesh D.";
-    const QUOTES = ["Time in the market beats timing the market.", "Wealth is built quietly through discipline, consistency, and patience."];
+    const PASSCODE = "6734", SUPABASE_URL = "https://dqyvwvvwnbeuphfnbxas.supabase.co", SUPABASE_KEY = "sb_publishable_-RxxFiEfjLDRNIvHeZI39A_WVs-UVlK";
+    const WHATSAPP_NO = "917200752628", BATCH = 1000, AMFI_CACHE_KEY = "umm_amfi_nav_v5";
+    const DISCLAIMER_TEXT = "Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Past performance is not indicative of future returns. Distributed by Universal Money Mart (trade name) — AMFI Registered Mutual Fund Distributor ARN-288927, registered in the name of Vignesh D.";
+    const QUOTES = [
+      "Time in the market beats timing the market.",
+      "The stock market is designed to transfer money from the active to the patient. — Warren Buffett",
+      "Wealth is built quietly through discipline, consistency, and patience.",
+      "Compound interest is the eighth wonder of the world."
+    ];
     const MONTHS = { JAN:"01",FEB:"02",MAR:"03",APR:"04",MAY:"05",JUN:"06",JUL:"07",AUG:"08",SEP:"09",OCT:"10",NOV:"11",DEC:"12" };
-    const state = { clients: [], orders: [], selectedCid: "", computed: null, amfiByCode: {}, amfiByIsin: {}, amfiByNormName: {}, amfiNavDate: "", navLoaded: false, syncingNav: false };
+    const state = { clients: [], orders: [], selectedCid: "", computed: null, amfiByCode: {}, amfiByIsin: {}, amfiByNormName: {}, amfiNavDate: "", navLoaded: false, syncingNav: false, charts: {} };
 
-    const cleanZero = (n) => (Math.abs(Number(n || 0)) < 0.5 ? 0 : Number(n || 0));
+    const cleanZero = (n) => (Math.abs(Number(n||0)) < 0.5 ? 0 : Number(n||0));
     const inr = (n) => "₹" + Math.abs(cleanZero(n)).toLocaleString("en-IN", { maximumFractionDigits: 0 });
-    const signed = (n) => { const v = cleanZero(n); return (v >= 0 ? "+" : "-") + inr(v); };
-    const normScheme = (s) => String(s || "").toLowerCase().replace(/\(formerly.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-    const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    const detectAmc = (s) => {
-      const l = String(s || "").toLowerCase();
-      if (l.includes("nippon")) return "Nippon India MF";
-      if (l.includes("bandhan")) return "Bandhan MF";
-      if (l.includes("quant")) return "quant MF";
-      if (l.includes("edelweiss")) return "Edelweiss MF";
-      if (l.includes("kotak")) return "Kotak MF";
-      if (l.includes("tata")) return "Tata MF";
-      if (l.includes("taurus")) return "Taurus MF";
-      if (l.includes("sundaram")) return "Sundaram MF";
-      if (l.includes("motilal")) return "Motilal Oswal MF";
-      if (l.includes("parag")) return "PPFAS MF";
-      if (l.includes("nj ")) return "NJ MF";
-      return String(s || "Other AMC").split(" ")[0] + " MF";
-    };
-    const parseIso = (raw) => {
-      if (!raw) return "";
-      const s = String(raw).trim();
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2,"0")}-${dmy[1].padStart(2,"0")}`;
-      const mon = s.match(/^(\d{1,2})[\/\-]([A-Za-z]{3})[\/\-](\d{4})$/);
-      if (mon && MONTHS[mon[2].toUpperCase()]) return `${mon[3]}-${MONTHS[mon[2].toUpperCase()]}-${mon[1].padStart(2,"0")}`;
-      return s;
-    };
-    const fmtDate = (iso) => { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : (iso || "-"); };
-    const getFy = (iso) => { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return "Unknown"; const y = +m[1], mo = +m[2]; return mo >= 4 ? `FY ${y}-${String(y+1).slice(2)}` : `FY ${y-1}-${String(y).slice(2)}`; };
-    const daysBetween = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 86400000));
-    const detectFeed = (o) => (String(o.source||"").toUpperCase().includes("KFIN") || String(o.source||"").toUpperCase().includes("KARVY")) ? "KARVY" : "CAMS";
-    const rejectReason = (o) => (/REJECT|FAIL|CANCEL|BOUNCE|REV|VOID/.test(String(o.type||"").toUpperCase()) ? "Rejected/Reversed" : (!Number(o.amount||0) && !Number(o.units||0) ? "Zero Amount & Units" : ""));
+    const signed = (n) => { const v = cleanZero(n); return (v>=0?"+":"-") + inr(v); };
+    const normScheme = (s) => String(s||"").toLowerCase().replace(/\(formerly.*?\)/g,"").replace(/[^a-z0-9]+/g," ").trim();
+    const esc = (s) => String(s||"").replace(/[&<>"']/g,(m)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    const detectAmc = (s) => { const l = String(s||"").toLowerCase(); if(l.includes("nippon")) return "Nippon India MF"; if(l.includes("bandhan")) return "Bandhan MF"; if(l.includes("quant")) return "quant MF"; if(l.includes("edelweiss")) return "Edelweiss MF"; if(l.includes("kotak")) return "Kotak MF"; return String(s||"Other AMC").split(" ")[0]+" MF"; };
+    const parseIso = (raw) => { if(!raw) return ""; const s = String(raw).trim(); if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10); const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/); if(dmy) return `${dmy[3]}-${dmy[2].padStart(2,"0")}-${dmy[1].padStart(2,"0")}`; const mon = s.match(/^(\d{1,2})[\/\-]([A-Za-z]{3})[\/\-](\d{4})$/); if(mon && MONTHS[mon[2].toUpperCase()]) return `${mon[3]}-${MONTHS[mon[2].toUpperCase()]}-${mon[1].padStart(2,"0")}`; return s; };
+    const fmtDate = (iso) => { const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}-${m[2]}-${m[1]}` : (iso||"-"); };
+    const getFy = (iso) => { const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return "Unknown"; const y=+m[1], mo=+m[2]; return mo>=4 ? `FY ${y}-${String(y+1).slice(2)}` : `FY ${y-1}-${String(y).slice(2)}`; };
+    const daysBetween = (a,b) => Math.max(0, Math.round((new Date(b)-new Date(a))/86400000));
+    const detectFeed = (o) => (String(o.source||"").toUpperCase().includes("KFIN")||String(o.source||"").toUpperCase().includes("KARVY")) ? "KARVY" : "CAMS";
+    const rejectReason = (o) => (/REJECT|FAIL|CANCEL|BOUNCE|REV|VOID/.test(String(o.type||"").toUpperCase()) ? "Rejected/Reversed" : (!Number(o.amount||0)&&!Number(o.units||0) ? "Zero Amount & Units" : ""));
 
-    // Universal Clickable Table Sorting (▲ / ▼ / ⇅)
     function parseSortValue(raw) {
-      const s = String(raw || "").trim();
-      const dmy = s.match(/^(\d{2})-(\d{2})-(\d{4})$/);
-      if (dmy) return { type: "num", val: Number(`${dmy[3]}${dmy[2]}${dmy[1]}`) };
-      const cleaned = s.replace(/[₹,+\s%]/g, "").replace(/d$/i, "");
-      if (cleaned !== "" && /^-?\d+(\.\d+)?$/.test(cleaned)) {
-        return { type: "num", val: parseFloat(cleaned) };
-      }
-      return { type: "str", val: s.toLowerCase() };
+      const s = String(raw||"").trim(), dmy = s.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+      if(dmy) return { type:"num", val:Number(`${dmy[3]}${dmy[2]}${dmy[1]}`) };
+      const cleaned = s.replace(/[₹,+\s%]/g,"").replace(/d$/i,"");
+      if(cleaned!=="" && /^-?\d+(\.\d+)?$/.test(cleaned)) return { type:"num", val:parseFloat(cleaned) };
+      return { type:"str", val:s.toLowerCase() };
     }
     function initSortableTables() {
       document.querySelectorAll("table").forEach((tbl) => {
         const ths = tbl.querySelectorAll("thead th");
         ths.forEach((th, idx) => {
-          const label = th.textContent.trim().toUpperCase();
-          if (label === "ACTIONS") return;
+          if(th.textContent.trim().toUpperCase()==="ACTIONS") return;
           th.classList.add("sortable");
-          if (!th.querySelector(".sort-ind")) {
-            const span = document.createElement("span");
-            span.className = "sort-ind";
-            span.textContent = "⇅";
-            th.appendChild(span);
-          }
+          if(!th.querySelector(".sort-ind")) { const sp = document.createElement("span"); sp.className="sort-ind"; sp.textContent="⇅"; th.appendChild(sp); }
           th.addEventListener("click", () => {
-            const tbody = tbl.querySelector("tbody");
-            if (!tbody) return;
-            const rows = Array.from(tbody.querySelectorAll("tr")).filter((r) => r.cells.length > 1);
-            if (!rows.length) return;
+            const tbody = tbl.querySelector("tbody"); if(!tbody) return;
+            const rows = Array.from(tbody.querySelectorAll("tr")).filter((r)=>r.cells.length>1); if(!rows.length) return;
             const asc = !th.classList.contains("sort-asc");
-            ths.forEach((h) => {
-              h.classList.remove("sort-asc", "sort-desc");
-              const ind = h.querySelector(".sort-ind");
-              if (ind) ind.textContent = "⇅";
-            });
-            th.classList.add(asc ? "sort-asc" : "sort-desc");
-            th.querySelector(".sort-ind").textContent = asc ? "▲" : "▼";
-            rows.sort((a, b) => {
-              const va = parseSortValue(a.cells[idx]?.textContent);
-              const vb = parseSortValue(b.cells[idx]?.textContent);
-              if (va.type === "num" && vb.type === "num") return asc ? va.val - vb.val : vb.val - va.val;
-              return asc ? String(va.val).localeCompare(String(vb.val)) : String(vb.val).localeCompare(String(va.val));
-            });
-            rows.forEach((r) => tbody.appendChild(r));
+            ths.forEach((h)=>{ h.classList.remove("sort-asc","sort-desc"); const ind=h.querySelector(".sort-ind"); if(ind) ind.textContent="⇅"; });
+            th.classList.add(asc?"sort-asc":"sort-desc"); th.querySelector(".sort-ind").textContent = asc?"▲":"▼";
+            rows.sort((a,b)=>{ const va=parseSortValue(a.cells[idx]?.textContent), vb=parseSortValue(b.cells[idx]?.textContent); return (va.type==="num"&&vb.type==="num") ? (asc?va.val-vb.val:vb.val-va.val) : (asc?String(va.val).localeCompare(String(vb.val)):String(vb.val).localeCompare(String(va.val))); });
+            rows.forEach((r)=>tbody.appendChild(r));
           });
         });
       });
     }
 
     function resolveAmfi(o) {
-      const code = String(o.scheme_code || o.amfi_code || "").trim();
-      const isin = String(o.isin || "").trim().toUpperCase();
-      const rawName = String(o.scheme || o.scheme_name || "").trim();
-      const norm = normScheme(rawName);
-      const direct = (code && state.amfiByCode[code]) || (isin && state.amfiByIsin[isin]) || state.amfiByNormName[norm];
-      if (direct && Number(direct.nav) > 0) return { name: direct.name || rawName, nav: Number(direct.nav), date: direct.date || state.amfiNavDate };
-      const tokens = norm.split(" ").filter(Boolean);
-      const entries = Object.values(state.amfiByCode || {});
-      const fuzzy = entries.find((e) => {
-        const en = normScheme(e.name);
-        if (!tokens.every((t) => en.includes(t))) return false;
-        if ((tokens.includes("regular") || !tokens.includes("direct")) && en.includes("direct")) return false;
-        if ((tokens.includes("growth") || !tokens.includes("idcw")) && (en.includes("idcw") || en.includes("dividend"))) return false;
-        return Number(e.nav) > 0;
-      });
-      if (fuzzy) return { name: fuzzy.name || rawName, nav: Number(fuzzy.nav), date: fuzzy.date || state.amfiNavDate };
-      return { name: rawName || code || "Scheme", nav: Number(o.nav || 0), date: "" };
+      const code = String(o.scheme_code||o.amfi_code||"").trim(), isin = String(o.isin||"").trim().toUpperCase(), rawName = String(o.scheme||o.scheme_name||"").trim(), norm = normScheme(rawName);
+      const hit = (code && state.amfiByCode[code]) || (isin && state.amfiByIsin[isin]) || state.amfiByNormName[norm];
+      if(hit && Number(hit.nav)>0) return { name:hit.name||rawName, nav:Number(hit.nav), date:hit.date||state.amfiNavDate };
+      return { name:rawName||code||"Scheme", nav:Number(o.nav||0), date:"" };
     }
-    function updateNavFooter(msg, ok) {
-      document.getElementById("navFooter").textContent = msg;
-      document.getElementById("navDot").className = ok ? "dot live" : "dot";
-    }
+    function updateNavFooter(msg, ok) { document.getElementById("navFooter").textContent = msg; document.getElementById("navDot").className = ok ? "dot live" : "dot"; }
 
     async function syncAmfiNav() {
-      if (state.syncingNav) return;
-      state.syncingNav = true;
-      const el = document.getElementById("amfiStatus");
-      el.textContent = "Syncing AMFI NAV JSON...";
-
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 4000);
+      if(state.syncingNav) return; state.syncingNav = true;
+      const el = document.getElementById("amfiStatus"); el.textContent = "Syncing AMFI NAV JSON...";
+      const ctrl = new AbortController(), timer = setTimeout(()=>ctrl.abort(), 4000);
       try {
-        const r = await fetch("./nav-latest.json?v=" + Date.now(), { cache: "no-store", signal: ctrl.signal });
-        clearTimeout(timer);
-        if (r.ok) {
-          const j = await r.json();
-          const count = Object.keys(j.byCode || j.byIsin || j.byName || {}).length;
-          if (count > 0) {
-            state.amfiByCode = j.byCode || {};
-            state.amfiByIsin = j.byIsin || {};
-            state.amfiByNormName = j.byName || {};
-            state.amfiNavDate = j.navDate || (j.updatedAt ? j.updatedAt.slice(0, 10) : "23-Dec-2026");
-            state.navLoaded = true;
-            localStorage.setItem(AMFI_CACHE_KEY, JSON.stringify({ ts: Date.now(), navDate: state.amfiNavDate, byCode: state.amfiByCode, byIsin: state.amfiByIsin, byName: state.amfiByNormName }));
-            el.textContent = `AMFI NAV Loaded (${state.amfiNavDate}) · ${count} schemes`;
-            updateNavFooter(`AMFI NAV Loaded (${state.amfiNavDate})`, true);
-            render();
-            state.syncingNav = false;
-            return;
-          }
+        const r = await fetch("./nav-latest.json?v="+Date.now(), { cache:"no-store", signal:ctrl.signal }); clearTimeout(timer);
+        if(r.ok) { const j = await r.json(), count = Object.keys(j.byCode||j.byIsin||j.byName||{}).length;
+          if(count>0) { state.amfiByCode=j.byCode||{}; state.amfiByIsin=j.byIsin||{}; state.amfiByNormName=j.byName||{}; state.amfiNavDate=j.navDate||"Latest"; state.navLoaded=true;
+            localStorage.setItem(AMFI_CACHE_KEY, JSON.stringify({ts:Date.now(),navDate:state.amfiNavDate,byCode:state.amfiByCode,byIsin:state.amfiByIsin,byName:state.amfiByNormName}));
+            el.textContent=`AMFI NAV Loaded (${state.amfiNavDate}) · ${count} schemes`; updateNavFooter(`AMFI NAV Loaded (${state.amfiNavDate})`, true); render(); state.syncingNav=false; return; }
         }
-      } catch (_) { clearTimeout(timer); }
-
-      for (const k of [AMFI_CACHE_KEY, "umm_amfi_nav_v4", "umm_amfi_nav_v3"]) {
-        try {
-          const cached = JSON.parse(localStorage.getItem(k) || "null");
-          const cCount = Object.keys(cached?.byCode || cached?.byName || {}).length;
-          if (cCount > 0) {
-            state.amfiByCode = cached.byCode || {};
-            state.amfiByIsin = cached.byIsin || {};
-            state.amfiByNormName = cached.byName || {};
-            state.amfiNavDate = cached.navDate || "Cached";
-            state.navLoaded = true;
-            el.textContent = `Cached AMFI NAV (${state.amfiNavDate}) · ${cCount} schemes`;
-            updateNavFooter(`AMFI NAV Loaded (${state.amfiNavDate})`, true);
-            render();
-            state.syncingNav = false;
-            return;
-          }
-        } catch (_) {}
+      } catch(_){ clearTimeout(timer); }
+      for(const k of [AMFI_CACHE_KEY,"umm_amfi_nav_v4","umm_amfi_nav_v3"]) {
+        try { const c = JSON.parse(localStorage.getItem(k)||"null"), cnt = Object.keys(c?.byCode||c?.byName||{}).length;
+          if(cnt>0) { state.amfiByCode=c.byCode||{}; state.amfiByIsin=c.byIsin||{}; state.amfiByNormName=c.byName||{}; state.amfiNavDate=c.navDate||"Cached"; state.navLoaded=true;
+            el.textContent=`Cached AMFI NAV (${state.amfiNavDate})`; updateNavFooter(`AMFI NAV Loaded (${state.amfiNavDate})`, true); render(); state.syncingNav=false; return; }
+        } catch(_){}
       }
-
-      const hasOrderNav = state.orders.some((o) => Number(o.nav || 0) > 0);
-      state.navLoaded = hasOrderNav;
-      if (hasOrderNav && !state.amfiNavDate) state.amfiNavDate = "Order-Feed";
-      el.textContent = hasOrderNav ? "Using order-feed NAV (verify AMFI date)" : "NAV fallback active (order feed NAV)";
-      updateNavFooter(hasOrderNav ? "NAV Ready (Order-Feed)" : "NAV Sync Pending · Using order feed NAV", hasOrderNav);
-      state.syncingNav = false;
+      const hasOrderNav = state.orders.some((o)=>Number(o.nav||0)>0);
+      state.navLoaded = hasOrderNav; if(hasOrderNav && !state.amfiNavDate) state.amfiNavDate = "Order-Feed";
+      updateNavFooter(hasOrderNav?"NAV Ready (Order-Feed)":"NAV Sync Pending", hasOrderNav); state.syncingNav=false;
     }
 
-    function unlockVault() {
-      document.getElementById("lockScreen").style.display = "none";
-      document.getElementById("appShell").style.display = "flex";
-      syncFeeds();
-      syncAmfiNav();
-    }
-    function lockVault() {
-      document.getElementById("pinInput").value = "";
-      document.getElementById("lockErr").textContent = "";
-      document.getElementById("appShell").style.display = "none";
-      document.getElementById("lockScreen").style.display = "flex";
-    }
-    document.getElementById("pinInput").addEventListener("input", (e) => {
-      const val = e.target.value.replace(/\D/g, "").slice(0, 4);
-      e.target.value = val;
-      if (val.length === 4) {
-        if (val === PASSCODE) unlockVault();
-        else document.getElementById("lockErr").textContent = "Invalid passcode";
-      } else document.getElementById("lockErr").textContent = "";
-    });
-    document.getElementById("lockForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (document.getElementById("pinInput").value.trim() === PASSCODE) unlockVault();
-      else document.getElementById("lockErr").textContent = "Invalid passcode";
-    });
-    document.getElementById("lockBtn").addEventListener("click", lockVault);
-    window.addEventListener("pagehide", lockVault);
+    function unlockVault(){ document.getElementById("lockScreen").style.display="none"; document.getElementById("appShell").style.display="flex"; syncFeeds(); syncAmfiNav(); }
+    function lockVault(){ document.getElementById("pinInput").value=""; document.getElementById("appShell").style.display="none"; document.getElementById("lockScreen").style.display="flex"; }
+    document.getElementById("pinInput").addEventListener("input",(e)=>{ const v=e.target.value.replace(/\D/g,"").slice(0,4); e.target.value=v; if(v.length===4){ if(v===PASSCODE) unlockVault(); else document.getElementById("lockErr").textContent="Invalid passcode"; } });
+    document.getElementById("lockForm").addEventListener("submit",(e)=>{ e.preventDefault(); if(document.getElementById("pinInput").value.trim()===PASSCODE) unlockVault(); });
+    document.getElementById("lockBtn").addEventListener("click",lockVault); window.addEventListener("pagehide",lockVault);
 
-    document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
-      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-      t.classList.add("active");
-      document.getElementById("view-" + t.dataset.view).classList.add("active");
+    document.querySelectorAll(".tab").forEach((t)=>t.addEventListener("click",()=>{
+      document.querySelectorAll(".tab").forEach((x)=>x.classList.remove("active")); document.querySelectorAll(".view").forEach((v)=>v.classList.remove("active"));
+      t.classList.add("active"); document.getElementById("view-"+t.dataset.view).classList.add("active");
     }));
 
-    async function fetchTable(table, select, order) {
-      const all = [];
-      for (let p = 0; ; p++) {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=${select}&order=${order}&limit=${BATCH}&offset=${p*BATCH}`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
-        if (!res.ok) throw new Error(`${table} ${res.status}`);
-        const rows = await res.json();
-        all.push(...rows);
-        if (rows.length < BATCH) break;
-      }
-      return all;
+    async function fetchTable(table,select,order){
+      const all=[]; for(let p=0;;p++){ const r=await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=${select}&order=${order}&limit=${BATCH}&offset=${p*BATCH}`,{headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${SUPABASE_KEY}`}}); if(!r.ok) throw new Error(table); const rows=await r.json(); all.push(...rows); if(rows.length<BATCH) break; } return all;
     }
-    async function syncFeeds() {
+    async function syncFeeds(){
       const [clients, orders] = await Promise.all([
-        fetchTable("clients", "id,name,pan,email", "name.asc").catch(() => fetchTable("clients", "id,name,pan", "name.asc")),
-        fetchTable("orders", "*", "order_date.asc")
+        fetchTable("clients","id,name,pan,email,dob","name.asc").catch(()=>fetchTable("clients","id,name,pan","name.asc")),
+        fetchTable("orders","*","order_date.asc")
       ]);
-      state.clients = clients; state.orders = orders;
-      render();
+      state.clients=clients; state.orders=orders; render();
     }
 
-    function runFifo(rows) {
-      const map = new Map(), capGains = [];
-      const todayIso = new Date().toISOString().slice(0, 10);
-      for (const o of [...rows].sort((a,b) => a._iso.localeCompare(b._iso))) {
-        const amfi = resolveAmfi(o);
-        const key = `${o.client_id}|${o._folio.split("/")[0].trim()}|${normScheme(amfi.name)}`;
-        if (!map.has(key)) map.set(key, { cid: String(o.client_id), name: o._name, pan: o._pan, email: o._email, feed: o._feed, folio: o._folio, scheme: amfi.name, amc: detectAmc(amfi.name), lots: [], booked: 0, lastNav: amfi.nav || Number(o.nav||0), lastIso: o._iso });
-        const h = map.get(key);
-        h.scheme = amfi.name; h.amc = detectAmc(amfi.name);
-        if (amfi.nav > 0) h.lastNav = amfi.nav;
-        if (o._iso > h.lastIso) h.lastIso = o._iso;
-        if (o._type.includes("PURCHASE") || o._type.includes("SWITCH_IN")) {
-          if (o._units > 0) h.lots.push({ units: o._units, cpu: o._amt / o._units, buyIso: o._iso });
-        } else if (o._type.includes("REDEMPTION") || o._type.includes("SWITCH_OUT")) {
-          let rem = o._units; const sellPx = o._units > 0 ? o._amt / o._units : 0;
-          while (rem > 0.001 && h.lots.length) {
-            const lot = h.lots[0], take = Math.min(lot.units, rem), buyVal = take * lot.cpu, sellVal = take * sellPx, gain = sellVal - buyVal, holdDays = daysBetween(lot.buyIso, o._iso);
-            h.booked += gain;
-            capGains.push({ fy: getFy(o._iso), sellIso: o._iso, buyIso: lot.buyIso, days: holdDays, term: holdDays > 365 ? "LTCG" : "STCG", cid: h.cid, name: h.name, scheme: h.scheme, folio: h.folio, units: take, buyVal, sellVal, gain });
-            lot.units -= take; rem -= take; if (lot.units <= 0.001) h.lots.shift();
-          }
+    function runFifo(rows){
+      const map=new Map(), capGains=[], todayIso=new Date().toISOString().slice(0,10);
+      for(const o of [...rows].sort((a,b)=>a._iso.localeCompare(b._iso))){
+        const amfi=resolveAmfi(o), key=`${o.client_id}|${o._folio.split("/")[0].trim()}|${normScheme(amfi.name)}`;
+        if(!map.has(key)) map.set(key,{cid:String(o.client_id),name:o._name,pan:o._pan,email:o._email,dob:o._dob,feed:o._feed,folio:o._folio,scheme:amfi.name,amc:detectAmc(amfi.name),lots:[],booked:0,lastNav:amfi.nav||Number(o.nav||0),lastIso:o._iso,buyCount:0});
+        const h=map.get(key); h.scheme=amfi.name; h.amc=detectAmc(amfi.name); if(amfi.nav>0) h.lastNav=amfi.nav; if(o._iso>h.lastIso) h.lastIso=o._iso;
+        if(o._type.includes("PURCHASE")||o._type.includes("SWITCH_IN")){ h.buyCount++; if(o._units>0) h.lots.push({units:o._units,cpu:o._amt/o._units,buyIso:o._iso}); }
+        else if(o._type.includes("REDEMPTION")||o._type.includes("SWITCH_OUT")){
+          let rem=o._units; const sellPx=o._units>0?o._amt/o._units:0;
+          while(rem>0.001 && h.lots.length){ const lot=h.lots[0], take=Math.min(lot.units,rem), buyVal=take*lot.cpu, sellVal=take*sellPx, gain=sellVal-buyVal, holdDays=daysBetween(lot.buyIso,o._iso);
+            h.booked+=gain; capGains.push({fy:getFy(o._iso),sellIso:o._iso,buyIso:lot.buyIso,days:holdDays,term:holdDays>365?"LTCG":"STCG",cid:h.cid,name:h.name,scheme:h.scheme,folio:h.folio,units:take,buyVal,sellVal,gain});
+            lot.units-=take; rem-=take; if(lot.units<=0.001) h.lots.shift(); }
         }
       }
       return {
-        folios: [...map.values()].map((h) => {
-          const units = h.lots.reduce((s,l) => s + l.units, 0), invested = h.lots.reduce((s,l) => s + l.units * l.cpu, 0);
-          const avgNav = units > 0 ? invested / units : 0, nav = h.lastNav || avgNav, currentVal = units > 0.5 ? units * nav : 0;
-          const ltcgUnits = h.lots.filter((l) => daysBetween(l.buyIso, todayIso) > 365).reduce((s,l) => s + l.units, 0);
-          const ltcgVal = ltcgUnits > 0.001 ? ltcgUnits * nav : 0;
-          return { ...h, units, invested, avgNav, nav, currentVal, ltcgVal, gain: units > 0.5 ? currentVal - invested : 0 };
-        }),
+        folios:[...map.values()].map((h)=>{ const units=h.lots.reduce((s,l)=>s+l.units,0), invested=h.lots.reduce((s,l)=>s+l.units*l.cpu,0), avgNav=units>0?invested/units:0, nav=h.lastNav||avgNav, currentVal=units>0.5?units*nav:0, ltcgUnits=h.lots.filter((l)=>daysBetween(l.buyIso,todayIso)>365).reduce((s,l)=>s+l.units,0);
+          return {...h,units,invested,avgNav,nav,currentVal,ltcgVal:ltcgUnits>0.001?ltcgUnits*nav:0,gain:units>0.5?currentVal-invested:0}; }),
         capGains
       };
     }
 
-    function renderCapitalGains() {
-      if (!state.computed) return;
-      const fy = document.getElementById("fyFilter").value || "ALL";
-      const rows = state.computed.capGains.filter((g) => fy === "ALL" || g.fy === fy);
-      const total = rows.reduce((s,g) => s + g.gain, 0);
-      const tEl = document.getElementById("cgTotal"); tEl.textContent = signed(total); tEl.className = "stat-v " + (cleanZero(total) >= 0 ? "up" : "down");
-      document.getElementById("cgStcg").textContent = signed(rows.filter((g)=>g.term==="STCG").reduce((s,g)=>s+g.gain,0));
-      document.getElementById("cgLtcg").textContent = signed(rows.filter((g)=>g.term==="LTCG").reduce((s,g)=>s+g.gain,0));
-      document.getElementById("cgBody").innerHTML = [...rows].reverse().map((g) => `<tr><td>${g.fy}</td><td>${fmtDate(g.sellIso)}</td><td>${esc(g.name)}</td><td>${esc(g.scheme)}</td><td>${esc(g.folio)}</td><td>${g.units.toFixed(3)}</td><td>${fmtDate(g.buyIso)}</td><td>${g.days}d</td><td><span class="pill ${g.term==="LTCG"?"pill-ltcg":"pill-stcg"}">${g.term}</span></td><td>${inr(g.buyVal)}</td><td>${inr(g.sellVal)}</td><td class="${cleanZero(g.gain)>=0?"up":"down"}">${signed(g.gain)}</td></tr>`).join("") || `<tr><td colspan="12" style="text-align:center;color:var(--muted);">No realised redemptions</td></tr>`;
+    function renderCharts(active, amcList, invested, currentVal, ltcgTotal){
+      if(!window.Chart) return;
+      state.charts.port?.destroy(); state.charts.amc?.destroy();
+      state.charts.port = new Chart(document.getElementById("portChart"), {
+        type:"bar", data:{ labels:["Invested","Current Value",">12M LTCG"], datasets:[{ data:[Math.round(invested),Math.round(currentVal),Math.round(ltcgTotal)], backgroundColor:["#0b1120","#0f766e","#d97706"], borderRadius:8 }] },
+        options:{ plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}} }
+      });
+      const topAmc = amcList.slice(0,5);
+      state.charts.amc = new Chart(document.getElementById("amcChart"), {
+        type:"doughnut", data:{ labels:topAmc.map((a)=>a.amc), datasets:[{ data:topAmc.map((a)=>Math.round(a.currentVal)), backgroundColor:["#0b1120","#0f766e","#d97706","#2563eb","#16a34a"] }] },
+        options:{ plugins:{legend:{position:"right"}} }
+      });
     }
 
-    function render() {
-      const cMap = new Map(state.clients.map((c) => [String(c.id), c]));
+    window.sendNudge = (channel, cid, msg) => {
+      const c = state.clients.find((x)=>String(x.id)===String(cid));
+      if(channel==="wa") return window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
+      const to = (c?.email||"").trim();
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent("Universal Money Mart · Portfolio Update")}&body=${encodeURIComponent(msg)}`,"_blank","noopener");
+    };
+
+    function render(){
+      const cMap = new Map(state.clients.map((c)=>[String(c.id),c]));
       const sel = document.getElementById("clientFilter"), curCid = state.selectedCid || sel.value;
-      sel.innerHTML = '<option value="">All Clients (Overview)</option>' + state.clients.map((c) => `<option value="${c.id}">${esc(c.name || c.pan)}</option>`).join("");
-      sel.value = curCid;
+      sel.innerHTML = '<option value="">All Clients (Overview)</option>' + state.clients.map((c)=>`<option value="${c.id}">${esc(c.name||c.pan)}</option>`).join(""); sel.value = curCid;
       const q = document.getElementById("searchBox").value.trim().toLowerCase();
-      const allValid = [], rejected = [];
-      for (const o of state.orders) {
-        const c = cMap.get(String(o.client_id)) || {}, amfi = resolveAmfi(o);
-        const row = { ...o, _iso: parseIso(o.order_date), _feed: detectFeed(o), _type: String(o.type||"").toUpperCase(), _pan: String(o.pan||c.pan||"-"), _email: String(o.email||c.email||"").trim(), _folio: String(o.folio_no||"-").trim(), _scheme: amfi.name, _units: Number(o.units||0), _amt: Number(o.amount||0), _name: c.name || String(o.client_id) };
-        const reason = rejectReason(row); if (reason) rejected.push({ ...row, _reason: reason }); else allValid.push(row);
+      const allValid=[], rejected=[];
+      for(const o of state.orders){
+        const c=cMap.get(String(o.client_id))||{}, amfi=resolveAmfi(o);
+        const row={...o,_iso:parseIso(o.order_date),_feed:detectFeed(o),_type:String(o.type||"").toUpperCase(),_pan:String(o.pan||c.pan||"-"),_email:String(o.email||c.email||"").trim(),_dob:String(c.dob||"").trim(),_folio:String(o.folio_no||"-").trim(),_scheme:amfi.name,_units:Number(o.units||0),_amt:Number(o.amount||0),_name:c.name||String(o.client_id)};
+        const reason=rejectReason(row); if(reason) rejected.push({...row,_reason:reason}); else allValid.push(row);
       }
-      const allFifo = runFifo(allValid), allActive = allFifo.folios.filter((h) => h.units > 0.5 && h.invested > 5);
-      const byClient = new Map();
-      for (const h of allActive) { const p = byClient.get(h.cid) || { cid: h.cid, name: h.name, pan: h.pan, email: h.email, schemes: 0, invested: 0, currentVal: 0, booked: 0 }; p.schemes++; p.invested += h.invested; p.currentVal += h.currentVal; if (!p.email && h.email) p.email = h.email; byClient.set(h.cid, p); }
-      for (const h of allFifo.folios) { const p = byClient.get(h.cid); if (p) p.booked += h.booked; }
-      const clientList = [...byClient.values()].sort((a,b) => b.invested - a.invested);
+      const allFifo=runFifo(allValid), allActive=allFifo.folios.filter((h)=>h.units>0.5&&h.invested>5);
+      const byClient=new Map();
+      for(const h of allActive){ const p=byClient.get(h.cid)||{cid:h.cid,name:h.name,pan:h.pan,email:h.email,dob:h.dob,schemes:0,invested:0,currentVal:0,booked:0}; p.schemes++; p.invested+=h.invested; p.currentVal+=h.currentVal; byClient.set(h.cid,p); }
+      for(const h of allFifo.folios){ const p=byClient.get(h.cid); if(p) p.booked+=h.booked; }
+      const clientList=[...byClient.values()].sort((a,b)=>b.invested-a.invested);
 
-      document.getElementById("top3Section").innerHTML = clientList.slice(0,3).map((cl,i) => `<div class="top3-card" data-cid="${cl.cid}"><span class="rank-badge">#${i+1} Top Investor</span><div class="top3-name">${esc(cl.name)}</div><div class="top3-row"><span>Invested</span><strong>${inr(cl.invested)}</strong></div><div class="top3-row"><span>Current</span><strong>${inr(cl.currentVal)}</strong></div><div class="top3-row"><span>Gain</span><strong class="${cleanZero(cl.currentVal-cl.invested)>=0?"up":"down"}">${signed(cl.currentVal-cl.invested)}</strong></div></div>`).join("");
-      document.querySelectorAll(".top3-card").forEach((el) => el.addEventListener("click", () => { state.selectedCid = el.dataset.cid; render(); }));
+      document.getElementById("top3Section").innerHTML = clientList.slice(0,3).map((cl,i)=>`<div class="top3-card" onclick="state.selectedCid='${cl.cid}';render();"><span class="rank-badge">#${i+1} Top Investor</span><div class="top3-name">${esc(cl.name)}</div><div class="top3-row"><span>Invested</span><strong>${inr(cl.invested)}</strong></div><div class="top3-row"><span>Current</span><strong>${inr(cl.currentVal)}</strong></div><div class="top3-row"><span>Gain</span><strong class="${cleanZero(cl.currentVal-cl.invested)>=0?"up":"down"}">${signed(cl.currentVal-cl.invested)}</strong></div></div>`).join("");
 
-      const valid = allValid.filter((r) => (!curCid || String(r.client_id) === curCid) && (!q || [r._name,r._pan,r._email,r._folio,r._scheme,r._type].some((v)=>String(v).toLowerCase().includes(q))));
-      const camsRows = valid.filter((r)=>r._feed==="CAMS"), karvyRows = valid.filter((r)=>r._feed==="KARVY");
+      const valid = allValid.filter((r)=>(!curCid||String(r.client_id)===curCid)&&(!q||[r._name,r._pan,r._email,r._folio,r._scheme,r._type].some((v)=>String(v).toLowerCase().includes(q))));
       const { folios, capGains } = runFifo(valid);
-      const active = folios.filter((h)=>h.units>0.5 && h.invested>5), exited = folios.filter((h)=>!(h.units>0.5 && h.invested>5));
+      const active = folios.filter((h)=>h.units>0.5&&h.invested>5), exited = folios.filter((h)=>!(h.units>0.5&&h.invested>5));
       state.computed = { active, exited, capGains, curCid, cMap, clientList };
 
-      // Best & Worst Schemes on Dashboard
-      const schPerfMap = new Map();
-      for (const h of active) {
-        const k = normScheme(h.scheme);
-        const s = schPerfMap.get(k) || { scheme: h.scheme, invested: 0, currentVal: 0 };
-        s.invested += h.invested; s.currentVal += h.currentVal;
-        schPerfMap.set(k, s);
-      }
-      const schPerf = [...schPerfMap.values()].map((s) => {
-        const gain = s.currentVal - s.invested;
-        const pct = s.invested > 0 ? (gain / s.invested) * 100 : 0;
-        return { ...s, gain, pct };
-      });
-      const bestSchemes = [...schPerf].sort((a,b) => b.pct - a.pct).slice(0, 3);
-      const worstSchemes = [...schPerf].sort((a,b) => a.pct - b.pct).slice(0, 3);
-      const renderPerf = (arr) => arr.map((s) => `
-        <div class="perf-row" onclick="document.getElementById('searchBox').value=${JSON.stringify(s.scheme.split(' - ')[0])};render();document.querySelector('[data-view=holdings]').click();">
-          <span style="overflow:hidden;text-overflow:ellipsis;">${esc(s.scheme)}</span>
-          <strong class="${s.gain >= 0 ? "up" : "down"}" style="white-space:nowrap;">${signed(s.gain)} (${s.pct >= 0 ? "+" : ""}${s.pct.toFixed(1)}%)</strong>
-        </div>
-      `).join("") || `<div class="panel-sub">No data yet</div>`;
-      document.getElementById("bestPerfList").innerHTML = renderPerf(bestSchemes);
-      document.getElementById("worstPerfList").innerHTML = renderPerf(worstSchemes);
-
-      const invested = active.reduce((s,h)=>s+h.invested,0), currentVal = active.reduce((s,h)=>s+h.currentVal,0), gain = currentVal - invested, pct = invested>0?(gain/invested)*100:0, booked = folios.reduce((s,h)=>s+h.booked,0);
-      const clientObj = curCid ? cMap.get(String(curCid)) : null;
+      const invested=active.reduce((s,h)=>s+h.invested,0), currentVal=active.reduce((s,h)=>s+h.currentVal,0), ltcgTotal=active.reduce((s,h)=>s+h.ltcgVal,0), gain=currentVal-invested, pct=invested>0?(gain/invested)*100:0, booked=folios.reduce((s,h)=>s+h.booked,0);
+      const clientObj=curCid?cMap.get(String(curCid)):null;
       document.getElementById("focusName").textContent = clientObj ? clientObj.name : "All Clients";
-      document.getElementById("focusMeta").textContent = `${clientObj ? "PAN " + (clientObj.pan||"-") + " · " : ""}CAMS ${camsRows.length} · Karvy ${karvyRows.length} · Active ${active.length} · Exited ${exited.length}`;
-      document.getElementById("sInvested").textContent = inr(invested); document.getElementById("sActiveCount").textContent = `${active.length} active schemes`;
-      document.getElementById("sCurrent").textContent = inr(currentVal); document.getElementById("sNavMeta").textContent = state.navLoaded ? `AMFI NAV: ${state.amfiNavDate}` : "Order / cached NAV";
-      const uEl = document.getElementById("sUnreal"); uEl.textContent = signed(gain); uEl.className = "stat-v " + (cleanZero(gain)>=0?"up":"down");
-      document.getElementById("sUnrealPct").textContent = `${cleanZero(pct)>=0?"+":""}${cleanZero(pct).toFixed(2)}%`;
-      const bEl = document.getElementById("sBooked"); bEl.textContent = signed(booked); bEl.className = "stat-v " + (cleanZero(booked)>=0?"up":"down");
-      document.getElementById("sExitCount").textContent = `${exited.length} exited folios`;
+      document.getElementById("focusMeta").textContent = `${clientObj?"PAN "+(clientObj.pan||"-")+" · ":""}Txns ${valid.length} · Active ${active.length} · Exited ${exited.length} · >12M LTCG ${inr(ltcgTotal)}`;
+      document.getElementById("sInvested").textContent=inr(invested); document.getElementById("sActiveCount").textContent=`${active.length} active schemes`;
+      document.getElementById("sCurrent").textContent=inr(currentVal); document.getElementById("sNavMeta").textContent=state.navLoaded?`AMFI NAV: ${state.amfiNavDate}`:"Order / cached NAV";
+      const uEl=document.getElementById("sUnreal"); uEl.textContent=signed(gain); uEl.className="stat-v "+(cleanZero(gain)>=0?"up":"down");
+      document.getElementById("sUnrealPct").textContent=`${cleanZero(pct)>=0?"+":""}${cleanZero(pct).toFixed(2)}%`;
+      const bEl=document.getElementById("sBooked"); bEl.textContent=signed(booked); bEl.className="stat-v "+(cleanZero(booked)>=0?"up":"down");
+      document.getElementById("sExitCount").textContent=`${exited.length} exited folios`;
 
-      document.getElementById("holdingsBody").innerHTML = active.map((h) => `<tr><td>${esc(h.name)}</td><td><span class="pill ${h.feed==="KARVY"?"pill-kfin":"pill-cams"}">${h.feed}</span></td><td>${esc(h.amc)}</td><td>${esc(h.folio)}</td><td>${esc(h.scheme)}</td><td>${h.units.toFixed(3)}</td><td>₹${h.avgNav.toFixed(2)}</td><td>₹${h.nav.toFixed(2)}</td><td>${inr(h.invested)}</td><td>${inr(h.currentVal)}</td><td class="${h.ltcgVal>0?"up":""}">${inr(h.ltcgVal)}</td><td class="${cleanZero(h.gain)>=0?"up":"down"}">${signed(h.gain)}</td><td class="${cleanZero(h.booked)>=0?"up":"down"}">${signed(h.booked)}</td></tr>`).join("") || `<tr><td colspan="13" style="text-align:center;color:var(--muted);">No active holdings</td></tr>`;
-      document.getElementById("clientsBody").innerHTML = clientList.map((cl) => `<tr><td><strong>${esc(cl.name)}</strong></td><td>${esc(cl.pan||"-")}</td><td>${esc(cl.email||"-")}</td><td>${cl.schemes}</td><td>${inr(cl.invested)}</td><td>${inr(cl.currentVal)}</td><td class="${cleanZero(cl.currentVal-cl.invested)>=0?"up":"down"}">${signed(cl.currentVal-cl.invested)}</td><td class="${cleanZero(cl.booked)>=0?"up":"down"}">${signed(cl.booked)}</td><td class="controls"><button class="btn btn-sm" onclick="clientAction('${cl.cid}','pdf')">PDF</button><button class="btn btn-sm btn-wa" onclick="clientAction('${cl.cid}','wa')">WA</button><button class="btn btn-sm btn-mail" onclick="clientAction('${cl.cid}','mail')">Gmail</button></td></tr>`).join("");
+      const amcMap=new Map(); for(const h of active){ const a=amcMap.get(h.amc)||{amc:h.amc,folios:0,invested:0,currentVal:0,booked:0}; a.folios++; a.invested+=h.invested; a.currentVal+=h.currentVal; a.booked+=h.booked; amcMap.set(h.amc,a); }
+      const amcList=[...amcMap.values()].sort((a,b)=>b.invested-a.invested);
+      renderCharts(active, amcList, invested, currentVal, ltcgTotal);
 
-      const amcMap = new Map(); for (const h of active) { const a = amcMap.get(h.amc) || { amc: h.amc, folios: 0, invested: 0, currentVal: 0, booked: 0 }; a.folios++; a.invested += h.invested; a.currentVal += h.currentVal; a.booked += h.booked; amcMap.set(h.amc, a); }
-      document.getElementById("amcBody").innerHTML = [...amcMap.values()].sort((a,b)=>b.invested-a.invested).map((a)=>`<tr><td><strong>${esc(a.amc)}</strong></td><td>${a.folios}</td><td>${inr(a.invested)}</td><td>${inr(a.currentVal)}</td><td class="${cleanZero(a.currentVal-a.invested)>=0?"up":"down"}">${signed(a.currentVal-a.invested)}</td><td class="${cleanZero(a.booked)>=0?"up":"down"}">${signed(a.booked)}</td></tr>`).join("");
+      const schPerf=[...active].map((h)=>({...h,pct:h.invested>0?(h.gain/h.invested)*100:0}));
+      const renderPerf=(arr)=>arr.map((s)=>`<div class="top3-row"><span>${esc(s.scheme)}</span><strong class="${s.gain>=0?"up":"down"}">${signed(s.gain)} (${s.pct>=0?"+":""}${s.pct.toFixed(1)}%)</strong></div>`).join("")||`<div class="panel-sub">No schemes</div>`;
+      document.getElementById("bestPerfList").innerHTML=renderPerf([...schPerf].sort((a,b)=>b.pct-a.pct).slice(0,3));
+      document.getElementById("worstPerfList").innerHTML=renderPerf([...schPerf].sort((a,b)=>a.pct-b.pct).slice(0,3));
 
-      const schMap = new Map(); for (const h of active) { const k = normScheme(h.scheme); const s = schMap.get(k) || { scheme: h.scheme, amc: h.amc, units: 0, invested: 0, currentVal: 0, nav: h.nav }; s.units += h.units; s.invested += h.invested; s.currentVal += h.currentVal; s.nav = h.nav || s.nav; schMap.set(k, s); }
+      const nudges=[];
+      for(const h of active){
+        const pctH=h.invested>0?(h.gain/h.invested)*100:0;
+        if(h.buyCount>=6) nudges.push({cid:h.cid,tag:"SIP Step-Up",text:`${h.name}: ${h.buyCount} purchases in ${h.scheme}. Consider step-up SIP.`,msg:`Hi ${h.name}, your SIP discipline in ${h.scheme} is strong (${h.buyCount} instalments). Shall we review a step-up SIP? — Vignesh D (ARN-288927)\n\n${DISCLAIMER_TEXT}`});
+        if(h.ltcgVal>=25000 && pctH>=12) nudges.push({cid:h.cid,tag:"LTCG Harvest",text:`${h.name}: ${inr(h.ltcgVal)} >12M eligible (+${pctH.toFixed(1)}%).`,msg:`Hi ${h.name}, ${inr(h.ltcgVal)} in ${h.scheme} is >12M eligible (+${pctH.toFixed(1)}%). We can plan tax-aware profit booking. — Vignesh D (ARN-288927)\n\n${DISCLAIMER_TEXT}`});
+        if(pctH<=-8) nudges.push({cid:h.cid,tag:"Switch Review",text:`${h.name}: ${h.scheme} is ${pctH.toFixed(1)}%.`,msg:`Hi ${h.name}, quick review on ${h.scheme} (${pctH.toFixed(1)}%). — Vignesh D (ARN-288927)\n\n${DISCLAIMER_TEXT}`});
+      }
+      document.getElementById("alertsList").innerHTML = nudges.slice(0,12).map((n)=>`<div class="alert-item"><div><span class="pill pill-kfin">${n.tag}</span> <span style="font-size:12.5px;">${esc(n.text)}</span></div><div class="controls"><button class="btn btn-sm btn-wa" onclick="sendNudge('wa','${n.cid}',decodeURIComponent('${encodeURIComponent(n.msg)}'))">WA</button><button class="btn btn-sm btn-mail" onclick="sendNudge('mail','${n.cid}',decodeURIComponent('${encodeURIComponent(n.msg)}'))">Gmail</button></div></div>`).join("") || `<div class="panel-sub">No urgent nudges right now.</div>`;
+
+      const mmdd = new Date().toISOString().slice(5,10);
+      const bdays = state.clients.filter((c)=>String(c.dob||"").slice(5,10)===mmdd);
+      document.getElementById("wishesList").innerHTML = bdays.map((c)=>{
+        const msg=`Happy Birthday ${c.name}! Wishing you health, peace, and prosperity ahead. — Vignesh D, Universal Money Mart (ARN-288927)`;
+        return `<div class="alert-item"><div><strong>${esc(c.name)}</strong> <span class="panel-sub">(${esc(c.dob)})</span></div><div class="controls"><button class="btn btn-sm btn-wa" onclick="sendNudge('wa','${c.id}',decodeURIComponent('${encodeURIComponent(msg)}'))">WA Wish</button><button class="btn btn-sm btn-mail" onclick="sendNudge('mail','${c.id}',decodeURIComponent('${encodeURIComponent(msg)}'))">Gmail Wish</button></div></div>`;
+      }).join("") || `<div class="panel-sub">No client birthdays today (${mmdd}). Add DOB in clients table to enable daily wishes.</div>`;
+
+      document.getElementById("holdingsBody").innerHTML = active.map((h)=>`<tr><td>${esc(h.name)}</td><td><span class="pill ${h.feed==="KARVY"?"pill-kfin":"pill-cams"}">${h.feed}</span></td><td>${esc(h.amc)}</td><td>${esc(h.folio)}</td><td>${esc(h.scheme)}</td><td>${h.units.toFixed(3)}</td><td>₹${h.avgNav.toFixed(2)}</td><td>₹${h.nav.toFixed(2)}</td><td>${inr(h.invested)}</td><td>${inr(h.currentVal)}</td><td class="${h.ltcgVal>0?"up":""}">${inr(h.ltcgVal)}</td><td class="${cleanZero(h.gain)>=0?"up":"down"}">${signed(h.gain)}</td><td class="${cleanZero(h.booked)>=0?"up":"down"}">${signed(h.booked)}</td></tr>`).join("") || `<tr><td colspan="13" style="text-align:center;color:var(--muted);">No active holdings</td></tr>`;
+
+      const feedF = document.getElementById("txnFeedFilter").value, typeF = document.getElementById("txnTypeFilter").value;
+      const txnRows = [...valid].filter((r)=>(feedF==="ALL"||r._feed===feedF)&&(typeF==="ALL"||r._type.includes(typeF))).sort((a,b)=>b._iso.localeCompare(a._iso));
+      document.getElementById("txnMeta").textContent = `${txnRows.length} combined transactions`;
+      document.getElementById("txnBody").innerHTML = txnRows.slice(0,500).map((o)=>`<tr><td>${fmtDate(o._iso)}</td><td><span class="pill ${o._feed==="KARVY"?"pill-kfin":"pill-cams"}">${o._feed}</span></td><td>${esc(o._type)}</td><td>${esc(o._name)}</td><td>${esc(o._pan)}</td><td>${esc(o._folio)}</td><td>${esc(o._scheme)}</td><td>${o._units.toFixed(3)}</td><td>${inr(o._amt)}</td></tr>`).join("");
+
+      document.getElementById("clientsBody").innerHTML = clientList.map((cl)=>`<tr><td><strong>${esc(cl.name)}</strong></td><td>${esc(cl.pan||"-")}</td><td>${esc(cl.email||"-")}</td><td>${esc(cl.dob||"-")}</td><td>${cl.schemes}</td><td>${inr(cl.invested)}</td><td>${inr(cl.currentVal)}</td><td class="${cleanZero(cl.currentVal-cl.invested)>=0?"up":"down"}">${signed(cl.currentVal-cl.invested)}</td><td class="${cleanZero(cl.booked)>=0?"up":"down"}">${signed(cl.booked)}</td><td class="controls"><button class="btn btn-sm" onclick="downloadPdfForClient('${cl.cid}')">PDF</button><button class="btn btn-sm btn-wa" onclick="sendNudge('wa','${cl.cid}',decodeURIComponent('${encodeURIComponent(`Hi ${cl.name}, Invested ${inr(cl.invested)} | Current ${inr(cl.currentVal)} | Gain ${signed(cl.currentVal-cl.invested)} — ${DISCLAIMER_TEXT}`)}'))">WA</button><button class="btn btn-sm btn-mail" onclick="sendNudge('mail','${cl.cid}',decodeURIComponent('${encodeURIComponent(`Hi ${cl.name}, Invested ${inr(cl.invested)} | Current ${inr(cl.currentVal)} | Gain ${signed(cl.currentVal-cl.invested)} — ${DISCLAIMER_TEXT}`)}'))">Gmail</button></td></tr>`).join("");
+      document.getElementById("amcBody").innerHTML = amcList.map((a)=>`<tr><td><strong>${esc(a.amc)}</strong></td><td>${a.folios}</td><td>${inr(a.invested)}</td><td>${inr(a.currentVal)}</td><td class="${cleanZero(a.currentVal-a.invested)>=0?"up":"down"}">${signed(a.currentVal-a.invested)}</td><td class="${cleanZero(a.booked)>=0?"up":"down"}">${signed(a.booked)}</td></tr>`).join("");
+
+      const schMap=new Map(); for(const h of active){ const k=normScheme(h.scheme); const s=schMap.get(k)||{scheme:h.scheme,amc:h.amc,units:0,invested:0,currentVal:0,nav:h.nav}; s.units+=h.units; s.invested+=h.invested; s.currentVal+=h.currentVal; s.nav=h.nav||s.nav; schMap.set(k,s); }
       document.getElementById("schemesBody").innerHTML = [...schMap.values()].sort((a,b)=>b.invested-a.invested).map((s)=>`<tr><td>${esc(s.scheme)}</td><td>${esc(s.amc)}</td><td>${s.units.toFixed(3)}</td><td>₹${(s.units>0?s.invested/s.units:0).toFixed(2)}</td><td>₹${s.nav.toFixed(2)}</td><td>${inr(s.invested)}</td><td>${inr(s.currentVal)}</td><td class="${cleanZero(s.currentVal-s.invested)>=0?"up":"down"}">${signed(s.currentVal-s.invested)}</td></tr>`).join("");
 
-      const fySel = document.getElementById("fyFilter"), prevFy = fySel.value || "ALL", fys = [...new Set(capGains.map((g)=>g.fy))].sort().reverse();
-      fySel.innerHTML = '<option value="ALL">All Financial Years</option>' + fys.map((f)=>`<option value="${f}">${f}</option>`).join(""); fySel.value = fys.includes(prevFy) ? prevFy : "ALL"; renderCapitalGains();
+      const fySel=document.getElementById("fyFilter"), prevFy=fySel.value||"ALL", fys=[...new Set(capGains.map((g)=>g.fy))].sort().reverse();
+      fySel.innerHTML='<option value="ALL">All Financial Years</option>'+fys.map((f)=>`<option value="${f}">${f}</option>`).join(""); fySel.value=fys.includes(prevFy)?prevFy:"ALL";
+      const cgRows=capGains.filter((g)=>fySel.value==="ALL"||g.fy===fySel.value);
+      const cgTot=cgRows.reduce((s,g)=>s+g.gain,0);
+      document.getElementById("cgTotal").textContent=signed(cgTot); document.getElementById("cgStcg").textContent=signed(cgRows.filter((g)=>g.term==="STCG").reduce((s,g)=>s+g.gain,0)); document.getElementById("cgLtcg").textContent=signed(cgRows.filter((g)=>g.term==="LTCG").reduce((s,g)=>s+g.gain,0));
+      document.getElementById("cgBody").innerHTML=[...cgRows].reverse().map((g)=>`<tr><td>${g.fy}</td><td>${fmtDate(g.sellIso)}</td><td>${esc(g.name)}</td><td>${esc(g.scheme)}</td><td>${esc(g.folio)}</td><td>${g.units.toFixed(3)}</td><td>${fmtDate(g.buyIso)}</td><td>${g.days}d</td><td><span class="pill ${g.term==="LTCG"?"pill-ltcg":"pill-stcg"}">${g.term}</span></td><td>${inr(g.buyVal)}</td><td>${inr(g.sellVal)}</td><td class="${cleanZero(g.gain)>=0?"up":"down"}">${signed(g.gain)}</td></tr>`).join("")||`<tr><td colspan="12" style="text-align:center;color:var(--muted);">No realised redemptions</td></tr>`;
 
-      document.getElementById("exitedBody").innerHTML = exited.map((h)=>`<tr><td>${esc(h.name)}</td><td>${h.feed}</td><td>${esc(h.folio)}</td><td>${esc(h.scheme)}</td><td class="${cleanZero(h.booked)>=0?"up":"down"}">${signed(h.booked)}</td><td>${fmtDate(h.lastIso)}</td></tr>`).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No exited folios</td></tr>`;
-      const renderFeed = (id, metaId, arr) => { document.getElementById(metaId).textContent = `${arr.length} valid orders`; document.getElementById(id).innerHTML = [...arr].reverse().slice(0,400).map((o)=>`<tr><td>${fmtDate(o._iso)}</td><td>${esc(o._type)}</td><td>${esc(o._pan)}</td><td>${esc(o._folio)}</td><td>${esc(o._scheme)}</td><td>${o._units.toFixed(3)}</td><td>${inr(o._amt)}</td></tr>`).join(""); };
-      renderFeed("camsBody","camsMeta",camsRows); renderFeed("karvyBody","karvyMeta",karvyRows);
-      document.getElementById("rejMeta").textContent = `${rejected.length} excluded rows`; document.getElementById("rejBody").innerHTML = rejected.slice(0,300).map((o)=>`<tr><td>${fmtDate(o._iso)}</td><td>${o._feed}</td><td>${esc(o._type)}</td><td>${esc(o._folio)}</td><td>${esc(o._scheme)}</td><td>${inr(o._amt)}</td><td>${esc(o._reason)}</td></tr>`).join("");
-    }
-
-    function getClientHoldings(cid) {
-      const cMap = new Map(state.clients.map((c) => [String(c.id), c])), c = cid ? cMap.get(String(cid)) : null;
-      const rows = state.orders.filter((o)=>!cid || String(o.client_id)===String(cid)).map((o)=>{ const co = cMap.get(String(o.client_id))||{}, amfi = resolveAmfi(o); return { ...o, _iso: parseIso(o.order_date), _feed: detectFeed(o), _type: String(o.type||"").toUpperCase(), _pan: String(o.pan||co.pan||"-"), _email: String(o.email||co.email||"").trim(), _folio: String(o.folio_no||"-").trim(), _scheme: amfi.name, _units: Number(o.units||0), _amt: Number(o.amount||0), _name: co.name || String(o.client_id) }; }).filter((r)=>!rejectReason(r));
-      const { folios } = runFifo(rows);
-      const active = folios.filter((h)=>h.units>0.5 && h.invested>5);
-      const clientEmail = (c && c.email) ? String(c.email).trim() : (active.find((h)=>h.email)?.email || "");
-      return { c: c ? { ...c, email: clientEmail } : null, active, exited: folios.filter((h)=>!(h.units>0.5 && h.invested>5)) };
+      document.getElementById("exitedBody").innerHTML = exited.map((h)=>`<tr><td>${esc(h.name)}</td><td>${h.feed}</td><td>${esc(h.folio)}</td><td>${esc(h.scheme)}</td><td class="${cleanZero(h.booked)>=0?"up":"down"}">${signed(h.booked)}</td><td>${fmtDate(h.lastIso)}</td></tr>`).join("")||`<tr><td colspan="6" style="text-align:center;color:var(--muted);">No exited folios</td></tr>`;
+      document.getElementById("rejMeta").textContent=`${rejected.length} excluded rows`;
+      document.getElementById("rejBody").innerHTML = rejected.slice(0,300).map((o)=>`<tr><td>${fmtDate(o._iso)}</td><td>${o._feed}</td><td>${esc(o._type)}</td><td>${esc(o._folio)}</td><td>${esc(o._scheme)}</td><td>${inr(o._amt)}</td><td>${esc(o._reason)}</td></tr>`).join("");
     }
 
-    async function downloadPdfForClient(cid) {
-      if (!state.navLoaded || !state.amfiNavDate) {
-        const ok = confirm("AMFI NAV date not verified yet. Download PDF using current CRM valuations anyway?");
-        if (!ok) return;
-      }
-      const { c, active, exited } = getClientHoldings(cid);
-      const invested = active.reduce((s,h)=>s+h.invested,0), currentVal = active.reduce((s,h)=>s+h.currentVal,0), gain = currentVal - invested, pct = invested>0?(gain/invested)*100:0, booked = [...active,...exited].reduce((s,h)=>s+h.booked,0);
-      const label = c ? `${c.name} (${c.pan||"-"})` : "All Clients";
-      const fileName = `UMM-Statement-${(c?.name||"All-Clients").replace(/[^a-zA-Z0-9]+/g,"-")}.pdf`;
-      const numFmt = (n) => { const v = cleanZero(n); return (v<0?"-":"") + Math.abs(v).toLocaleString("en-IN",{maximumFractionDigits:0}); };
-      const signedNum = (n) => { const v = cleanZero(n); return (v>=0?"+":"-") + Math.abs(v).toLocaleString("en-IN",{maximumFractionDigits:0}); };
-      const jsPdfCtor = window.jspdf && window.jspdf.jsPDF;
-      if (!jsPdfCtor) return;
-      const doc = new jsPdfCtor({ orientation: "portrait", unit: "mm", format: "a4" });
-      doc.setFillColor(11,17,32); doc.rect(0,0,210,35,"F"); doc.setFillColor(245,166,35); doc.rect(0,35,210,1.8,"F");
-      doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(20); doc.text("Universal Money Mart",14,15);
-      doc.setFont("helvetica","normal"); doc.setFontSize(8.8); doc.setTextColor(203,213,225); doc.text("AMFI Registered MFD · ARN-288927 (Registered: Vignesh D)",14,22);
-      doc.setFont("helvetica","bold"); doc.setTextColor(252,211,77); doc.text(`Client: ${label}`,14,29.5);
-      doc.setFont("helvetica","normal"); doc.setTextColor(226,232,240); doc.text(`NAV Date: ${state.amfiNavDate||"Indicative"}  |  Report: ${new Date().toLocaleDateString("en-IN")}`,196,29.5,{align:"right"});
-      doc.autoTable({
-        startY: 43,
-        head: [["TOTAL INVESTED (Rs.)","CURRENT VALUE (Rs.)","UNREALISED GAIN (Rs.)","BOOKED P&L (Rs.)"]],
-        body: [[numFmt(invested), numFmt(currentVal), `${signedNum(gain)} (${cleanZero(pct)>=0?"+":""}${cleanZero(pct).toFixed(2)}%)`, signedNum(booked)]],
-        theme: "grid", styles: { fontSize: 10.5, fontStyle: "bold", halign: "center", cellPadding: 4, textColor: [15,23,42] },
-        headStyles: { fillColor: [15,118,110], textColor: [255,255,255], fontSize: 7.8, fontStyle: "bold", halign: "center" },
-        didParseCell: (d) => {
-          if (d.section==="body" && d.column.index===2) d.cell.styles.textColor = cleanZero(gain)>=0?[21,128,61]:[185,28,28];
-          if (d.section==="body" && d.column.index===3) d.cell.styles.textColor = cleanZero(booked)>=0?[21,128,61]:[185,28,28];
-        }
-      });
-      doc.autoTable({
-        startY: (doc.lastAutoTable?.finalY||66)+7,
-        head: [["Feed","Folio","Scheme","Units","Avg NAV","Curr NAV","Invested","Current","Gain / Loss"]],
-        body: active.length ? active.map((h)=>[h.feed,h.folio,h.scheme,h.units.toFixed(3),h.avgNav.toFixed(2),h.nav.toFixed(2),numFmt(h.invested),numFmt(h.currentVal),signedNum(h.gain)]) : [["-","-","No active holdings","-","-","-","-","-","-"]],
-        foot: active.length ? [["","","TOTAL","","","",numFmt(invested),numFmt(currentVal),signedNum(gain)]] : undefined,
-        theme: "striped", styles: { fontSize: 8.2, cellPadding: 2.8, textColor: [15,23,42], valign: "middle" },
-        headStyles: { fillColor: [11,17,32], textColor: [255,255,255], fontStyle: "bold", fontSize: 8 },
-        footStyles: { fillColor: [241,245,249], textColor: [15,23,42], fontStyle: "bold", fontSize: 8.5, lineWidth: 0.2, lineColor: [203,213,225] },
-        columnStyles: { 2:{cellWidth:56,fontStyle:"bold"}, 3:{halign:"right"}, 4:{halign:"right"}, 5:{halign:"right"}, 6:{halign:"right",fontStyle:"bold"}, 7:{halign:"right",fontStyle:"bold"}, 8:{halign:"right",fontStyle:"bold"} },
-        didParseCell: (d) => {
-          if ((d.section==="body" || d.section==="foot") && d.column.index===8) {
-            const raw = String(d.cell.raw||"");
-            if (raw.startsWith("+")) d.cell.styles.textColor = [21,128,61];
-            else if (raw.startsWith("-")) d.cell.styles.textColor = [185,28,28];
-          }
-          if (d.section==="foot" && d.column.index>=6) d.cell.styles.halign = "right";
-        }
-      });
-      let y = (doc.lastAutoTable?.finalY||120)+10; if (y>260){doc.addPage();y=20;}
-      doc.setFillColor(240,253,250); doc.rect(14,y-4,182,11,"F");
-      doc.setFont("helvetica","italic"); doc.setFontSize(8.8); doc.setTextColor(19,78,74); doc.text(`"${QUOTES[0]}"`,18,y+3,{maxWidth:174});
-      doc.setFont("helvetica","normal"); doc.setFontSize(7.6); doc.setTextColor(100,116,139); doc.text(`Note: Amounts in INR (Rs.). Disclaimer: ${DISCLAIMER_TEXT}`,14,y+14,{maxWidth:182});
-      doc.save(fileName);
+    async function downloadPdfForClient(cid){
+      const cMap=new Map(state.clients.map((c)=>[String(c.id),c])), c=cid?cMap.get(String(cid)):null;
+      const rows=state.orders.filter((o)=>!cid||String(o.client_id)===String(cid)).map((o)=>{const co=cMap.get(String(o.client_id))||{},amfi=resolveAmfi(o);return{...o,_iso:parseIso(o.order_date),_feed:detectFeed(o),_type:String(o.type||"").toUpperCase(),_pan:String(o.pan||co.pan||"-"),_email:String(o.email||co.email||"").trim(),_dob:String(co.dob||"").trim(),_folio:String(o.folio_no||"-").trim(),_scheme:amfi.name,_units:Number(o.units||0),_amt:Number(o.amount||0),_name:co.name||String(o.client_id)};}).filter((r)=>!rejectReason(r));
+      const {folios}=runFifo(rows), active=folios.filter((h)=>h.units>0.5&&h.invested>5), exited=folios.filter((h)=>!(h.units>0.5&&h.invested>5));
+      const invested=active.reduce((s,h)=>s+h.invested,0), currentVal=active.reduce((s,h)=>s+h.currentVal,0), ltcgTotal=active.reduce((s,h)=>s+h.ltcgVal,0), gain=currentVal-invested, booked=[...active,...exited].reduce((s,h)=>s+h.booked,0);
+      const label = c ? `${c.name} (${c.pan || "-"})` : "All Clients";
+      const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+      const numFmt=(n)=>(cleanZero(n)<0?"-":"")+Math.abs(cleanZero(n)).toLocaleString("en-IN",{maximumFractionDigits:0}), signedNum=(n)=>(cleanZero(n)>=0?"+":"-")+Math.abs(cleanZero(n)).toLocaleString("en-IN",{maximumFractionDigits:0});
+      const jsPdfCtor=window.jspdf&&window.jspdf.jsPDF; if(!jsPdfCtor) return;
+      const doc=new jsPdfCtor({orientation:"portrait",unit:"mm",format:"a4"});
+      doc.setFillColor(11,17,32); doc.rect(0,0,210,36,"F"); doc.setFillColor(245,166,35); doc.rect(0,36,210,1.8,"F");
+      doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(19); doc.text("Universal Money Mart",14,15);
+      doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(203,213,225); doc.text("AMFI Registered MFD · ARN-288927 (Registered: Vignesh D)",14,22);
+      doc.setFont("helvetica","bold"); doc.setTextColor(252,211,77); doc.text(`Client: ${label}`,14,30);
+      doc.setFont("helvetica","normal"); doc.setTextColor(226,232,240); doc.text(`NAV Date: ${state.amfiNavDate||"Indicative"} | Date: ${new Date().toLocaleDateString("en-IN")}`,196,30,{align:"right"});
+      doc.autoTable({startY:44,head:[["INVESTED (Rs.)","CURRENT (Rs.)","GAIN (Rs.)","BOOKED P&L (Rs.)"]],body:[[numFmt(invested),numFmt(currentVal),signedNum(gain),signedNum(booked)]],theme:"grid",headStyles:{fillColor:[15,118,110],textColor:[255,255,255]}});
+      doc.autoTable({startY:(doc.lastAutoTable?.finalY||64)+6,head:[["Feed","Folio","Scheme","Units","Avg NAV","Curr NAV","Invested","Current",">12M LTCG","Gain"]],body:active.map((h)=>[h.feed,h.folio,h.scheme,h.units.toFixed(3),h.avgNav.toFixed(2),h.nav.toFixed(2),numFmt(h.invested),numFmt(h.currentVal),numFmt(h.ltcgVal),signedNum(h.gain)]),foot:[["","","TOTAL","","","",numFmt(invested),numFmt(currentVal),numFmt(ltcgTotal),signedNum(gain)]],theme:"striped",headStyles:{fillColor:[11,17,32],textColor:[255,255,255]},footStyles:{fillColor:[241,245,249],textColor:[15,23,42],fontStyle:"bold"}});
+      let y = (doc.lastAutoTable?.finalY || 120) + 10; if (y > 260) { doc.addPage(); y = 20; }
+      doc.setFont("helvetica","italic"); doc.setFontSize(8.8); doc.setTextColor(19,78,74); doc.text(`"${quote}"`,14,y,{maxWidth:182});
+      doc.setFont("helvetica","normal"); doc.setFontSize(7.6); doc.setTextColor(100,116,139); doc.text(`Disclaimer: ${DISCLAIMER_TEXT}`,14,y+12,{maxWidth:182});
+      doc.save(`UMM-Statement-${(c?.name||"All-Clients").replace(/[^a-zA-Z0-9]+/g,"-")}.pdf`);
     }
-
-    // Dedicated Capital Gains Statement PDF (FY / All-Time)
-    function downloadCapitalGainsPdf() {
-      if (!state.computed) return;
-      const fy = document.getElementById("fyFilter").value || "ALL";
-      const rows = state.computed.capGains.filter((g) => fy === "ALL" || g.fy === fy);
-      const clientObj = state.computed.curCid ? state.computed.cMap.get(String(state.computed.curCid)) : null;
-      const label = clientObj ? `${clientObj.name} (${clientObj.pan || "-"})` : "All Clients";
-      const total = rows.reduce((s,g) => s + g.gain, 0);
-      const stcg = rows.filter((g) => g.term === "STCG").reduce((s,g) => s + g.gain, 0);
-      const ltcg = rows.filter((g) => g.term === "LTCG").reduce((s,g) => s + g.gain, 0);
-      const numFmt = (n) => { const v = cleanZero(n); return (v<0?"-":"") + Math.abs(v).toLocaleString("en-IN",{maximumFractionDigits:0}); };
-      const signedNum = (n) => { const v = cleanZero(n); return (v>=0?"+":"-") + Math.abs(v).toLocaleString("en-IN",{maximumFractionDigits:0}); };
-      const jsPdfCtor = window.jspdf && window.jspdf.jsPDF;
-      if (!jsPdfCtor) return;
-      const doc = new jsPdfCtor({ orientation: "landscape", unit: "mm", format: "a4" });
-      doc.setFillColor(11,17,32); doc.rect(0,0,297,30,"F"); doc.setFillColor(245,166,35); doc.rect(0,30,297,1.6,"F");
-      doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(18); doc.text("Universal Money Mart · Capital Gains Statement (FIFO)",14,13);
-      doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(252,211,77); doc.text(`Client: ${label}  |  Period: ${fy === "ALL" ? "All Financial Years" : fy}`,14,22);
-      doc.setTextColor(226,232,240); doc.text(`Generated: ${new Date().toLocaleDateString("en-IN")}`,283,22,{align:"right"});
-      doc.autoTable({
-        startY: 36,
-        head: [["TOTAL REALISED GAIN (Rs.)","SHORT-TERM (<=365d)","LONG-TERM (>365d)","TRANSACTIONS"]],
-        body: [[signedNum(total), signedNum(stcg), signedNum(ltcg), String(rows.length)]],
-        theme: "grid", styles: { fontSize: 10, fontStyle: "bold", halign: "center", cellPadding: 3.5 },
-        headStyles: { fillColor: [15,118,110], textColor: [255,255,255] }
-      });
-      doc.autoTable({
-        startY: (doc.lastAutoTable?.finalY || 54) + 6,
-        head: [["FY","Sell Date","Client","Scheme","Folio","Units","Buy Date","Days","Term","Buy Value","Sell Value","Gain / Loss"]],
-        body: rows.length ? rows.map((g)=>[g.fy,fmtDate(g.sellIso),g.name,g.scheme,g.folio,g.units.toFixed(3),fmtDate(g.buyIso),`${g.days}d`,g.term,numFmt(g.buyVal),numFmt(g.sellVal),signedNum(g.gain)]) : [["-","-","-","No realised redemptions / switches","-","-","-","-","-","-","-","-"]],
-        theme: "striped", styles: { fontSize: 7.5, cellPadding: 2.2 }, headStyles: { fillColor: [11,17,32], textColor: [255,255,255] },
-        didParseCell: (d) => {
-          if (d.section==="body" && d.column.index===11) {
-            const raw = String(d.cell.raw||"");
-            if (raw.startsWith("+")) d.cell.styles.textColor = [21,128,61];
-            else if (raw.startsWith("-")) d.cell.styles.textColor = [185,28,28];
-          }
-        }
-      });
-      let y = (doc.lastAutoTable?.finalY || 120) + 8; if (y > 192) { doc.addPage(); y = 16; }
-      doc.setFontSize(7.5); doc.setTextColor(100,116,139);
-      doc.text(`Note: FIFO estimate only. Please verify official RTA / CAS capital gains statement for ITR filing. ${DISCLAIMER_TEXT}`,14,y,{maxWidth:269});
-      doc.save(`UMM-CG-${(clientObj?.name||"All-Clients").replace(/[^a-zA-Z0-9]+/g,"-")}-${fy.replace(/\s+/g,"_")}.pdf`);
-    }
-
-    function buildClientText(cid) {
-      const { c, active, exited } = getClientHoldings(cid);
-      const invested = active.reduce((s,h)=>s+h.invested,0), currentVal = active.reduce((s,h)=>s+h.currentVal,0), gain = currentVal - invested, pct = invested>0?(gain/invested)*100:0, booked = [...active,...exited].reduce((s,h)=>s+h.booked,0);
-      return [`Hello ${c?c.name:"Client"},`, `Portfolio Summary — *Universal Money Mart* (ARN-288927, registered in the name of *Vignesh D*):`, `• Invested: ${inr(invested)}`, `• Current Value: ${inr(currentVal)}`, `• Current Gain: ${signed(gain)} (${cleanZero(pct)>=0?"+":""}${cleanZero(pct).toFixed(2)}%)`, `• Booked P&L (FIFO): ${signed(booked)}`, `• NAV Date: ${state.amfiNavDate||"Verified"}`, ``, `_Disclaimer: ${DISCLAIMER_TEXT}_`].join("\n");
-    }
-    function openGmailCompose(cid) {
-      if (!state.navLoaded || !state.amfiNavDate) {
-        alert("Gmail blocked: Live AMFI NAV is not verified yet. Click 'Sync AMFI NAV' first.");
-        return;
-      }
-      const { c } = getClientHoldings(cid);
-      const to = (c && c.email) ? c.email.trim() : "";
-      const subject = `Universal Money Mart · Portfolio Statement (${c ? c.name : "All Clients"}) — NAV ${state.amfiNavDate}`;
-      const body = buildClientText(cid);
-      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, "_blank", "noopener");
-    }
-    window.clientAction = async (cid, type) => {
-      if (type==="pdf") return downloadPdfForClient(cid);
-      if (type==="wa") return window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(buildClientText(cid))}`,"_blank","noopener");
-      if (type==="mail") return openGmailCompose(cid);
-    };
 
     function buildNewClientMsg() {
       const name = document.getElementById("ncName").value.trim() || "there", src = document.getElementById("ncSource").value, stage = document.getElementById("ncStage").value, formUrl = document.getElementById("ncFormUrl").value.trim();
       const idLine = "I am *Vignesh D*, AMFI Registered Mutual Fund Distributor (*ARN-288927*), operating under trade name *Universal Money Mart*.";
       if (stage==="intro") return `Hello ${name},\nThank you for reaching out via ${src}. ${idLine}\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
-      if (stage==="existing_kyc") return `Hello ${name},\n${idLine}\nKYC already verified — please share PAN, Bank proof & Nominee details.\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
-      return `Hello ${name},\n${idLine}\nNew KYC Checklist (16 items).\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
+      if (stage==="existing_kyc") return `Hello ${name},\n${idLine}\nKYC already verified — please share:\n1. PAN Card\n2. Cancelled Cheque / Bank Statement / Passbook front page\n3. Mobile & Email\n4. Nominee details\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
+      return `Hello ${name},\n${idLine}\nNew KYC Checklist (16 items):\n1. Masked Aadhaar (self-attested) 2. PAN 3. Photo 4. Cheque/Bank proof 5. Phone 6. Mother's name 7. Email 8. Nominee name 9. Relationship 10. Occupation 11. Income 12. Place of birth 13. Nominee PAN 14. Nominee DOB 15. Nominee mobile 16. Nominee email\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
     }
     const modal = document.getElementById("newClientModal"), refreshNc = () => { document.getElementById("ncPreview").value = buildNewClientMsg(); };
     document.getElementById("newClientBtn").addEventListener("click", () => { refreshNc(); modal.classList.add("open"); });
@@ -746,16 +515,27 @@
     ["ncName","ncSource","ncStage","ncFormUrl"].forEach((id) => document.getElementById(id).addEventListener("input", refreshNc));
     document.getElementById("ncCopyBtn").addEventListener("click", async () => { await navigator.clipboard.writeText(document.getElementById("ncPreview").value); alert("Copied!"); });
     document.getElementById("ncSendBtn").addEventListener("click", () => { const p = document.getElementById("ncPhone").value.replace(/\D/g,"")||WHATSAPP_NO; window.open(`https://wa.me/${p}?text=${encodeURIComponent(document.getElementById("ncPreview").value)}`,"_blank","noopener"); });
-    document.getElementById("pdfBtn").addEventListener("click", () => downloadPdfForClient(state.selectedCid));
-    document.getElementById("cgPdfBtn").addEventListener("click", downloadCapitalGainsPdf);
-    document.getElementById("waBtn").addEventListener("click", () => window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(buildClientText(state.selectedCid))}`,"_blank","noopener"));
-    document.getElementById("mailBtn").addEventListener("click", () => openGmailCompose(state.selectedCid));
-    document.getElementById("amfiBtn").addEventListener("click", syncAmfiNav);
-    document.getElementById("clientFilter").addEventListener("change", (e) => { state.selectedCid = e.target.value; render(); });
-    document.getElementById("fyFilter").addEventListener("change", renderCapitalGains);
-    document.getElementById("searchBox").addEventListener("input", render);
-    document.getElementById("syncBtn").addEventListener("click", syncFeeds);
 
+    document.getElementById("cgPdfBtn").addEventListener("click",()=>{
+      if(!state.computed) return;
+      const fy=document.getElementById("fyFilter").value||"ALL", rows=state.computed.capGains.filter((g)=>fy==="ALL"||g.fy===fy);
+      const jsPdfCtor=window.jspdf&&window.jspdf.jsPDF; if(!jsPdfCtor) return;
+      const doc=new jsPdfCtor({orientation:"landscape",unit:"mm",format:"a4"});
+      doc.setFillColor(11,17,32); doc.rect(0,0,297,26,"F"); doc.setTextColor(255,255,255); doc.setFontSize(16); doc.text(`Universal Money Mart · Capital Gains (${fy})`,14,16);
+      doc.autoTable({startY:34,head:[["FY","Sell Date","Client","Scheme","Units","Buy Date","Days","Term","Buy Val","Sell Val","Gain"]],body:rows.map((g)=>[g.fy,fmtDate(g.sellIso),g.name,g.scheme,g.units.toFixed(3),fmtDate(g.buyIso),`${g.days}d`,g.term,Math.round(g.buyVal),Math.round(g.sellVal),Math.round(g.gain)])});
+      doc.save(`UMM-CG-${fy.replace(/\s+/g,"_")}.pdf`);
+    });
+
+    document.getElementById("pdfBtn").addEventListener("click",()=>downloadPdfForClient(state.selectedCid));
+    document.getElementById("waBtn").addEventListener("click",()=>window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(DISCLAIMER_TEXT)}`,"_blank","noopener"));
+    document.getElementById("mailBtn").addEventListener("click",()=>{ const c=state.clients.find((x)=>String(x.id)===String(state.selectedCid)); window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(c?.email||"")}&su=${encodeURIComponent("Universal Money Mart Statement")}&body=${encodeURIComponent(DISCLAIMER_TEXT)}`,"_blank","noopener"); });
+    document.getElementById("amfiBtn").addEventListener("click",syncAmfiNav);
+    document.getElementById("syncBtn").addEventListener("click",syncFeeds);
+    document.getElementById("clientFilter").addEventListener("change",(e)=>{state.selectedCid=e.target.value;render();});
+    document.getElementById("searchBox").addEventListener("input",render);
+    document.getElementById("txnFeedFilter").addEventListener("change",render);
+    document.getElementById("txnTypeFilter").addEventListener("change",render);
+    document.getElementById("fyFilter").addEventListener("change",render);
     initSortableTables();
   </script>
 </body>
