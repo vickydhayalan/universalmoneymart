@@ -13,7 +13,6 @@
       --bg: #070c16;
       --surface: #0d1526;
       --surface-2: #132038;
-      --surface-3: #192947;
       --text: #f8fafc;
       --muted: #94a3b8;
       --line: rgba(148, 163, 184, 0.14);
@@ -40,7 +39,6 @@
       min-height: 100vh;
     }
 
-    /* Passcode Lock */
     #lockScreen {
       position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center;
       padding: 24px; background: rgba(5, 9, 18, 0.96); backdrop-filter: blur(14px);
@@ -63,7 +61,6 @@
     }
     .pin:focus { border-color: var(--gold); }
 
-    /* App Shell */
     #appShell { display: none; min-height: 100vh; flex-direction: column; }
     .topbar {
       position: sticky; top: 0; z-index: 30; backdrop-filter: blur(16px);
@@ -213,7 +210,7 @@
         <div class="card meta">
           <div><strong>CAMS:</strong> IMAP / CSV Sync</div>
           <div><strong>Karvy:</strong> MFSD201 Sync</div>
-          <div><strong>Engine:</strong> Folio-Keyed FIFO</div>
+          <div><strong>Engine:</strong> Guarded FIFO</div>
           <div><strong>Dates:</strong> DD-MM-YYYY</div>
           <div id="syncNote" style="margin-top:6px;">Status: Ready</div>
         </div>
@@ -237,9 +234,9 @@
             <div class="kpi-sub">Market Value − FIFO Cost</div>
           </div>
           <div class="card kpi">
-            <div class="kpi-label">Realized P&amp;L (FIFO)</div>
+            <div class="kpi-label">Verified Realized P&amp;L</div>
             <div class="kpi-val" id="kReal">₹0</div>
-            <div class="kpi-sub" id="kExitedCount">0 exited folios</div>
+            <div class="kpi-sub" id="kUntracked">Untracked exits: ₹0</div>
           </div>
         </section>
 
@@ -260,7 +257,7 @@
               <thead>
                 <tr>
                   <th>Client</th><th>PAN</th><th>Active</th><th>FIFO Cost</th>
-                  <th>Realized P&amp;L</th><th>Audit</th><th>Latest</th><th>Statement</th>
+                  <th>Verified P&amp;L</th><th>Untracked Exit</th><th>Audit</th><th>Latest</th><th>Statement</th>
                 </tr>
               </thead>
               <tbody id="clientsBody"></tbody>
@@ -281,7 +278,7 @@
               <thead>
                 <tr>
                   <th>Client</th><th>Folio</th><th>Scheme</th><th>Source</th>
-                  <th>Units</th><th>FIFO Cost</th><th>Realized</th><th>Flag</th>
+                  <th>Units</th><th>FIFO Cost</th><th>Verified P&amp;L</th><th>Flag</th>
                 </tr>
               </thead>
               <tbody id="holdingsBody"></tbody>
@@ -299,7 +296,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Client</th><th>Folio</th><th>Scheme</th><th>Source</th><th>Realized P&amp;L</th><th>Last Date</th></tr>
+                <tr><th>Client</th><th>Folio</th><th>Scheme</th><th>Source</th><th>Verified P&amp;L</th><th>Untracked Exit</th><th>Last Date</th></tr>
               </thead>
               <tbody id="exitedBody"></tbody>
             </table>
@@ -333,7 +330,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Client</th><th>Folio</th><th>Scheme</th><th>Flag</th><th>Units</th><th>Realized</th></tr>
+                <tr><th>Client</th><th>Folio</th><th>Scheme</th><th>Flag</th><th>Units</th><th>Untracked Exit</th></tr>
               </thead>
               <tbody id="auditBody"></tbody>
             </table>
@@ -500,8 +497,8 @@
         if (!fMap.has(key)) {
           fMap.set(key, {
             cid: String(o.client_id), name: o._name, pan: o._pan, folio: o._folio,
-            scheme: o._scheme, src: o._src, lots: [], realized: 0, flags: new Set(),
-            lastNav: Number(o.nav || 0), lastIso: o._iso
+            scheme: o._scheme, src: o._src, lots: [], realized: 0, untrackedSell: 0,
+            flags: new Set(), lastNav: Number(o.nav || 0), lastIso: o._iso
           });
         }
         const h = fMap.get(key);
@@ -515,15 +512,23 @@
         } else if (o._type.includes("REDEMPTION") || o._type.includes("SWITCH_OUT")) {
           let rem = o._units;
           const sellPrice = o._units > 0 ? o._amt / o._units : 0;
-          while (rem > 0.001 && h.lots.length) {
-            const lot = h.lots[0];
-            const take = Math.min(lot.units, rem);
-            h.realized += take * (sellPrice - lot.cpu);
-            lot.units -= take;
-            rem -= take;
-            if (lot.units <= 0.001) h.lots.shift();
+          if (!h.lots.length) {
+            h.flags.add("NO_BUY_LOT");
+            h.untrackedSell += o._amt;
+          } else {
+            while (rem > 0.001 && h.lots.length) {
+              const lot = h.lots[0];
+              const take = Math.min(lot.units, rem);
+              h.realized += take * (sellPrice - lot.cpu);
+              lot.units -= take;
+              rem -= take;
+              if (lot.units <= 0.001) h.lots.shift();
+            }
+            if (rem > 0.5) {
+              h.flags.add("PARTIAL_LOT");
+              h.untrackedSell += rem * sellPrice;
+            }
           }
-          if (rem > 0.5) h.flags.add("NO_BUY_LOT");
         }
       }
 
@@ -545,11 +550,13 @@
       const cExited = exited.filter((h) => h.cid === String(cid));
       const cost = cActive.reduce((s, h) => s + h.cost, 0);
       const real = [...cActive, ...cExited].reduce((s, h) => s + h.realized, 0);
+      const untracked = [...cActive, ...cExited].reduce((s, h) => s + h.untrackedSell, 0);
       const summary = [
         `Universal Money Mart (ARN-288927) · Statement`,
         `Client: ${c.name} (${c.pan || "-"})`,
         `Active Folios: ${cActive.length} | FIFO Cost: ${inr(cost)}`,
-        `Realized P&L (FIFO): ${signed(real)}`
+        `Verified Realized P&L: ${signed(real)}`,
+        `Untracked Exits: ${inr(untracked)}`
       ].join("\n");
 
       if (mode === "wa") return window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(summary)}`, "_blank", "noopener");
@@ -561,8 +568,8 @@
 
       document.getElementById("printSheet").innerHTML = `
         <h1>Universal Money Mart · Client Statement</h1>
-        <div class="meta">ARN-288927 · Client: <strong>${c.name}</strong> · PAN: <strong>${c.pan || "-"}</strong> · Active Cost: <strong>${inr(cost)}</strong> · Realized P&amp;L: <strong>${signed(real)}</strong></div>
-        <table><thead><tr><th>Folio</th><th>Scheme</th><th>Source</th><th>Units</th><th>FIFO Cost</th><th>Realized</th></tr></thead><tbody>${rows}</tbody></table>
+        <div class="meta">ARN-288927 · Client: <strong>${c.name}</strong> · PAN: <strong>${c.pan || "-"}</strong> · Active Cost: <strong>${inr(cost)}</strong> · Verified P&amp;L: <strong>${signed(real)}</strong> · Untracked Exits: <strong>${inr(untracked)}</strong></div>
+        <table><thead><tr><th>Folio</th><th>Scheme</th><th>Source</th><th>Units</th><th>FIFO Cost</th><th>Verified P&amp;L</th></tr></thead><tbody>${rows}</tbody></table>
       `;
       window.print();
     }
@@ -577,12 +584,13 @@
       const totalMarket = hasNav ? active.reduce((s, h) => s + (h.lastNav > 0 ? h.units * h.lastNav : h.cost), 0) : totalCost;
       const unreal = totalMarket - totalCost;
       const real = folios.reduce((s, h) => s + h.realized, 0);
+      const untrackedTotal = folios.reduce((s, h) => s + h.untrackedSell, 0);
 
       document.getElementById("kCost").textContent = inr(totalCost);
       document.getElementById("kMarket").textContent = inr(totalMarket);
       document.getElementById("kNavNote").textContent = hasNav ? "From latest order NAV" : "FIFO cost basis";
       document.getElementById("kActiveCount").textContent = `${active.length} active folios`;
-      document.getElementById("kExitedCount").textContent = `${exited.length} exited folios`;
+      document.getElementById("kUntracked").textContent = `Untracked exits: ${inr(untrackedTotal)}`;
 
       const uEl = document.getElementById("kUnreal");
       uEl.textContent = signed(unreal);
@@ -593,12 +601,13 @@
       rEl.className = "kpi-val " + (real >= 0 ? "pos" : "neg");
 
       const byClient = new Map();
-      for (const c of state.clients) byClient.set(String(c.id), { cid: String(c.id), name: c.name, pan: c.pan || "-", active: 0, cost: 0, realized: 0, flags: new Set(), latestIso: "" });
+      for (const c of state.clients) byClient.set(String(c.id), { cid: String(c.id), name: c.name, pan: c.pan || "-", active: 0, cost: 0, realized: 0, untracked: 0, flags: new Set(), latestIso: "" });
       for (const h of folios) {
-        if (!byClient.has(h.cid)) byClient.set(h.cid, { cid: h.cid, name: h.name, pan: h.pan, active: 0, cost: 0, realized: 0, flags: new Set(), latestIso: "" });
+        if (!byClient.has(h.cid)) byClient.set(h.cid, { cid: h.cid, name: h.name, pan: h.pan, active: 0, cost: 0, realized: 0, untracked: 0, flags: new Set(), latestIso: "" });
         const r = byClient.get(h.cid);
         if (h.units > 0.5 && h.cost > 5) { r.active += 1; r.cost += h.cost; }
         r.realized += h.realized;
+        r.untracked += h.untrackedSell;
         h.flags.forEach((f) => r.flags.add(f));
         if (h.lastIso > r.latestIso) r.latestIso = h.lastIso;
       }
@@ -610,7 +619,7 @@
           <td><a href="#" class="open-hold" data-cid="${r.cid}" style="color:var(--gold);text-decoration:none;font-weight:700;">${r.name}</a></td>
           <td>${r.pan}</td><td>${r.active}</td><td>${inr(r.cost)}</td>
           <td class="${r.realized >= 0 ? "pos" : "neg"}">${signed(r.realized)}</td>
-          <td>${flag}</td><td>${fmtDate(r.latestIso)}</td>
+          <td>${inr(r.untracked)}</td><td>${flag}</td><td>${fmtDate(r.latestIso)}</td>
           <td class="controls" style="gap:5px;">
             <button class="btn" data-act="pdf" data-cid="${r.cid}">PDF</button>
             <button class="btn btn-wa" data-act="wa" data-cid="${r.cid}">WA</button>
@@ -638,8 +647,8 @@
       ).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No active holdings</td></tr>`;
 
       document.getElementById("exitedBody").innerHTML = exited.map((h) =>
-        `<tr><td>${h.name}</td><td>${h.folio}</td><td>${h.scheme}</td><td><span class="chip">${h.src}</span></td><td class="${h.realized >= 0 ? "pos" : "neg"}">${signed(h.realized)}</td><td>${fmtDate(h.lastIso)}</td></tr>`
-      ).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No exited schemes</td></tr>`;
+        `<tr><td>${h.name}</td><td>${h.folio}</td><td>${h.scheme}</td><td><span class="chip">${h.src}</span></td><td class="${h.realized >= 0 ? "pos" : "neg"}">${signed(h.realized)}</td><td>${inr(h.untrackedSell)}</td><td>${fmtDate(h.lastIso)}</td></tr>`
+      ).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No exited schemes</td></tr>`;
 
       document.getElementById("ordersCount").textContent = `${orders.length} orders · ${dups} exact duplicates detected`;
       document.getElementById("ordersBody").innerHTML = [...orders].reverse().slice(0, 600).map((o) => {
@@ -648,9 +657,9 @@
       }).join("");
 
       const flagged = folios.filter((h) => h.flags.size > 0);
-      document.getElementById("auditSummary").textContent = `${flagged.length} flagged folios (missing initial buy history in CAMS/Karvy feed)`;
+      document.getElementById("auditSummary").textContent = `${flagged.length} flagged folios (missing buy history in CAMS/Karvy feed)`;
       document.getElementById("auditBody").innerHTML = flagged.map((h) =>
-        `<tr><td>${h.name}</td><td>${h.folio}</td><td>${h.scheme}</td><td><span class="chip chip-warn">${[...h.flags].join(",")}</span></td><td>${h.units.toFixed(3)}</td><td class="${h.realized >= 0 ? "pos" : "neg"}">${signed(h.realized)}</td></tr>`
+        `<tr><td>${h.name}</td><td>${h.folio}</td><td>${h.scheme}</td><td><span class="chip chip-warn">${[...h.flags].join(",")}</span></td><td>${h.units.toFixed(3)}</td><td>${inr(h.untrackedSell)}</td></tr>`
       ).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No audit flags</td></tr>`;
     }
 
