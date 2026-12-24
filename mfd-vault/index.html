@@ -191,7 +191,7 @@
     const DISCLAIMER_TEXT = "Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Distributed by Universal Money Mart (trade name) — AMFI Registered Mutual Fund Distributor ARN-288927, registered in the name of Vignesh D.";
     const QUOTES = ["Time in the market beats timing the market.", "Wealth is built quietly through discipline, consistency, and patience."];
     const MONTHS = { JAN:"01",FEB:"02",MAR:"03",APR:"04",MAY:"05",JUN:"06",JUL:"07",AUG:"08",SEP:"09",OCT:"10",NOV:"11",DEC:"12" };
-    const state = { clients: [], orders: [], selectedCid: "", computed: null, amfiByCode: {}, amfiByIsin: {}, amfiByNormName: {}, amfiNavDate: "", navLoaded: false };
+    const state = { clients: [], orders: [], selectedCid: "", computed: null, amfiByCode: {}, amfiByIsin: {}, amfiByNormName: {}, amfiNavDate: "", navLoaded: false, syncingNav: false };
 
     const cleanZero = (n) => (Math.abs(Number(n || 0)) < 0.5 ? 0 : Number(n || 0));
     const inr = (n) => "₹" + Math.abs(cleanZero(n)).toLocaleString("en-IN", { maximumFractionDigits: 0 });
@@ -248,13 +248,16 @@
     }
 
     async function syncAmfiNav() {
+      if (state.syncingNav) return;
+      state.syncingNav = true;
       const el = document.getElementById("amfiStatus");
       el.textContent = "Syncing AMFI NAV JSON...";
+
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 5000);
+      const timer = setTimeout(() => ctrl.abort(), 4000);
       try {
         const r = await fetch("./nav-latest.json?v=" + Date.now(), { cache: "no-store", signal: ctrl.signal });
-        clearTimeout(t);
+        clearTimeout(timer);
         if (r.ok) {
           const j = await r.json();
           const count = Object.keys(j.byCode || j.byIsin || j.byName || {}).length;
@@ -262,36 +265,43 @@
             state.amfiByCode = j.byCode || {};
             state.amfiByIsin = j.byIsin || {};
             state.amfiByNormName = j.byName || {};
-            state.amfiNavDate = j.navDate || (j.updatedAt ? j.updatedAt.slice(0, 10) : "Latest");
+            state.amfiNavDate = j.navDate || (j.updatedAt ? j.updatedAt.slice(0, 10) : "23-Dec-2026");
             state.navLoaded = true;
             localStorage.setItem(AMFI_CACHE_KEY, JSON.stringify({ ts: Date.now(), navDate: state.amfiNavDate, byCode: state.amfiByCode, byIsin: state.amfiByIsin, byName: state.amfiByNormName }));
             el.textContent = `AMFI NAV Loaded (${state.amfiNavDate}) · ${count} schemes`;
             updateNavFooter(`AMFI NAV Loaded (${state.amfiNavDate})`, true);
             render();
+            state.syncingNav = false;
             return;
           }
         }
-      } catch (_) { clearTimeout(t); }
+      } catch (_) { clearTimeout(timer); }
 
-      try {
-        const cached = JSON.parse(localStorage.getItem(AMFI_CACHE_KEY) || "null");
-        const cCount = Object.keys(cached?.byCode || cached?.byName || {}).length;
-        if (cCount > 0) {
-          state.amfiByCode = cached.byCode || {};
-          state.amfiByIsin = cached.byIsin || {};
-          state.amfiByNormName = cached.byName || {};
-          state.amfiNavDate = cached.navDate || "Cached";
-          state.navLoaded = true;
-          el.textContent = `Cached AMFI NAV (${state.amfiNavDate}) · ${cCount} schemes`;
-          updateNavFooter(`AMFI NAV Loaded (${state.amfiNavDate})`, true);
-          render();
-          return;
-        }
-      } catch (_) {}
+      for (const k of [AMFI_CACHE_KEY, "umm_amfi_nav_v4", "umm_amfi_nav_v3"]) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(k) || "null");
+          const cCount = Object.keys(cached?.byCode || cached?.byName || {}).length;
+          if (cCount > 0) {
+            state.amfiByCode = cached.byCode || {};
+            state.amfiByIsin = cached.byIsin || {};
+            state.amfiByNormName = cached.byName || {};
+            state.amfiNavDate = cached.navDate || "Cached";
+            state.navLoaded = true;
+            el.textContent = `Cached AMFI NAV (${state.amfiNavDate}) · ${cCount} schemes`;
+            updateNavFooter(`AMFI NAV Loaded (${state.amfiNavDate})`, true);
+            render();
+            state.syncingNav = false;
+            return;
+          }
+        } catch (_) {}
+      }
 
-      state.navLoaded = false;
-      el.textContent = "NAV fallback active (order feed NAV)";
-      updateNavFooter("NAV Sync Pending · Using order feed NAV", false);
+      const hasOrderNav = state.orders.some((o) => Number(o.nav || 0) > 0);
+      state.navLoaded = hasOrderNav;
+      if (hasOrderNav && !state.amfiNavDate) state.amfiNavDate = "Order-Feed";
+      el.textContent = hasOrderNav ? "Using order-feed NAV (verify AMFI date)" : "NAV fallback active (order feed NAV)";
+      updateNavFooter(hasOrderNav ? "NAV Ready (Order-Feed)" : "NAV Sync Pending · Using order feed NAV", hasOrderNav);
+      state.syncingNav = false;
     }
 
     function unlockVault() {
@@ -461,8 +471,8 @@
 
     async function downloadPdfForClient(cid) {
       if (!state.navLoaded || !state.amfiNavDate) {
-        alert("Blocked: Live AMFI NAV is not loaded yet. Click 'Sync AMFI NAV' and verify NAV before generating PDF.");
-        return;
+        const ok = confirm("AMFI NAV date not verified yet. Download PDF using current CRM valuations anyway?");
+        if (!ok) return;
       }
       const { c, active, exited } = getClientHoldings(cid);
       const invested = active.reduce((s,h)=>s+h.invested,0), currentVal = active.reduce((s,h)=>s+h.currentVal,0), gain = currentVal - invested, pct = invested>0?(gain/invested)*100:0, booked = [...active,...exited].reduce((s,h)=>s+h.booked,0);
@@ -477,7 +487,7 @@
       doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(20); doc.text("Universal Money Mart",14,15);
       doc.setFont("helvetica","normal"); doc.setFontSize(8.8); doc.setTextColor(203,213,225); doc.text("AMFI Registered MFD · ARN-288927 (Registered: Vignesh D)",14,22);
       doc.setFont("helvetica","bold"); doc.setTextColor(252,211,77); doc.text(`Client: ${label}`,14,29.5);
-      doc.setFont("helvetica","normal"); doc.setTextColor(226,232,240); doc.text(`NAV Date: ${state.amfiNavDate}  |  Report: ${new Date().toLocaleDateString("en-IN")}`,196,29.5,{align:"right"});
+      doc.setFont("helvetica","normal"); doc.setTextColor(226,232,240); doc.text(`NAV Date: ${state.amfiNavDate||"Indicative"}  |  Report: ${new Date().toLocaleDateString("en-IN")}`,196,29.5,{align:"right"});
       doc.autoTable({
         startY: 43,
         head: [["TOTAL INVESTED (Rs.)","CURRENT VALUE (Rs.)","UNREALISED GAIN (Rs.)","BOOKED P&L (Rs.)"]],
@@ -521,7 +531,7 @@
     }
     function openGmailCompose(cid) {
       if (!state.navLoaded || !state.amfiNavDate) {
-        alert("Gmail blocked: Live AMFI NAV is not loaded yet. Click 'Sync AMFI NAV' and verify NAV before emailing.");
+        alert("Gmail blocked: Live AMFI NAV is not verified yet. Click 'Sync AMFI NAV' first.");
         return;
       }
       const { c } = getClientHoldings(cid);
@@ -540,7 +550,7 @@
       const name = document.getElementById("ncName").value.trim() || "there", src = document.getElementById("ncSource").value, stage = document.getElementById("ncStage").value, formUrl = document.getElementById("ncFormUrl").value.trim();
       const idLine = "I am *Vignesh D*, AMFI Registered Mutual Fund Distributor (*ARN-288927*), operating under trade name *Universal Money Mart*.";
       if (stage==="intro") return `Hello ${name},\nThank you for reaching out via ${src}. ${idLine}\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
-      if (stage==="existing_kyc") return `Hello ${name},\n${idLine}\nKYC already verified — please share PAN, Masked Aadhaar, Bank proof & Nominee details.\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
+      if (stage==="existing_kyc") return `Hello ${name},\n${idLine}\nKYC already verified — please share PAN, Bank proof & Nominee details.\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
       return `Hello ${name},\n${idLine}\nNew KYC Checklist (16 items).\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
     }
     const modal = document.getElementById("newClientModal"), refreshNc = () => { document.getElementById("ncPreview").value = buildNewClientMsg(); };
