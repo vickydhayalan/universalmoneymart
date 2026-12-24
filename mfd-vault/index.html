@@ -53,10 +53,11 @@
     .top3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
     .top3-card, .card { background: var(--paper); border: 1px solid var(--line); border-radius: 15px; padding: 15px 18px; }
     .top3-card { cursor: pointer; }
+    .chart-box { position: relative; height: 155px; width: 100%; }
     .rank-badge { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-bottom: 6px; }
     .top3-name { font-size: 15px; font-weight: 800; }
     .top3-row { display: flex; justify-content: space-between; font-size: 12px; margin-top: 6px; color: var(--muted); }
-    .alert-item { border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; margin-top: 9px; background: #f8fafc; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+    .alert-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: #f8fafc; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: flex-start; }
     .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
     .panel-top { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .panel-sub { font-size: 12px; color: var(--muted); }
@@ -67,7 +68,7 @@
     th.sortable { cursor: pointer; }
     .sort-ind { margin-left: 5px; font-size: 10px; color: #94a3b8; }
     th.sort-asc .sort-ind, th.sort-desc .sort-ind { color: var(--accent); }
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; margin-right: 4px; margin-bottom: 4px; }
     .pill-cams { background: var(--accent-soft); color: var(--accent); }
     .pill-kfin { background: var(--gold-soft); color: var(--gold); }
     .pill-stcg { background: var(--down-soft); color: var(--down); }
@@ -149,10 +150,17 @@
           <div class="kpi-card"><div class="stat-k">Booked P&amp;L (FIFO)</div><div class="stat-v" id="sBooked">₹0</div><div class="stat-sub" id="sExitCount">0 exited folios</div></div>
         </div>
 
-        <div class="grid-2">
-          <div class="card"><h3 style="margin:0 0 10px;font-size:14px;">Portfolio vs LTCG Eligible (₹)</h3><canvas id="portChart" height="175"></canvas></div>
-          <div class="card"><h3 style="margin:0 0 10px;font-size:14px;">Top AMC Allocation</h3><canvas id="amcChart" height="175"></canvas></div>
+        <div id="chartsSection" class="grid-2">
+          <div class="card">
+            <div class="panel-top" style="margin-bottom:6px;"><h3 style="margin:0;font-size:13.5px;">Portfolio vs LTCG Eligible (₹)</h3><button class="btn btn-sm" type="button" onclick="toggleCharts()">Hide</button></div>
+            <div class="chart-box"><canvas id="portChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="panel-top" style="margin-bottom:6px;"><h3 style="margin:0;font-size:13.5px;">Top AMC Allocation</h3><button class="btn btn-sm" type="button" onclick="toggleCharts()">Hide</button></div>
+            <div class="chart-box"><canvas id="amcChart"></canvas></div>
+          </div>
         </div>
+        <div id="showChartsBar" style="display:none;margin-bottom:12px;"><button class="btn btn-sm" type="button" onclick="toggleCharts()">Show Charts</button></div>
 
         <div id="top3Section" class="top3-grid"></div>
 
@@ -198,8 +206,8 @@
 
       <section id="view-alerts" class="grid-2 view">
         <div class="card">
-          <h3 style="margin:0 0 4px;font-size:15px;">Advisory Nudges (SIP Step-Up · LTCG Book · Switch)</h3>
-          <div class="panel-sub">One-click WhatsApp / Gmail pre-filled drafts</div>
+          <h3 style="margin:0 0 4px;font-size:15px;">Grouped Client Nudges (Tamil / Tanglish + English)</h3>
+          <div class="panel-sub">One combined message per client — no spam</div>
           <div id="alertsList"></div>
         </div>
         <div class="card">
@@ -257,7 +265,7 @@
       "Compound interest is the eighth wonder of the world."
     ];
     const MONTHS = { JAN:"01",FEB:"02",MAR:"03",APR:"04",MAY:"05",JUN:"06",JUL:"07",AUG:"08",SEP:"09",OCT:"10",NOV:"11",DEC:"12" };
-    const state = { clients: [], orders: [], selectedCid: "", computed: null, amfiByCode: {}, amfiByIsin: {}, amfiByNormName: {}, amfiNavDate: "", navLoaded: false, syncingNav: false, charts: {} };
+    const state = { clients: [], orders: [], selectedCid: "", computed: null, amfiByCode: {}, amfiByIsin: {}, amfiByNormName: {}, amfiNavDate: "", navLoaded: false, syncingNav: false, charts: {}, chartsHidden: false };
 
     const cleanZero = (n) => (Math.abs(Number(n||0)) < 0.5 ? 0 : Number(n||0));
     const inr = (n) => "₹" + Math.abs(cleanZero(n)).toLocaleString("en-IN", { maximumFractionDigits: 0 });
@@ -271,6 +279,12 @@
     const daysBetween = (a,b) => Math.max(0, Math.round((new Date(b)-new Date(a))/86400000));
     const detectFeed = (o) => (String(o.source||"").toUpperCase().includes("KFIN")||String(o.source||"").toUpperCase().includes("KARVY")) ? "KARVY" : "CAMS";
     const rejectReason = (o) => (/REJECT|FAIL|CANCEL|BOUNCE|REV|VOID/.test(String(o.type||"").toUpperCase()) ? "Rejected/Reversed" : (!Number(o.amount||0)&&!Number(o.units||0) ? "Zero Amount & Units" : ""));
+
+    window.toggleCharts = () => {
+      state.chartsHidden = !state.chartsHidden;
+      document.getElementById("chartsSection").style.display = state.chartsHidden ? "none" : "grid";
+      document.getElementById("showChartsBar").style.display = state.chartsHidden ? "block" : "none";
+    };
 
     function parseSortValue(raw) {
       const s = String(raw||"").trim(), dmy = s.match(/^(\d{2})-(\d{2})-(\d{4})$/);
@@ -374,16 +388,18 @@
     }
 
     function renderCharts(active, amcList, invested, currentVal, ltcgTotal){
-      if(!window.Chart) return;
+      if(!window.Chart || state.chartsHidden) return;
       state.charts.port?.destroy(); state.charts.amc?.destroy();
       state.charts.port = new Chart(document.getElementById("portChart"), {
-        type:"bar", data:{ labels:["Invested","Current Value",">12M LTCG"], datasets:[{ data:[Math.round(invested),Math.round(currentVal),Math.round(ltcgTotal)], backgroundColor:["#0b1120","#0f766e","#d97706"], borderRadius:8 }] },
-        options:{ plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}} }
+        type:"bar",
+        data:{ labels:["Invested","Current Value",">12M LTCG"], datasets:[{ data:[Math.round(invested),Math.round(currentVal),Math.round(ltcgTotal)], backgroundColor:["#0b1120","#0f766e","#d97706"], borderRadius:6 }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}} }
       });
       const topAmc = amcList.slice(0,5);
       state.charts.amc = new Chart(document.getElementById("amcChart"), {
-        type:"doughnut", data:{ labels:topAmc.map((a)=>a.amc), datasets:[{ data:topAmc.map((a)=>Math.round(a.currentVal)), backgroundColor:["#0b1120","#0f766e","#d97706","#2563eb","#16a34a"] }] },
-        options:{ plugins:{legend:{position:"right"}} }
+        type:"doughnut",
+        data:{ labels:topAmc.map((a)=>a.amc), datasets:[{ data:topAmc.map((a)=>Math.round(a.currentVal)), backgroundColor:["#0b1120","#0f766e","#d97706","#2563eb","#16a34a"] }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:"right",labels:{boxWidth:12,font:{size:11}}}} }
       });
     }
 
@@ -391,7 +407,7 @@
       const c = state.clients.find((x)=>String(x.id)===String(cid));
       if(channel==="wa") return window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
       const to = (c?.email||"").trim();
-      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent("Universal Money Mart · Portfolio Update")}&body=${encodeURIComponent(msg)}`,"_blank","noopener");
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent("Universal Money Mart · Portfolio Update / Review")}&body=${encodeURIComponent(msg)}`,"_blank","noopener");
     };
 
     function render(){
@@ -438,19 +454,52 @@
       document.getElementById("bestPerfList").innerHTML=renderPerf([...schPerf].sort((a,b)=>b.pct-a.pct).slice(0,3));
       document.getElementById("worstPerfList").innerHTML=renderPerf([...schPerf].sort((a,b)=>a.pct-b.pct).slice(0,3));
 
-      const nudges=[];
-      for(const h of active){
-        const pctH=h.invested>0?(h.gain/h.invested)*100:0;
-        if(h.buyCount>=6) nudges.push({cid:h.cid,tag:"SIP Step-Up",text:`${h.name}: ${h.buyCount} purchases in ${h.scheme}. Consider step-up SIP.`,msg:`Hi ${h.name}, your SIP discipline in ${h.scheme} is strong (${h.buyCount} instalments). Shall we review a step-up SIP? — Vignesh D (ARN-288927)\n\n${DISCLAIMER_TEXT}`});
-        if(h.ltcgVal>=25000 && pctH>=12) nudges.push({cid:h.cid,tag:"LTCG Harvest",text:`${h.name}: ${inr(h.ltcgVal)} >12M eligible (+${pctH.toFixed(1)}%).`,msg:`Hi ${h.name}, ${inr(h.ltcgVal)} in ${h.scheme} is >12M eligible (+${pctH.toFixed(1)}%). We can plan tax-aware profit booking. — Vignesh D (ARN-288927)\n\n${DISCLAIMER_TEXT}`});
-        if(pctH<=-8) nudges.push({cid:h.cid,tag:"Switch Review",text:`${h.name}: ${h.scheme} is ${pctH.toFixed(1)}%.`,msg:`Hi ${h.name}, quick review on ${h.scheme} (${pctH.toFixed(1)}%). — Vignesh D (ARN-288927)\n\n${DISCLAIMER_TEXT}`});
+      // Grouped Client Nudges (Tamil/Tanglish + English combined, 1 message per client)
+      const grouped = new Map();
+      for (const h of active) {
+        const pctH = h.invested > 0 ? (h.gain / h.invested) * 100 : 0;
+        const entry = grouped.get(h.cid) || { cid: h.cid, name: h.name, tags: new Set(), points: [] };
+        if (h.buyCount >= 6) {
+          entry.tags.add("SIP Step-Up");
+          entry.points.push(`• ${h.scheme}: ${h.buyCount} SIPs done — Step-up review`);
+        }
+        if (h.ltcgVal >= 25000 && pctH >= 12) {
+          entry.tags.add("LTCG Book");
+          entry.points.push(`• ${h.scheme}: ${inr(h.ltcgVal)} >12M eligible (+${pctH.toFixed(1)}%)`);
+        }
+        if (pctH <= -8) {
+          entry.tags.add("Switch Review");
+          entry.points.push(`• ${h.scheme}: ${pctH.toFixed(1)}% — Goal/switch check`);
+        }
+        if (entry.points.length) grouped.set(h.cid, entry);
       }
-      document.getElementById("alertsList").innerHTML = nudges.slice(0,12).map((n)=>`<div class="alert-item"><div><span class="pill pill-kfin">${n.tag}</span> <span style="font-size:12.5px;">${esc(n.text)}</span></div><div class="controls"><button class="btn btn-sm btn-wa" onclick="sendNudge('wa','${n.cid}',decodeURIComponent('${encodeURIComponent(n.msg)}'))">WA</button><button class="btn btn-sm btn-mail" onclick="sendNudge('mail','${n.cid}',decodeURIComponent('${encodeURIComponent(n.msg)}'))">Gmail</button></div></div>`).join("") || `<div class="panel-sub">No urgent nudges right now.</div>`;
+      const groupedList = [...grouped.values()].slice(0, 15);
+      document.getElementById("alertsList").innerHTML = groupedList.map((g) => {
+        const msg = [
+          `Vanakkam ${g.name} / Hello ${g.name},`,
+          `Unga portfolio-la oru chinna review update (Quick review):`,
+          ...g.points,
+          `Goal-ku etha maari SIP step-up, LTCG profit booking, or switch plan pannalaam. Call/message pannunga.`,
+          `— Vignesh D, Universal Money Mart (ARN-288927)`,
+          `${DISCLAIMER_TEXT}`
+        ].join("\n");
+        const tagsHtml = [...g.tags].map((t) => `<span class="pill pill-kfin">${esc(t)}</span>`).join("");
+        return `<div class="alert-item">
+          <div style="flex:1;min-width:240px;">
+            <div><strong>${esc(g.name)}</strong> ${tagsHtml}</div>
+            <div class="panel-sub" style="margin-top:4px;white-space:pre-line;">${esc(g.points.join("\n"))}</div>
+          </div>
+          <div class="controls">
+            <button class="btn btn-sm btn-wa" onclick="sendNudge('wa','${g.cid}',decodeURIComponent('${encodeURIComponent(msg)}'))">WA</button>
+            <button class="btn btn-sm btn-mail" onclick="sendNudge('mail','${g.cid}',decodeURIComponent('${encodeURIComponent(msg)}'))">Gmail</button>
+          </div>
+        </div>`;
+      }).join("") || `<div class="panel-sub">No urgent nudges right now.</div>`;
 
       const mmdd = new Date().toISOString().slice(5,10);
       const bdays = state.clients.filter((c)=>String(c.dob||"").slice(5,10)===mmdd);
       document.getElementById("wishesList").innerHTML = bdays.map((c)=>{
-        const msg=`Happy Birthday ${c.name}! Wishing you health, peace, and prosperity ahead. — Vignesh D, Universal Money Mart (ARN-288927)`;
+        const msg=`Happy Birthday ${c.name}! Iniya pirandhanaal nalvazhthukkal. Wishing you health, peace, and prosperity. — Vignesh D, Universal Money Mart (ARN-288927)`;
         return `<div class="alert-item"><div><strong>${esc(c.name)}</strong> <span class="panel-sub">(${esc(c.dob)})</span></div><div class="controls"><button class="btn btn-sm btn-wa" onclick="sendNudge('wa','${c.id}',decodeURIComponent('${encodeURIComponent(msg)}'))">WA Wish</button><button class="btn btn-sm btn-mail" onclick="sendNudge('mail','${c.id}',decodeURIComponent('${encodeURIComponent(msg)}'))">Gmail Wish</button></div></div>`;
       }).join("") || `<div class="panel-sub">No client birthdays today (${mmdd}). Add DOB in clients table to enable daily wishes.</div>`;
 
@@ -461,7 +510,10 @@
       document.getElementById("txnMeta").textContent = `${txnRows.length} combined transactions`;
       document.getElementById("txnBody").innerHTML = txnRows.slice(0,500).map((o)=>`<tr><td>${fmtDate(o._iso)}</td><td><span class="pill ${o._feed==="KARVY"?"pill-kfin":"pill-cams"}">${o._feed}</span></td><td>${esc(o._type)}</td><td>${esc(o._name)}</td><td>${esc(o._pan)}</td><td>${esc(o._folio)}</td><td>${esc(o._scheme)}</td><td>${o._units.toFixed(3)}</td><td>${inr(o._amt)}</td></tr>`).join("");
 
-      document.getElementById("clientsBody").innerHTML = clientList.map((cl)=>`<tr><td><strong>${esc(cl.name)}</strong></td><td>${esc(cl.pan||"-")}</td><td>${esc(cl.email||"-")}</td><td>${esc(cl.dob||"-")}</td><td>${cl.schemes}</td><td>${inr(cl.invested)}</td><td>${inr(cl.currentVal)}</td><td class="${cleanZero(cl.currentVal-cl.invested)>=0?"up":"down"}">${signed(cl.currentVal-cl.invested)}</td><td class="${cleanZero(cl.booked)>=0?"up":"down"}">${signed(cl.booked)}</td><td class="controls"><button class="btn btn-sm" onclick="downloadPdfForClient('${cl.cid}')">PDF</button><button class="btn btn-sm btn-wa" onclick="sendNudge('wa','${cl.cid}',decodeURIComponent('${encodeURIComponent(`Hi ${cl.name}, Invested ${inr(cl.invested)} | Current ${inr(cl.currentVal)} | Gain ${signed(cl.currentVal-cl.invested)} — ${DISCLAIMER_TEXT}`)}'))">WA</button><button class="btn btn-sm btn-mail" onclick="sendNudge('mail','${cl.cid}',decodeURIComponent('${encodeURIComponent(`Hi ${cl.name}, Invested ${inr(cl.invested)} | Current ${inr(cl.currentVal)} | Gain ${signed(cl.currentVal-cl.invested)} — ${DISCLAIMER_TEXT}`)}'))">Gmail</button></td></tr>`).join("");
+      document.getElementById("clientsBody").innerHTML = clientList.map((cl)=>{
+        const msg = `Vanakkam ${cl.name}, Invested ${inr(cl.invested)} | Current ${inr(cl.currentVal)} | Gain ${signed(cl.currentVal-cl.invested)} — Vignesh D (ARN-288927)\n${DISCLAIMER_TEXT}`;
+        return `<tr><td><strong>${esc(cl.name)}</strong></td><td>${esc(cl.pan||"-")}</td><td>${esc(cl.email||"-")}</td><td>${esc(cl.dob||"-")}</td><td>${cl.schemes}</td><td>${inr(cl.invested)}</td><td>${inr(cl.currentVal)}</td><td class="${cleanZero(cl.currentVal-cl.invested)>=0?"up":"down"}">${signed(cl.currentVal-cl.invested)}</td><td class="${cleanZero(cl.booked)>=0?"up":"down"}">${signed(cl.booked)}</td><td class="controls"><button class="btn btn-sm" onclick="downloadPdfForClient('${cl.cid}')">PDF</button><button class="btn btn-sm btn-wa" onclick="sendNudge('wa','${cl.cid}',decodeURIComponent('${encodeURIComponent(msg)}'))">WA</button><button class="btn btn-sm btn-mail" onclick="sendNudge('mail','${cl.cid}',decodeURIComponent('${encodeURIComponent(msg)}'))">Gmail</button></td></tr>`;
+      }).join("");
       document.getElementById("amcBody").innerHTML = amcList.map((a)=>`<tr><td><strong>${esc(a.amc)}</strong></td><td>${a.folios}</td><td>${inr(a.invested)}</td><td>${inr(a.currentVal)}</td><td class="${cleanZero(a.currentVal-a.invested)>=0?"up":"down"}">${signed(a.currentVal-a.invested)}</td><td class="${cleanZero(a.booked)>=0?"up":"down"}">${signed(a.booked)}</td></tr>`).join("");
 
       const schMap=new Map(); for(const h of active){ const k=normScheme(h.scheme); const s=schMap.get(k)||{scheme:h.scheme,amc:h.amc,units:0,invested:0,currentVal:0,nav:h.nav}; s.units+=h.units; s.invested+=h.invested; s.currentVal+=h.currentVal; s.nav=h.nav||s.nav; schMap.set(k,s); }
@@ -491,14 +543,14 @@
       const doc=new jsPdfCtor({orientation:"portrait",unit:"mm",format:"a4"});
       doc.setFillColor(11,17,32); doc.rect(0,0,210,36,"F"); doc.setFillColor(245,166,35); doc.rect(0,36,210,1.8,"F");
       doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(19); doc.text("Universal Money Mart",14,15);
-      doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(203,213,225); doc.text("AMFI Registered MFD · ARN-288927 (Registered: Vignesh D)",14,22);
+      doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(203,213,225); doc.text("AMFI Registered MFD · ARN-288927 (Registered: Vignesh D) · Portfolio Statement",14,22);
       doc.setFont("helvetica","bold"); doc.setTextColor(252,211,77); doc.text(`Client: ${label}`,14,30);
-      doc.setFont("helvetica","normal"); doc.setTextColor(226,232,240); doc.text(`NAV Date: ${state.amfiNavDate||"Indicative"} | Date: ${new Date().toLocaleDateString("en-IN")}`,196,30,{align:"right"});
-      doc.autoTable({startY:44,head:[["INVESTED (Rs.)","CURRENT (Rs.)","GAIN (Rs.)","BOOKED P&L (Rs.)"]],body:[[numFmt(invested),numFmt(currentVal),signedNum(gain),signedNum(booked)]],theme:"grid",headStyles:{fillColor:[15,118,110],textColor:[255,255,255]}});
+      doc.setFont("helvetica","normal"); doc.setTextColor(226,232,240); doc.text(`NAV: ${state.amfiNavDate||"Indicative"} | Date: ${new Date().toLocaleDateString("en-IN")}`,196,30,{align:"right"});
+      doc.autoTable({startY:44,head:[["INVESTED","CURRENT","GAIN","BOOKED P&L"]],body:[[numFmt(invested),numFmt(currentVal),signedNum(gain),signedNum(booked)]],theme:"grid",headStyles:{fillColor:[15,118,110],textColor:[255,255,255]}});
       doc.autoTable({startY:(doc.lastAutoTable?.finalY||64)+6,head:[["Feed","Folio","Scheme","Units","Avg NAV","Curr NAV","Invested","Current",">12M LTCG","Gain"]],body:active.map((h)=>[h.feed,h.folio,h.scheme,h.units.toFixed(3),h.avgNav.toFixed(2),h.nav.toFixed(2),numFmt(h.invested),numFmt(h.currentVal),numFmt(h.ltcgVal),signedNum(h.gain)]),foot:[["","","TOTAL","","","",numFmt(invested),numFmt(currentVal),numFmt(ltcgTotal),signedNum(gain)]],theme:"striped",headStyles:{fillColor:[11,17,32],textColor:[255,255,255]},footStyles:{fillColor:[241,245,249],textColor:[15,23,42],fontStyle:"bold"}});
-      let y = (doc.lastAutoTable?.finalY || 120) + 10; if (y > 260) { doc.addPage(); y = 20; }
-      doc.setFont("helvetica","italic"); doc.setFontSize(8.8); doc.setTextColor(19,78,74); doc.text(`"${quote}"`,14,y,{maxWidth:182});
-      doc.setFont("helvetica","normal"); doc.setFontSize(7.6); doc.setTextColor(100,116,139); doc.text(`Disclaimer: ${DISCLAIMER_TEXT}`,14,y+12,{maxWidth:182});
+      let y = (doc.lastAutoTable?.finalY || 120) + 10; if (y > 258) { doc.addPage(); y = 20; }
+      doc.setFont("helvetica","italic"); doc.setFontSize(8.6); doc.setTextColor(19,78,74); doc.text(`"${quote}"`,14,y,{maxWidth:182});
+      doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(100,116,139); doc.text(`Disclaimer: ${DISCLAIMER_TEXT}`,14,y+11,{maxWidth:182});
       doc.save(`UMM-Statement-${(c?.name||"All-Clients").replace(/[^a-zA-Z0-9]+/g,"-")}.pdf`);
     }
 
@@ -519,11 +571,21 @@
     document.getElementById("cgPdfBtn").addEventListener("click",()=>{
       if(!state.computed) return;
       const fy=document.getElementById("fyFilter").value||"ALL", rows=state.computed.capGains.filter((g)=>fy==="ALL"||g.fy===fy);
+      const clientObj=state.computed.curCid?state.computed.cMap.get(String(state.computed.curCid)):null;
+      const buyTot=rows.reduce((s,g)=>s+g.buyVal,0), sellTot=rows.reduce((s,g)=>s+g.sellVal,0), gainTot=rows.reduce((s,g)=>s+g.gain,0);
+      const stcgTot=rows.filter((g)=>g.term==="STCG").reduce((s,g)=>s+g.gain,0), ltcgTot=rows.filter((g)=>g.term==="LTCG").reduce((s,g)=>s+g.gain,0);
+      const numFmt=(n)=>(cleanZero(n)<0?"-":"")+Math.abs(cleanZero(n)).toLocaleString("en-IN",{maximumFractionDigits:0}), signedNum=(n)=>(cleanZero(n)>=0?"+":"-")+Math.abs(cleanZero(n)).toLocaleString("en-IN",{maximumFractionDigits:0});
       const jsPdfCtor=window.jspdf&&window.jspdf.jsPDF; if(!jsPdfCtor) return;
       const doc=new jsPdfCtor({orientation:"landscape",unit:"mm",format:"a4"});
-      doc.setFillColor(11,17,32); doc.rect(0,0,297,26,"F"); doc.setTextColor(255,255,255); doc.setFontSize(16); doc.text(`Universal Money Mart · Capital Gains (${fy})`,14,16);
-      doc.autoTable({startY:34,head:[["FY","Sell Date","Client","Scheme","Units","Buy Date","Days","Term","Buy Val","Sell Val","Gain"]],body:rows.map((g)=>[g.fy,fmtDate(g.sellIso),g.name,g.scheme,g.units.toFixed(3),fmtDate(g.buyIso),`${g.days}d`,g.term,Math.round(g.buyVal),Math.round(g.sellVal),Math.round(g.gain)])});
-      doc.save(`UMM-CG-${fy.replace(/\s+/g,"_")}.pdf`);
+      doc.setFillColor(11,17,32); doc.rect(0,0,297,28,"F"); doc.setFillColor(245,166,35); doc.rect(0,28,297,1.5,"F");
+      doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(16); doc.text(`Universal Money Mart · Capital Gains Statement (${fy})`,14,13);
+      doc.setFont("helvetica","normal"); doc.setFontSize(8.8); doc.setTextColor(252,211,77); doc.text(`Client: ${clientObj?`${clientObj.name} (${clientObj.pan||"-"})`:"All Clients"} · ARN-288927 (Vignesh D)`,14,22);
+      doc.setTextColor(226,232,240); doc.text(`Date: ${new Date().toLocaleDateString("en-IN")}`,283,22,{align:"right"});
+      doc.autoTable({startY:34,head:[["TOTAL BUY","TOTAL SELL","NET GAIN","STCG","LTCG","TXNS"]],body:[[numFmt(buyTot),numFmt(sellTot),signedNum(gainTot),signedNum(stcgTot),signedNum(ltcgTot),String(rows.length)]],theme:"grid",headStyles:{fillColor:[15,118,110],textColor:[255,255,255]}});
+      doc.autoTable({startY:(doc.lastAutoTable?.finalY||52)+5,head:[["FY","Sell Date","Client","Scheme","Units","Buy Date","Days","Term","Buy Val","Sell Val","Gain"]],body:rows.map((g)=>[g.fy,fmtDate(g.sellIso),g.name,g.scheme,g.units.toFixed(3),fmtDate(g.buyIso),`${g.days}d`,g.term,numFmt(g.buyVal),numFmt(g.sellVal),signedNum(g.gain)]),foot:[["","","TOTAL","","","","","",numFmt(buyTot),numFmt(sellTot),signedNum(gainTot)]],theme:"striped",headStyles:{fillColor:[11,17,32],textColor:[255,255,255]},footStyles:{fillColor:[241,245,249],textColor:[15,23,42],fontStyle:"bold"}});
+      let y = (doc.lastAutoTable?.finalY || 175) + 7; if (y > 194) { doc.addPage(); y = 16; }
+      doc.setFontSize(7.5); doc.setTextColor(100,116,139); doc.text(`FIFO estimate only. Verify official RTA/CAS statement for ITR filing. ${DISCLAIMER_TEXT}`,14,y,{maxWidth:269});
+      doc.save(`UMM-CG-${(clientObj?.name||"All-Clients").replace(/[^a-zA-Z0-9]+/g,"-")}-${fy.replace(/\s+/g,"_")}.pdf`);
     });
 
     document.getElementById("pdfBtn").addEventListener("click",()=>downloadPdfForClient(state.selectedCid));
