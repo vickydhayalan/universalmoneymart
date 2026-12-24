@@ -182,7 +182,6 @@
         </div>
       </section>
 
-      <!-- Main Overview Top 3 Investors -->
       <section id="top3Section" class="top3-grid"></section>
 
       <div class="tabs">
@@ -317,7 +316,6 @@
     </footer>
   </div>
 
-  <!-- New Client Onboarding Modal -->
   <div class="modal-bg" id="newClientModal">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:start;">
@@ -635,7 +633,6 @@
       const allFifo = runFifo(allValid);
       const allActive = allFifo.folios.filter((h) => h.units > 0.5 && h.invested > 5);
 
-      // Top 3 clients by invested amount (always from overall active holdings)
       const byClient = new Map();
       for (const h of allActive) {
         const prev = byClient.get(h.cid) || { cid: h.cid, name: h.name, pan: h.pan, schemes: 0, invested: 0, currentVal: 0, booked: 0 };
@@ -665,7 +662,6 @@
         render();
       }));
 
-      // Filtered view
       const valid = allValid.filter((row) => {
         if (curCid && String(row.client_id) !== curCid) return false;
         if (q && ![row._name, row._pan, row._folio, row._scheme, row._type].some((v) => String(v).toLowerCase().includes(q))) return false;
@@ -696,7 +692,6 @@
       const bEl = document.getElementById("sBooked"); bEl.textContent = signed(booked); bEl.className = "stat-v " + (booked >= 0 ? "up" : "down");
       document.getElementById("sExitCount").textContent = `${exited.length} exited folios`;
 
-      // Holdings table
       document.getElementById("holdingsBody").innerHTML = active.map((h) => `
         <tr>
           <td>${esc(h.name)}</td>
@@ -709,7 +704,6 @@
         </tr>
       `).join("") || `<tr><td colspan="12" style="text-align:center;color:var(--muted);">No active holdings</td></tr>`;
 
-      // Client-wise table with dedicated PDF / WA / Mail per client
       document.getElementById("clientsBody").innerHTML = clientList.map((cl) => {
         const gain = cl.currentVal - cl.invested;
         return `
@@ -727,7 +721,6 @@
         `;
       }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No clients</td></tr>`;
 
-      // AMC-wise table
       const amcMap = new Map();
       for (const h of active) {
         const a = amcMap.get(h.amc) || { amc: h.amc, folios: 0, invested: 0, currentVal: 0, booked: 0 };
@@ -739,7 +732,6 @@
         return `<tr><td><strong>${esc(a.amc)}</strong></td><td>${a.folios}</td><td>${inr(a.invested)}</td><td>${inr(a.currentVal)}</td><td class="${g >= 0 ? "up" : "down"}">${signed(g)}</td><td class="${a.booked >= 0 ? "up" : "down"}">${signed(a.booked)}</td></tr>`;
       }).join("");
 
-      // Scheme-wise table
       const schMap = new Map();
       for (const h of active) {
         const k = normScheme(h.scheme);
@@ -753,7 +745,6 @@
         return `<tr><td>${esc(s.scheme)}</td><td>${esc(s.amc)}</td><td>${s.units.toFixed(3)}</td><td>₹${avgNav.toFixed(2)}</td><td>₹${s.nav.toFixed(2)}</td><td>${inr(s.invested)}</td><td>${inr(s.currentVal)}</td><td class="${g >= 0 ? "up" : "down"}">${signed(g)}</td></tr>`;
       }).join("");
 
-      // FY filter + Capital Gains
       const fySel = document.getElementById("fyFilter");
       const prevFy = fySel.value || "ALL";
       const fys = [...new Set(capGains.map((g) => g.fy))].sort().reverse();
@@ -761,7 +752,6 @@
       fySel.value = fys.includes(prevFy) ? prevFy : "ALL";
       renderCapitalGains();
 
-      // Exited + Feeds + Rejected
       document.getElementById("exitedBody").innerHTML = exited.map((h) => `
         <tr><td>${esc(h.name)}</td><td>${h.feed}</td><td>${esc(h.folio)}</td><td>${esc(h.scheme)}</td>
         <td class="${h.booked >= 0 ? "up" : "down"}">${signed(h.booked)}</td><td>${fmtDate(h.lastIso)}</td></tr>
@@ -845,20 +835,56 @@
       `;
 
       const fileName = `UMM-Statement-${(c?.name || "All-Clients").replace(/[^a-zA-Z0-9]+/g, "-")}.pdf`;
-      if (window.html2pdf) {
+
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      if (typeof window.html2pdf === "function") {
         const prev = mount.style.cssText;
-        mount.style.cssText = "position:fixed;left:0;top:0;width:794px;background:#fff;color:#0f172a;padding:30px 32px;z-index:-1;opacity:1;pointer-events:none;";
+        mount.style.cssText = "position:fixed;left:0;top:0;width:794px;background:#ffffff;color:#0f172a;padding:30px 32px;z-index:2147483646;opacity:0.01;pointer-events:none;";
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         try {
-          await html2pdf().set({
-            margin: [8, 8, 8, 8], filename: fileName,
+          await window.html2pdf().set({
+            margin: [8, 8, 8, 8],
+            filename: fileName,
             image: { type: "jpeg", quality: 0.98 },
-            html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, backgroundColor: "#ffffff" },
+            html2canvas: {
+              scale: 2,
+              useCORS: true,
+              scrollX: 0,
+              scrollY: 0,
+              windowWidth: 794,
+              backgroundColor: "#ffffff"
+            },
             jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
           }).from(mount).save();
+          return;
+        } catch (err) {
+          console.error("html2pdf failed, falling back to print:", err);
         } finally {
           mount.style.cssText = prev;
         }
+      }
+
+      const w = window.open("", "_blank");
+      if (w) {
+        w.document.write(`
+          <!doctype html><html><head><title>${esc(fileName)}</title>
+          <style>
+            body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}
+            .pdf-head{display:flex;justify-content:space-between;border-bottom:3px solid #0f766e;padding-bottom:10px;margin-bottom:14px}
+            .pdf-title{font-size:26px;font-weight:700}
+            .pdf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+            .pdf-box{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px}
+            table{width:100%;border-collapse:collapse;font-size:11px}
+            th,td{border:1px solid #cbd5e1;padding:6px;text-align:left}
+            th{background:#0f172a;color:#fff}
+            .pdf-quote{margin-top:14px;padding:10px 14px;border-left:4px solid #0f766e;background:#f0fdfa;font-style:italic}
+            .pdf-disc{margin-top:10px;font-size:10px;color:#64748b}
+          </style></head><body>${mount.innerHTML}<script>window.onload=()=>setTimeout(()=>window.print(),200);<\/script></body></html>
+        `);
+        w.document.close();
       }
     }
 
@@ -891,7 +917,6 @@
       }
     };
 
-    // New Client Modal
     function buildNewClientMsg() {
       const name = document.getElementById("ncName").value.trim() || "there";
       const src = document.getElementById("ncSource").value;
