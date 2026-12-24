@@ -252,6 +252,7 @@
     }
     .chip.in { background: var(--emerald-soft); color: var(--emerald); }
     .chip.out { background: var(--rose-soft); color: var(--rose); }
+    .chip.warn { background: var(--gold-soft); color: var(--gold); }
     .empty { text-align: center; padding: 36px; color: var(--muted); }
     .view { display: none; }
     .view.active { display: block; }
@@ -332,7 +333,7 @@
         <div class="panel meta-card">
           <div><strong>CAMS:</strong> GitHub Actions Auto-Sync</div>
           <div><strong>Karvy:</strong> GitHub Actions MFSD201</div>
-          <div><strong>Cost Engine:</strong> Avg-Cost + Realized P&amp;L</div>
+          <div><strong>Cost Engine:</strong> Avg-Cost + Audit Guard</div>
           <div id="syncNote" style="margin-top:6px;">Status: Ready</div>
         </div>
       </aside>
@@ -365,7 +366,7 @@
           <div class="section-head">
             <div>
               <h2>Client Portfolio Summary</h2>
-              <p>Click any client to inspect holdings, realized P&amp;L, and potential duplicate orders</p>
+              <p>Click any client to inspect holdings, realized P&amp;L, and audit flags</p>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
               <select id="clientSelect"><option value="">All Clients</option></select>
@@ -384,11 +385,12 @@
                   <th>Active Schemes</th>
                   <th>Cost Value</th>
                   <th>Realized P&amp;L</th>
+                  <th>Audit Flag</th>
                   <th>Latest Txn</th>
                 </tr>
               </thead>
               <tbody id="summaryBody">
-                <tr><td colspan="6" class="empty">Unlocking &amp; loading all orders...</td></tr>
+                <tr><td colspan="7" class="empty">Unlocking &amp; loading all orders...</td></tr>
               </tbody>
             </table>
           </div>
@@ -398,7 +400,7 @@
           <div class="section-head">
             <div>
               <h2 id="portfolioHeading">Client Portfolios · All Holdings</h2>
-              <p>Folio-level units, average cost, and realized P&amp;L</p>
+              <p>Folio-level units, cost basis, realized P&amp;L, and history flags</p>
             </div>
             <button id="resetPortfolioBtn" class="btn" type="button">All Clients</button>
           </div>
@@ -413,10 +415,11 @@
                   <th>Units</th>
                   <th>Cost Value</th>
                   <th>Realized P&amp;L</th>
+                  <th>Flags</th>
                 </tr>
               </thead>
               <tbody id="holdingsBody">
-                <tr><td colspan="7" class="empty">No holdings loaded.</td></tr>
+                <tr><td colspan="8" class="empty">No holdings loaded.</td></tr>
               </tbody>
             </table>
           </div>
@@ -466,11 +469,12 @@
                   <th>Scheme</th>
                   <th>Source</th>
                   <th>Realized P&amp;L</th>
+                  <th>Flags</th>
                   <th>Last Date</th>
                 </tr>
               </thead>
               <tbody id="exitedBody">
-                <tr><td colspan="6" class="empty">No exited schemes.</td></tr>
+                <tr><td colspan="7" class="empty">No exited schemes.</td></tr>
               </tbody>
             </table>
           </div>
@@ -484,9 +488,10 @@
             </div>
           </div>
           <div style="font-size:13px;line-height:1.9;color:var(--muted);margin-bottom:14px;">
-            <div>Project URL: <code>https://dqyvvwvwnbeuphfnbxas.supabase.co</code></div>
+            <div>Project URL: <code>https://dqyvwvvwnbeuphfnbxas.supabase.co</code></div>
             <div>Batches fetched: <strong id="batchCount">0</strong></div>
             <div>Raw orders: <strong id="rawCount">0</strong> · Suspected exact duplicates: <strong id="dupCount">0</strong></div>
+            <div>Untracked exit folios: <strong id="untrackedCount">0</strong></div>
             <div>Last sync: <strong id="lastSync">Not synced yet</strong></div>
           </div>
         </section>
@@ -537,6 +542,15 @@
       document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
     }
     document.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => openView(b.dataset.view)));
+
+    function inferSource(o) {
+      const s = String(o.source || "").trim().toUpperCase();
+      if (s) return s;
+      const ref = String(o.external_ref || "").toUpperCase();
+      if (ref.startsWith("CAMS")) return "CAMS";
+      if (ref.startsWith("KFIN") || ref.startsWith("KARVY")) return "KFIN";
+      return "-";
+    }
 
     async function fetchPaginated(path, orderBy) {
       const out = [];
@@ -592,25 +606,31 @@
       const clean = [];
 
       for (const o of state.orders) {
+        const src = inferSource(o);
         const sig = [
-          o.client_id, o.order_date, o.folio_no || "", o.scheme || "",
-          String(o.type || "").toUpperCase(),
+          o.client_id,
+          o.order_date || "",
+          String(o.folio_no || "").trim(),
+          String(o.scheme || "").trim().toLowerCase(),
+          String(o.type || "").trim().toUpperCase(),
           Number(o.units || 0).toFixed(3),
           Number(o.amount || 0).toFixed(2),
         ].join("|");
+
         if (seen.has(sig)) {
           dups += 1;
           if (state.dedupe) continue;
         }
         seen.add(sig);
 
+        const row = { ...o, _source: src };
         if (cid && String(o.client_id) !== cid) continue;
         if (q) {
-          const hit = [o.pan, o.scheme, o.folio_no, o.source, o.type]
+          const hit = [o.pan, o.scheme, o.folio_no, src, o.type]
             .some((v) => String(v || "").toLowerCase().includes(q));
           if (!hit) continue;
         }
-        clean.push(o);
+        clean.push(row);
       }
       return { clean, dups };
     }
@@ -627,7 +647,6 @@
       document.getElementById("rawCount").textContent = String(state.orders.length);
       document.getElementById("dupCount").textContent = String(dups);
 
-      // Chronological average-cost engine
       const sorted = [...orders].sort((a, b) => String(a.order_date || "").localeCompare(String(b.order_date || "")));
       const holdings = new Map();
 
@@ -638,15 +657,18 @@
             client_id: o.client_id,
             folio: o.folio_no || "-",
             scheme: o.scheme || "-",
-            source: o.source || "-",
+            source: o._source || inferSource(o),
             units: 0,
             costBasis: 0,
             realizedPnl: 0,
+            untrackedRedemptions: 0,
+            flags: new Set(),
             lastNav: 0,
             lastDate: o.order_date || "-",
           });
         }
         const h = holdings.get(key);
+        if (o._source && o._source !== "-") h.source = o._source;
         const type = String(o.type || "").toUpperCase();
         const amt = Number(o.amount || 0);
         const units = Number(o.units || 0);
@@ -657,18 +679,29 @@
           h.units += units;
           h.costBasis += amt;
         } else if (type.includes("REDEMPTION") || type.includes("SWITCH_OUT")) {
-          const avgCost = h.units > 0.0001 ? h.costBasis / h.units : 0;
-          const sellUnits = Math.min(h.units, units);
-          const costRemoved = sellUnits * avgCost;
-          h.realizedPnl += amt - costRemoved;
-          h.units = Math.max(0, h.units - units);
-          h.costBasis = Math.max(0, h.costBasis - costRemoved);
+          if (h.units <= 0.001) {
+            h.untrackedRedemptions += amt;
+            h.flags.add("UNTRACKED_EXIT");
+          } else {
+            const sellUnits = Math.min(h.units, units);
+            const avgCost = h.costBasis / h.units;
+            const costRemoved = sellUnits * avgCost;
+            h.realizedPnl += amt - costRemoved;
+            h.units = Math.max(0, h.units - units);
+            h.costBasis = Math.max(0, h.costBasis - costRemoved);
+            if (units > sellUnits + 0.01) {
+              h.untrackedRedemptions += (units - sellUnits) * (amt / Math.max(units, 0.0001));
+              h.flags.add("PARTIAL_HISTORY");
+            }
+          }
         }
         if (o.order_date && o.order_date > h.lastDate) h.lastDate = o.order_date;
       }
 
-      const activeH = [...holdings.values()].filter((h) => h.units > 0.001);
-      const exitedH = [...holdings.values()].filter((h) => h.units <= 0.001);
+      const allH = [...holdings.values()];
+      const activeH = allH.filter((h) => h.units > 0.001);
+      const exitedH = allH.filter((h) => h.units <= 0.001);
+      const untrackedCount = allH.filter((h) => h.flags.size > 0).length;
 
       const totalCost = activeH.reduce((s, h) => s + h.costBasis, 0);
       const hasNav = activeH.some((h) => h.lastNav > 0);
@@ -676,11 +709,12 @@
         ? activeH.reduce((s, h) => s + (h.lastNav > 0 ? h.units * h.lastNav : h.costBasis), 0)
         : totalCost;
       const unrealized = totalMarket - totalCost;
-      const realized = [...holdings.values()].reduce((s, h) => s + h.realizedPnl, 0);
+      const realized = allH.reduce((s, h) => s + h.realizedPnl, 0);
 
       document.getElementById("mInvested").textContent = inr(totalCost);
       document.getElementById("mCurrent").textContent = inr(totalMarket);
       document.getElementById("mNavNote").textContent = hasNav ? "From latest order NAV (approx.)" : "No NAV in feed; showing cost";
+      document.getElementById("untrackedCount").textContent = String(untrackedCount);
 
       const uEl = document.getElementById("mUnrealized");
       uEl.textContent = signedInr(unrealized);
@@ -695,13 +729,16 @@
       document.getElementById("ordersMeta").textContent = `${orders.length} orders (${dups} duplicates detected)`;
 
       const byClient = new Map();
-      for (const h of holdings.values()) {
+      for (const h of allH) {
         const cid = String(h.client_id);
-        if (!byClient.has(cid)) byClient.set(cid, { schemes: 0, cost: 0, realized: 0, latest: h.lastDate });
+        if (!byClient.has(cid)) byClient.set(cid, { schemes: 0, cost: 0, realized: 0, flags: new Set(), latest: h.lastDate });
         const r = byClient.get(cid);
-        if (h.units > 0.001) r.schemes += 1;
-        r.cost += h.units > 0.001 ? h.costBasis : 0;
+        if (h.units > 0.001) {
+          r.schemes += 1;
+          r.cost += h.costBasis;
+        }
         r.realized += h.realizedPnl;
+        h.flags.forEach((f) => r.flags.add(f));
         if (h.lastDate > r.latest) r.latest = h.lastDate;
       }
 
@@ -709,18 +746,20 @@
         .sort((a, b) => b[1].cost - a[1].cost)
         .map(([cid, r]) => {
           const c = cMap.get(cid) || {};
+          const flagText = r.flags.size ? `<span class="chip warn">${[...r.flags].join(", ")}</span>` : `<span class="chip in">OK</span>`;
           return `<tr class="row-link" data-cid="${cid}">
             <td><strong>${c.name || cid}</strong></td>
             <td>${c.pan || "-"}</td>
             <td>${r.schemes}</td>
             <td>${inr(r.cost)}</td>
             <td class="${r.realized >= 0 ? "pos" : "neg"}">${signedInr(r.realized)}</td>
+            <td>${flagText}</td>
             <td>${r.latest}</td>
           </tr>`;
         });
       document.getElementById("summaryBody").innerHTML = sumRows.length
         ? sumRows.join("")
-        : '<tr><td colspan="6" class="empty">No matching client records.</td></tr>';
+        : '<tr><td colspan="7" class="empty">No matching client records.</td></tr>';
 
       document.querySelectorAll("#summaryBody tr.row-link").forEach((tr) => {
         tr.addEventListener("click", () => {
@@ -735,25 +774,27 @@
       document.getElementById("holdingsBody").innerHTML = activeH.length
         ? activeH.map((h) => {
             const c = cMap.get(String(h.client_id)) || {};
-            return `<tr><td>${c.name || h.client_id}</td><td>${h.folio}</td><td>${h.scheme}</td><td><span class="chip">${h.source}</span></td><td>${h.units.toFixed(3)}</td><td>${inr(h.costBasis)}</td><td class="${h.realizedPnl >= 0 ? "pos" : "neg"}">${signedInr(h.realizedPnl)}</td></tr>`;
+            const fChip = h.flags.size ? `<span class="chip warn">${[...h.flags].join(", ")}</span>` : `<span class="chip in">OK</span>`;
+            return `<tr><td>${c.name || h.client_id}</td><td>${h.folio}</td><td>${h.scheme}</td><td><span class="chip">${h.source}</span></td><td>${h.units.toFixed(3)}</td><td>${inr(h.costBasis)}</td><td class="${h.realizedPnl >= 0 ? "pos" : "neg"}">${signedInr(h.realizedPnl)}</td><td>${fChip}</td></tr>`;
           }).join("")
-        : '<tr><td colspan="7" class="empty">No active holdings.</td></tr>';
+        : '<tr><td colspan="8" class="empty">No active holdings.</td></tr>';
 
       const descOrders = [...orders].reverse();
       document.getElementById("ordersBody").innerHTML = descOrders.length
         ? descOrders.map((o) => {
             const t = String(o.type || "").toUpperCase();
             const cls = t.includes("RED") || t.includes("OUT") ? "out" : "in";
-            return `<tr><td>${o.order_date || "-"}</td><td>${o.source || "-"}</td><td><span class="chip ${cls}">${o.type || "-"}</span></td><td>${o.pan || "-"}</td><td>${o.scheme || "-"}</td><td>${o.folio_no || "-"}</td><td>${Number(o.units || 0).toFixed(3)}</td><td>${inr(o.amount || 0)}</td></tr>`;
+            return `<tr><td>${o.order_date || "-"}</td><td>${o._source || "-"}</td><td><span class="chip ${cls}">${o.type || "-"}</span></td><td>${o.pan || "-"}</td><td>${o.scheme || "-"}</td><td>${o.folio_no || "-"}</td><td>${Number(o.units || 0).toFixed(3)}</td><td>${inr(o.amount || 0)}</td></tr>`;
           }).join("")
         : '<tr><td colspan="8" class="empty">No orders found.</td></tr>';
 
       document.getElementById("exitedBody").innerHTML = exitedH.length
         ? exitedH.map((h) => {
             const c = cMap.get(String(h.client_id)) || {};
-            return `<tr><td>${c.name || h.client_id}</td><td>${h.folio}</td><td>${h.scheme}</td><td>${h.source}</td><td class="${h.realizedPnl >= 0 ? "pos" : "neg"}">${signedInr(h.realizedPnl)}</td><td>${h.lastDate}</td></tr>`;
+            const fChip = h.flags.size ? `<span class="chip warn">${[...h.flags].join(", ")}</span>` : `<span class="chip">EXITED</span>`;
+            return `<tr><td>${c.name || h.client_id}</td><td>${h.folio}</td><td>${h.scheme}</td><td>${h.source}</td><td class="${h.realizedPnl >= 0 ? "pos" : "neg"}">${signedInr(h.realizedPnl)}</td><td>${fChip}</td><td>${h.lastDate}</td></tr>`;
           }).join("")
-        : '<tr><td colspan="6" class="empty">No exited schemes.</td></tr>';
+        : '<tr><td colspan="7" class="empty">No exited schemes.</td></tr>';
     }
 
     document.getElementById("resetPortfolioBtn").addEventListener("click", () => {
@@ -769,7 +810,7 @@
 
     document.getElementById("exportBtn").addEventListener("click", () => {
       const { clean: rows } = prepareOrders();
-      const cols = ["order_date", "source", "type", "pan", "scheme", "folio_no", "units", "amount"];
+      const cols = ["order_date", "_source", "type", "pan", "scheme", "folio_no", "units", "amount"];
       const csv = [cols.join(","), ...rows.map((r) => cols.map((c) => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
