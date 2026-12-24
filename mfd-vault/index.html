@@ -111,7 +111,7 @@
   <div id="lockScreen">
     <form class="lock-card" id="lockForm">
       <h1>Universal Money Mart</h1>
-      <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">ARN-288927 · Vault CRM Passcode</p>
+      <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">ARN-288927 · Vignesh D · Vault CRM Passcode</p>
       <input id="pinInput" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required />
       <button class="btn btn-gold" type="submit">Unlock Vault</button>
       <div id="lockErr" class="down" style="font-size:12px;margin-top:10px;"></div>
@@ -122,7 +122,7 @@
     <header class="topbar">
       <div>
         <div class="brand-h">Universal Money Mart</div>
-        <div class="brand-s">ARN-288927 · Vault CRM · Overview, Clients, AMC, Scheme &amp; Capital Gains</div>
+        <div class="brand-s">ARN-288927 (Registered: Vignesh D) · Vault CRM · Overview, Clients, AMC, Scheme &amp; Capital Gains</div>
       </div>
       <div class="controls">
         <select id="clientFilter"><option value="">All Clients (Overview)</option></select>
@@ -300,7 +300,7 @@
 
     <footer class="status-bar">
       <div><span class="dot" id="navDot"></span><span id="navFooter">NAV status: checking...</span></div>
-      <div>Universal Money Mart · AMFI Registered Mutual Fund Distributor (ARN-288927)</div>
+      <div>Universal Money Mart · AMFI Registered Mutual Fund Distributor (ARN-288927 — Vignesh D)</div>
     </footer>
   </div>
 
@@ -340,7 +340,7 @@
     const WHATSAPP_NO = "917200752628";
     const BATCH = 1000;
     const AMFI_CACHE_KEY = "umm_amfi_nav_v3";
-    const DISCLAIMER_TEXT = "Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Past performance is not indicative of future returns. Distributed by Universal Money Mart (AMFI Registered Mutual Fund Distributor — ARN-288927).";
+    const DISCLAIMER_TEXT = "Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Past performance is not indicative of future returns. Distributed by Universal Money Mart (trade name) — AMFI Registered Mutual Fund Distributor ARN-288927, registered in the name of Vignesh D.";
     const QUOTES = [
       "Time in the market beats timing the market.",
       "The stock market is designed to transfer money from the active to the patient. — Warren Buffett",
@@ -364,8 +364,12 @@
       }
     } catch (_) {}
 
-    const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
-    const signed = (n) => (Number(n || 0) >= 0 ? "+" : "-") + inr(Math.abs(Number(n || 0)));
+    const cleanZero = (n) => (Math.abs(Number(n || 0)) < 0.5 ? 0 : Number(n || 0));
+    const inr = (n) => "₹" + Math.abs(cleanZero(n)).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+    const signed = (n) => {
+      const v = cleanZero(n);
+      return (v >= 0 ? "+" : "-") + inr(v);
+    };
     const normScheme = (s) => String(s || "").toLowerCase().replace(/\(formerly.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
@@ -578,7 +582,7 @@
       const total = rows.reduce((s, g) => s + g.gain, 0);
       const stcg = rows.filter((g) => g.term === "STCG").reduce((s, g) => s + g.gain, 0);
       const ltcg = rows.filter((g) => g.term === "LTCG").reduce((s, g) => s + g.gain, 0);
-      const tEl = document.getElementById("cgTotal"); tEl.textContent = signed(total); tEl.className = "stat-v " + (total >= 0 ? "up" : "down");
+      const tEl = document.getElementById("cgTotal"); tEl.textContent = signed(total); tEl.className = "stat-v " + (cleanZero(total) >= 0 ? "up" : "down");
       document.getElementById("cgStcg").textContent = signed(stcg);
       document.getElementById("cgLtcg").textContent = signed(ltcg);
       document.getElementById("cgBody").innerHTML = [...rows].reverse().map((g) => `
@@ -587,7 +591,7 @@
           <td>${g.units.toFixed(3)}</td><td>${fmtDate(g.buyIso)}</td><td>${g.days}d</td>
           <td><span class="pill ${g.term === "LTCG" ? "pill-ltcg" : "pill-stcg"}">${g.term}</span></td>
           <td>${inr(g.buyVal)}</td><td>${inr(g.sellVal)}</td>
-          <td class="${g.gain >= 0 ? "up" : "down"}">${signed(g.gain)}</td>
+          <td class="${cleanZero(g.gain) >= 0 ? "up" : "down"}">${signed(g.gain)}</td>
         </tr>
       `).join("") || `<tr><td colspan="12" style="text-align:center;color:var(--muted);">No realised redemptions / switches</td></tr>`;
     }
@@ -639,7 +643,7 @@
             <div class="top3-name">${esc(cl.name)}</div>
             <div class="top3-row"><span>Invested</span><strong>${inr(cl.invested)}</strong></div>
             <div class="top3-row"><span>Current</span><strong>${inr(cl.currentVal)}</strong></div>
-            <div class="top3-row"><span>Gain</span><strong class="${gain >= 0 ? "up" : "down"}">${signed(gain)}</strong></div>
+            <div class="top3-row"><span>Gain</span><strong class="${cleanZero(gain) >= 0 ? "up" : "down"}">${signed(gain)}</strong></div>
           </div>
         `;
       }).join("");
@@ -673,9 +677,9 @@
       document.getElementById("sActiveCount").textContent = `${active.length} active schemes`;
       document.getElementById("sCurrent").textContent = inr(currentVal);
       document.getElementById("sNavMeta").textContent = state.amfiNavDate ? `AMFI NAV: ${state.amfiNavDate}` : "Order / cached NAV";
-      const uEl = document.getElementById("sUnreal"); uEl.textContent = signed(unreal); uEl.className = "stat-v " + (unreal >= 0 ? "up" : "down");
-      document.getElementById("sUnrealPct").textContent = `${unrealPct >= 0 ? "+" : ""}${unrealPct.toFixed(2)}%`;
-      const bEl = document.getElementById("sBooked"); bEl.textContent = signed(booked); bEl.className = "stat-v " + (booked >= 0 ? "up" : "down");
+      const uEl = document.getElementById("sUnreal"); uEl.textContent = signed(unreal); uEl.className = "stat-v " + (cleanZero(unreal) >= 0 ? "up" : "down");
+      document.getElementById("sUnrealPct").textContent = `${cleanZero(unrealPct) >= 0 ? "+" : ""}${cleanZero(unrealPct).toFixed(2)}%`;
+      const bEl = document.getElementById("sBooked"); bEl.textContent = signed(booked); bEl.className = "stat-v " + (cleanZero(booked) >= 0 ? "up" : "down");
       document.getElementById("sExitCount").textContent = `${exited.length} exited folios`;
 
       document.getElementById("holdingsBody").innerHTML = active.map((h) => `
@@ -685,8 +689,8 @@
           <td>${esc(h.amc)}</td><td>${esc(h.folio)}</td><td>${esc(h.scheme)}</td>
           <td>${h.units.toFixed(3)}</td><td>₹${h.avgNav.toFixed(2)}</td><td>₹${h.nav.toFixed(2)}</td>
           <td>${inr(h.invested)}</td><td>${inr(h.currentVal)}</td>
-          <td class="${h.gain >= 0 ? "up" : "down"}">${signed(h.gain)}</td>
-          <td class="${h.booked >= 0 ? "up" : "down"}">${signed(h.booked)}</td>
+          <td class="${cleanZero(h.gain) >= 0 ? "up" : "down"}">${signed(h.gain)}</td>
+          <td class="${cleanZero(h.booked) >= 0 ? "up" : "down"}">${signed(h.booked)}</td>
         </tr>
       `).join("") || `<tr><td colspan="12" style="text-align:center;color:var(--muted);">No active holdings</td></tr>`;
 
@@ -696,8 +700,8 @@
           <tr>
             <td><strong>${esc(cl.name)}</strong></td><td>${esc(cl.pan || "-")}</td><td>${cl.schemes}</td>
             <td>${inr(cl.invested)}</td><td>${inr(cl.currentVal)}</td>
-            <td class="${gain >= 0 ? "up" : "down"}">${signed(gain)}</td>
-            <td class="${cl.booked >= 0 ? "up" : "down"}">${signed(cl.booked)}</td>
+            <td class="${cleanZero(gain) >= 0 ? "up" : "down"}">${signed(gain)}</td>
+            <td class="${cleanZero(cl.booked) >= 0 ? "up" : "down"}">${signed(cl.booked)}</td>
             <td class="controls">
               <button class="btn btn-sm" onclick="clientAction('${cl.cid}','pdf')">PDF</button>
               <button class="btn btn-sm btn-wa" onclick="clientAction('${cl.cid}','wa')">WA</button>
@@ -715,7 +719,7 @@
       }
       document.getElementById("amcBody").innerHTML = [...amcMap.values()].sort((a,b) => b.invested - a.invested).map((a) => {
         const g = a.currentVal - a.invested;
-        return `<tr><td><strong>${esc(a.amc)}</strong></td><td>${a.folios}</td><td>${inr(a.invested)}</td><td>${inr(a.currentVal)}</td><td class="${g >= 0 ? "up" : "down"}">${signed(g)}</td><td class="${a.booked >= 0 ? "up" : "down"}">${signed(a.booked)}</td></tr>`;
+        return `<tr><td><strong>${esc(a.amc)}</strong></td><td>${a.folios}</td><td>${inr(a.invested)}</td><td>${inr(a.currentVal)}</td><td class="${cleanZero(g) >= 0 ? "up" : "down"}">${signed(g)}</td><td class="${cleanZero(a.booked) >= 0 ? "up" : "down"}">${signed(a.booked)}</td></tr>`;
       }).join("");
 
       const schMap = new Map();
@@ -728,7 +732,7 @@
       document.getElementById("schemesBody").innerHTML = [...schMap.values()].sort((a,b) => b.invested - a.invested).map((s) => {
         const avgNav = s.units > 0 ? s.invested / s.units : 0;
         const g = s.currentVal - s.invested;
-        return `<tr><td>${esc(s.scheme)}</td><td>${esc(s.amc)}</td><td>${s.units.toFixed(3)}</td><td>₹${avgNav.toFixed(2)}</td><td>₹${s.nav.toFixed(2)}</td><td>${inr(s.invested)}</td><td>${inr(s.currentVal)}</td><td class="${g >= 0 ? "up" : "down"}">${signed(g)}</td></tr>`;
+        return `<tr><td>${esc(s.scheme)}</td><td>${esc(s.amc)}</td><td>${s.units.toFixed(3)}</td><td>₹${avgNav.toFixed(2)}</td><td>₹${s.nav.toFixed(2)}</td><td>${inr(s.invested)}</td><td>${inr(s.currentVal)}</td><td class="${cleanZero(g) >= 0 ? "up" : "down"}">${signed(g)}</td></tr>`;
       }).join("");
 
       const fySel = document.getElementById("fyFilter");
@@ -740,7 +744,7 @@
 
       document.getElementById("exitedBody").innerHTML = exited.map((h) => `
         <tr><td>${esc(h.name)}</td><td>${h.feed}</td><td>${esc(h.folio)}</td><td>${esc(h.scheme)}</td>
-        <td class="${h.booked >= 0 ? "up" : "down"}">${signed(h.booked)}</td><td>${fmtDate(h.lastIso)}</td></tr>
+        <td class="${cleanZero(h.booked) >= 0 ? "up" : "down"}">${signed(h.booked)}</td><td>${fmtDate(h.lastIso)}</td></tr>
       `).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No exited folios</td></tr>`;
 
       const renderFeed = (id, metaId, arr) => {
@@ -786,7 +790,14 @@
       const label = c ? `${c.name} (${c.pan || "-"})` : "All Clients";
       const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
       const fileName = `UMM-Statement-${(c?.name || "All-Clients").replace(/[^a-zA-Z0-9]+/g, "-")}.pdf`;
-      const pdfNum = (n) => (Number(n || 0) < 0 ? "-" : "") + "INR " + Math.abs(Number(n || 0)).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+      const pdfNum = (n) => {
+        const v = cleanZero(n);
+        return (v < 0 ? "-" : "") + "INR " + Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+      };
+      const pdfSigned = (n) => {
+        const v = cleanZero(n);
+        return (v >= 0 ? "+" : "-") + "INR " + Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+      };
 
       const jsPdfCtor = window.jspdf && window.jspdf.jsPDF;
       if (jsPdfCtor) {
@@ -795,9 +806,9 @@
         doc.setTextColor(15, 23, 42);
         doc.text("Universal Money Mart", 14, 18);
 
-        doc.setFontSize(9.5);
+        doc.setFontSize(9.2);
         doc.setTextColor(100, 116, 139);
-        doc.text("ARN-288927 · AMFI Registered Mutual Fund Distributor · Portfolio Statement", 14, 24);
+        doc.text("ARN-288927 (Registered: Vignesh D) · AMFI Registered Mutual Fund Distributor · Portfolio Statement", 14, 24);
         doc.setTextColor(15, 23, 42);
         doc.text(`Client: ${label}`, 14, 32);
         doc.text(`Report Date: ${new Date().toLocaleDateString("en-IN")}`, 140, 32);
@@ -805,8 +816,8 @@
         const kpis = [
           ["Total Invested", pdfNum(invested)],
           ["Current Value", pdfNum(currentVal)],
-          ["Current Gain", `${gain >= 0 ? "+" : ""}${pdfNum(gain)} (${gainPct >= 0 ? "+" : ""}${gainPct.toFixed(2)}%)`],
-          ["Booked P&L", `${booked >= 0 ? "+" : ""}${pdfNum(booked)}`]
+          ["Current Gain", `${pdfSigned(gain)} (${cleanZero(gainPct) >= 0 ? "+" : ""}${cleanZero(gainPct).toFixed(2)}%)`],
+          ["Booked P&L", pdfSigned(booked)]
         ];
         if (typeof doc.autoTable === "function") {
           doc.autoTable({
@@ -828,7 +839,7 @@
                 h.nav.toFixed(2),
                 pdfNum(h.invested),
                 pdfNum(h.currentVal),
-                `${h.gain >= 0 ? "+" : ""}${pdfNum(h.gain)}`
+                pdfSigned(h.gain)
               ])
             : [["-", "-", "No active holdings", "-", "-", "-", "-", "-", "-"]];
 
@@ -839,7 +850,15 @@
             theme: "striped",
             styles: { fontSize: 8, cellPadding: 2.2 },
             headStyles: { fillColor: [15, 23, 42] },
-            columnStyles: { 2: { cellWidth: 56 } }
+            columnStyles: {
+              2: { cellWidth: 56 },
+              3: { halign: "right" },
+              4: { halign: "right" },
+              5: { halign: "right" },
+              6: { halign: "right" },
+              7: { halign: "right" },
+              8: { halign: "right" }
+            }
           });
         }
 
@@ -860,8 +879,8 @@
       const rowsHtml = active.map((h) => `
         <tr>
           <td>${h.feed}</td><td>${esc(h.folio)}</td><td>${esc(h.scheme)}</td>
-          <td>${h.units.toFixed(3)}</td><td>₹${h.avgNav.toFixed(2)}</td><td>₹${h.nav.toFixed(2)}</td>
-          <td>${inr(h.invested)}</td><td>${inr(h.currentVal)}</td><td>${signed(h.gain)}</td>
+          <td style="text-align:right">${h.units.toFixed(3)}</td><td style="text-align:right">₹${h.avgNav.toFixed(2)}</td><td style="text-align:right">₹${h.nav.toFixed(2)}</td>
+          <td style="text-align:right">${inr(h.invested)}</td><td style="text-align:right">${inr(h.currentVal)}</td><td style="text-align:right">${signed(h.gain)}</td>
         </tr>
       `).join("") || `<tr><td colspan="9">No active holdings</td></tr>`;
 
@@ -885,13 +904,13 @@
           .pdf-disc{margin-top:10px;font-size:10px;color:#64748b}
         </style></head><body>
           <div class="pdf-head">
-            <div><div class="pdf-title">Universal Money Mart</div><div>ARN-288927 · Portfolio Statement</div></div>
+            <div><div class="pdf-title">Universal Money Mart</div><div>ARN-288927 (Registered: Vignesh D) · Portfolio Statement</div></div>
             <div style="text-align:right"><strong>${esc(label)}</strong><br/>Date: ${new Date().toLocaleDateString("en-IN")}</div>
           </div>
           <div class="pdf-grid">
             <div class="pdf-box"><small>Invested</small><div><strong>${inr(invested)}</strong></div></div>
             <div class="pdf-box"><small>Current</small><div><strong>${inr(currentVal)}</strong></div></div>
-            <div class="pdf-box"><small>Gain</small><div><strong>${signed(gain)} (${gainPct.toFixed(2)}%)</strong></div></div>
+            <div class="pdf-box"><small>Gain</small><div><strong>${signed(gain)} (${cleanZero(gainPct).toFixed(2)}%)</strong></div></div>
             <div class="pdf-box"><small>Booked P&amp;L</small><div><strong>${signed(booked)}</strong></div></div>
           </div>
           <table><thead><tr><th>Feed</th><th>Folio</th><th>Scheme</th><th>Units</th><th>Avg NAV</th><th>Curr NAV</th><th>Invested</th><th>Current</th><th>Gain</th></tr></thead><tbody>${rowsHtml}</tbody></table>
@@ -914,10 +933,10 @@
       const booked = [...active, ...exited].reduce((s, h) => s + h.booked, 0);
       return [
         `Hello ${c ? c.name : "Client"},`,
-        `Portfolio Summary — *Universal Money Mart (ARN-288927)*:`,
+        `Portfolio Summary — *Universal Money Mart* (ARN-288927, registered in the name of *Vignesh D*):`,
         `• Invested: ${inr(invested)}`,
         `• Current Value: ${inr(currentVal)}`,
-        `• Current Gain: ${signed(gain)} (${gainPct >= 0 ? "+" : ""}${gainPct.toFixed(2)}%)`,
+        `• Current Gain: ${signed(gain)} (${cleanZero(gainPct) >= 0 ? "+" : ""}${cleanZero(gainPct).toFixed(2)}%)`,
         `• Booked P&L (FIFO): ${signed(booked)}`,
         `• Note: Please attach the downloaded PDF report.`,
         ``,
@@ -939,13 +958,14 @@
       const src = document.getElementById("ncSource").value;
       const stage = document.getElementById("ncStage").value;
       const formUrl = document.getElementById("ncFormUrl").value.trim();
+      const identityLine = "I am *Vignesh D*, AMFI Registered Mutual Fund Distributor (*ARN-288927*), operating under trade name *Universal Money Mart*.";
       if (stage === "intro") {
-        return `Hello ${name},\nThank you for reaching out via ${src}. I am Vignesh Dhayalan from *Universal Money Mart (ARN-288927)*.\nShare your goal & SIP/lumpsum amount to start.\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
+        return `Hello ${name},\nThank you for reaching out via ${src}. ${identityLine}\nShare your goal & SIP/lumpsum amount to start.\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
       }
       if (stage === "existing_kyc") {
-        return `Hello ${name},\nKYC already verified — please share:\n1. PAN Card\n2. Cancelled Cheque / Bank Statement / Passbook front page\n3. Mobile & Email\n4. Nominee details\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
+        return `Hello ${name},\n${identityLine}\nKYC already verified — please share:\n1. PAN Card\n2. Cancelled Cheque / Bank Statement / Passbook front page\n3. Mobile & Email\n4. Nominee details\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
       }
-      return `Hello ${name},\nNew KYC Checklist (16 items):\n1. Masked Aadhaar (self-attested) 2. PAN 3. Photo 4. Cheque/Bank proof 5. Phone 6. Mother's name 7. Email 8. Nominee name 9. Relationship 10. Occupation 11. Income 12. Place of birth 13. Nominee PAN 14. Nominee DOB 15. Nominee mobile 16. Nominee email\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
+      return `Hello ${name},\n${identityLine}\nNew KYC Checklist (16 items):\n1. Masked Aadhaar (self-attested) 2. PAN 3. Photo 4. Cheque/Bank proof 5. Phone 6. Mother's name 7. Email 8. Nominee name 9. Relationship 10. Occupation 11. Income 12. Place of birth 13. Nominee PAN 14. Nominee DOB 15. Nominee mobile 16. Nominee email\nForm: ${formUrl}\n\n_Disclaimer: ${DISCLAIMER_TEXT}_`;
     }
     const modal = document.getElementById("newClientModal");
     const refreshNc = () => { document.getElementById("ncPreview").value = buildNewClientMsg(); };
