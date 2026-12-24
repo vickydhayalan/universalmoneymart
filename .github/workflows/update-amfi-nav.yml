@@ -17,33 +17,74 @@ jobs:
 
       - name: Fetch NAVAll.txt & build nav-latest.json
         run: |
-          node -e '
-            const fs = require("fs");
-            const norm = (s) => String(s || "").toLowerCase().replace(/\(formerly.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-            fetch("https://portal.amfiindia.com/spages/NAVAll.txt")
-              .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
-              .then(txt => {
-                const byCode = {}, byIsin = {}, byName = {};
-                let navDate = "";
-                for (const line of txt.split(/\r?\n/)) {
-                  const p = line.split(";");
-                  if (p.length < 6) continue;
-                  const code = p[0].trim(), isin1 = p[1].trim().toUpperCase(), isin2 = p[2].trim().toUpperCase();
-                  const name = p[3].trim(), nav = Number(p[4].trim()), d = p[5].trim();
-                  if (!/^\d+$/.test(code) || !nav) continue;
-                  if (!navDate && d) navDate = d;
-                  const entry = { code, name, nav, date: d };
-                  byCode[code] = entry;
-                  if (isin1 && isin1 !== "-") byIsin[isin1] = entry;
-                  if (isin2 && isin2 !== "-") byIsin[isin2] = entry;
-                  byName[norm(name)] = entry;
-                }
-                fs.mkdirSync("mfd-vault", { recursive: true });
-                fs.writeFileSync("mfd-vault/nav-latest.json", JSON.stringify({ navDate, updatedAt: new Date().toISOString(), byCode, byIsin, byName }));
-                console.log("Saved", Object.keys(byCode).length, "schemes for", navDate);
-              })
-              .catch(err => { console.error(err); process.exit(1); });
-          '
+          cat <<'EOF' > /tmp/build_nav.mjs
+          import fs from "fs";
+
+          const norm = (s) =>
+            String(s || "")
+              .toLowerCase()
+              .replace(/\(formerly.*?\)/g, "")
+              .replace(/[^a-z0-9]+/g, " ")
+              .trim();
+
+          const res = await fetch("https://portal.amfiindia.com/spages/NAVAll.txt", {
+            headers: { "User-Agent": "Mozilla/5.0" }
+          });
+          if (!res.ok) throw new Error("AMFI HTTP " + res.status);
+          const txt = await res.text();
+
+          const byCode = {};
+          const byIsin = {};
+          const byName = {};
+          let navDate = "";
+          let count = 0;
+
+          for (const rawLine of txt.split(/\r?\n/)) {
+            const line = rawLine.trim();
+            if (!line || !line.includes(";")) continue;
+            const p = line.split(";");
+            if (p.length < 5) continue;
+
+            const code = (p[0] || "").trim();
+            if (!/^\d+$/.test(code)) continue;
+
+            const isin1 = (p[1] || "").trim().toUpperCase();
+            const isin2 = (p[2] || "").trim().toUpperCase();
+            const name = (p[3] || "").trim();
+            const nav = Number((p[4] || "").trim());
+            const d = (p[5] || "").trim();
+
+            if (!name || !Number.isFinite(nav) || nav <= 0) continue;
+            if (!navDate && d) navDate = d;
+
+            const entry = { code, name, nav, date: d || navDate };
+            byCode[code] = entry;
+            if (isin1 && isin1 !== "-" && isin1 !== "NA") byIsin[isin1] = entry;
+            if (isin2 && isin2 !== "-" && isin2 !== "NA") byIsin[isin2] = entry;
+            const nk = norm(name);
+            if (nk) byName[nk] = entry;
+            count++;
+          }
+
+          if (count < 1000) {
+            throw new Error("Parsed too few schemes (" + count + "); aborting overwrite");
+          }
+
+          fs.mkdirSync("mfd-vault", { recursive: true });
+          fs.writeFileSync(
+            "mfd-vault/nav-latest.json",
+            JSON.stringify({
+              navDate: navDate || new Date().toISOString().slice(0, 10),
+              updatedAt: new Date().toISOString(),
+              count,
+              byCode,
+              byIsin,
+              byName
+            })
+          );
+          console.log("Saved", count, "schemes for", navDate);
+          EOF
+          node /tmp/build_nav.mjs
 
       - name: Commit nav-latest.json
         run: |
