@@ -7,7 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -101,19 +102,6 @@
     .field { margin-top: 12px; }
     .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: #334155; }
     .field input, .field select, .field textarea { width: 100%; }
-
-    #pdfMount { position: fixed; left: -9999px; top: 0; width: 794px; background: #fff; color: #0f172a; padding: 30px 32px; font-family: "Plus Jakarta Sans", Arial, sans-serif; }
-    .pdf-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #0f766e; padding-bottom: 12px; margin-bottom: 16px; }
-    .pdf-title { font-family: "Instrument Serif", Georgia, serif; font-size: 32px; line-height: 1; }
-    .pdf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-    .pdf-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; background: #f8fafc; }
-    .pdf-box .k { font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: 700; }
-    .pdf-box .v { font-size: 15px; font-weight: 800; margin-top: 3px; }
-    #pdfMount table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
-    #pdfMount th, #pdfMount td { border: 1px solid #cbd5e1; padding: 6px; text-align: left; white-space: normal; }
-    #pdfMount th { background: #0f172a; color: #fff; font-size: 9.5px; }
-    .pdf-quote { margin-top: 16px; padding: 12px 16px; border-left: 4px solid #0f766e; background: #f0fdfa; font-style: italic; font-size: 11px; color: #134e4a; }
-    .pdf-disc { margin-top: 12px; padding-top: 10px; border-top: 1px solid #cbd5e1; font-size: 9.5px; color: #64748b; line-height: 1.45; }
 
     @media (max-width: 980px) { .kpi-grid, .top3-grid, .cg-grid { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 640px) { .kpi-grid, .top3-grid, .cg-grid { grid-template-columns: 1fr; } }
@@ -344,8 +332,6 @@
       </div>
     </div>
   </div>
-
-  <div id="pdfMount"></div>
 
   <script>
     const PASSCODE = "6734";
@@ -799,6 +785,77 @@
       const booked = [...active, ...exited].reduce((s, h) => s + h.booked, 0);
       const label = c ? `${c.name} (${c.pan || "-"})` : "All Clients";
       const quote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+      const fileName = `UMM-Statement-${(c?.name || "All-Clients").replace(/[^a-zA-Z0-9]+/g, "-")}.pdf`;
+      const pdfNum = (n) => (Number(n || 0) < 0 ? "-" : "") + "INR " + Math.abs(Number(n || 0)).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+
+      const jsPdfCtor = window.jspdf && window.jspdf.jsPDF;
+      if (jsPdfCtor) {
+        const doc = new jsPdfCtor({ orientation: "portrait", unit: "mm", format: "a4" });
+        doc.setFontSize(18);
+        doc.setTextColor(15, 23, 42);
+        doc.text("Universal Money Mart", 14, 18);
+
+        doc.setFontSize(9.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text("ARN-288927 · AMFI Registered Mutual Fund Distributor · Portfolio Statement", 14, 24);
+        doc.setTextColor(15, 23, 42);
+        doc.text(`Client: ${label}`, 14, 32);
+        doc.text(`Report Date: ${new Date().toLocaleDateString("en-IN")}`, 140, 32);
+
+        const kpis = [
+          ["Total Invested", pdfNum(invested)],
+          ["Current Value", pdfNum(currentVal)],
+          ["Current Gain", `${gain >= 0 ? "+" : ""}${pdfNum(gain)} (${gainPct >= 0 ? "+" : ""}${gainPct.toFixed(2)}%)`],
+          ["Booked P&L", `${booked >= 0 ? "+" : ""}${pdfNum(booked)}`]
+        ];
+        if (typeof doc.autoTable === "function") {
+          doc.autoTable({
+            startY: 37,
+            head: [kpis.map((k) => k[0])],
+            body: [kpis.map((k) => k[1])],
+            theme: "grid",
+            styles: { fontSize: 9, cellPadding: 3 },
+            headStyles: { fillColor: [15, 118, 110] }
+          });
+
+          const bodyRows = active.length
+            ? active.map((h) => [
+                h.feed,
+                h.folio,
+                h.scheme,
+                h.units.toFixed(3),
+                h.avgNav.toFixed(2),
+                h.nav.toFixed(2),
+                pdfNum(h.invested),
+                pdfNum(h.currentVal),
+                `${h.gain >= 0 ? "+" : ""}${pdfNum(h.gain)}`
+              ])
+            : [["-", "-", "No active holdings", "-", "-", "-", "-", "-", "-"]];
+
+          doc.autoTable({
+            startY: (doc.lastAutoTable?.finalY || 52) + 6,
+            head: [["Feed", "Folio", "Scheme", "Units", "Avg NAV", "Curr NAV", "Invested", "Current", "Gain"]],
+            body: bodyRows,
+            theme: "striped",
+            styles: { fontSize: 8, cellPadding: 2.2 },
+            headStyles: { fillColor: [15, 23, 42] },
+            columnStyles: { 2: { cellWidth: 56 } }
+          });
+        }
+
+        let y = (doc.lastAutoTable?.finalY || 120) + 10;
+        if (y > 265) { doc.addPage(); y = 20; }
+        doc.setFontSize(9);
+        doc.setTextColor(19, 78, 74);
+        doc.text(`"${quote}"`, 14, y, { maxWidth: 182 });
+
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`Disclaimer: ${DISCLAIMER_TEXT}`, 14, y + 10, { maxWidth: 182 });
+
+        doc.save(fileName);
+        return;
+      }
 
       const rowsHtml = active.map((h) => `
         <tr>
@@ -808,84 +865,44 @@
         </tr>
       `).join("") || `<tr><td colspan="9">No active holdings</td></tr>`;
 
-      const mount = document.getElementById("pdfMount");
-      mount.innerHTML = `
-        <div class="pdf-head">
-          <div>
-            <div class="pdf-title">Universal Money Mart</div>
-            <div style="font-size:10.5px;color:#64748b;">AMFI Registered Mutual Fund Distributor (ARN-288927) · Portfolio Statement</div>
+      const iframe = document.createElement("iframe");
+      iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+      document.body.appendChild(iframe);
+      const idoc = iframe.contentWindow.document;
+      idoc.open();
+      idoc.write(`
+        <!doctype html><html><head><title>${esc(fileName)}</title>
+        <style>
+          body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}
+          .pdf-head{display:flex;justify-content:space-between;border-bottom:3px solid #0f766e;padding-bottom:10px;margin-bottom:14px}
+          .pdf-title{font-size:26px;font-weight:700}
+          .pdf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+          .pdf-box{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px}
+          table{width:100%;border-collapse:collapse;font-size:11px}
+          th,td{border:1px solid #cbd5e1;padding:6px;text-align:left}
+          th{background:#0f172a;color:#fff}
+          .pdf-quote{margin-top:14px;padding:10px 14px;border-left:4px solid #0f766e;background:#f0fdfa;font-style:italic}
+          .pdf-disc{margin-top:10px;font-size:10px;color:#64748b}
+        </style></head><body>
+          <div class="pdf-head">
+            <div><div class="pdf-title">Universal Money Mart</div><div>ARN-288927 · Portfolio Statement</div></div>
+            <div style="text-align:right"><strong>${esc(label)}</strong><br/>Date: ${new Date().toLocaleDateString("en-IN")}</div>
           </div>
-          <div style="text-align:right;font-size:10.5px;color:#334155;">
-            <div><strong>${esc(label)}</strong></div>
-            <div>Date: ${new Date().toLocaleDateString("en-IN")}</div>
+          <div class="pdf-grid">
+            <div class="pdf-box"><small>Invested</small><div><strong>${inr(invested)}</strong></div></div>
+            <div class="pdf-box"><small>Current</small><div><strong>${inr(currentVal)}</strong></div></div>
+            <div class="pdf-box"><small>Gain</small><div><strong>${signed(gain)} (${gainPct.toFixed(2)}%)</strong></div></div>
+            <div class="pdf-box"><small>Booked P&amp;L</small><div><strong>${signed(booked)}</strong></div></div>
           </div>
-        </div>
-        <div class="pdf-grid">
-          <div class="pdf-box"><div class="k">Total Invested</div><div class="v">${inr(invested)}</div></div>
-          <div class="pdf-box"><div class="k">Current Value</div><div class="v">${inr(currentVal)}</div></div>
-          <div class="pdf-box"><div class="k">Current Gain</div><div class="v">${signed(gain)} (${gainPct >= 0 ? "+" : ""}${gainPct.toFixed(2)}%)</div></div>
-          <div class="pdf-box"><div class="k">Booked P&amp;L</div><div class="v">${signed(booked)}</div></div>
-        </div>
-        <table>
-          <thead><tr><th>Feed</th><th>Folio</th><th>Scheme</th><th>Units</th><th>Avg NAV</th><th>Curr NAV</th><th>Invested</th><th>Current</th><th>Gain</th></tr></thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-        <div class="pdf-quote">"${esc(quote)}"</div>
-        <div class="pdf-disc"><strong>Disclaimer:</strong> ${DISCLAIMER_TEXT}</div>
-      `;
-
-      const fileName = `UMM-Statement-${(c?.name || "All-Clients").replace(/[^a-zA-Z0-9]+/g, "-")}.pdf`;
-
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
-      }
-
-      if (typeof window.html2pdf === "function") {
-        const prev = mount.style.cssText;
-        mount.style.cssText = "position:fixed;left:0;top:0;width:794px;background:#ffffff;color:#0f172a;padding:30px 32px;z-index:2147483646;opacity:0.01;pointer-events:none;";
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-        try {
-          await window.html2pdf().set({
-            margin: [8, 8, 8, 8],
-            filename: fileName,
-            image: { type: "jpeg", quality: 0.98 },
-            html2canvas: {
-              scale: 2,
-              useCORS: true,
-              scrollX: 0,
-              scrollY: 0,
-              windowWidth: 794,
-              backgroundColor: "#ffffff"
-            },
-            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-          }).from(mount).save();
-          return;
-        } catch (err) {
-          console.error("html2pdf failed, falling back to print:", err);
-        } finally {
-          mount.style.cssText = prev;
-        }
-      }
-
-      const w = window.open("", "_blank");
-      if (w) {
-        w.document.write(`
-          <!doctype html><html><head><title>${esc(fileName)}</title>
-          <style>
-            body{font-family:Arial,sans-serif;padding:24px;color:#0f172a}
-            .pdf-head{display:flex;justify-content:space-between;border-bottom:3px solid #0f766e;padding-bottom:10px;margin-bottom:14px}
-            .pdf-title{font-size:26px;font-weight:700}
-            .pdf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-            .pdf-box{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px}
-            table{width:100%;border-collapse:collapse;font-size:11px}
-            th,td{border:1px solid #cbd5e1;padding:6px;text-align:left}
-            th{background:#0f172a;color:#fff}
-            .pdf-quote{margin-top:14px;padding:10px 14px;border-left:4px solid #0f766e;background:#f0fdfa;font-style:italic}
-            .pdf-disc{margin-top:10px;font-size:10px;color:#64748b}
-          </style></head><body>${mount.innerHTML}<script>window.onload=()=>setTimeout(()=>window.print(),200);<\/script></body></html>
-        `);
-        w.document.close();
-      }
+          <table><thead><tr><th>Feed</th><th>Folio</th><th>Scheme</th><th>Units</th><th>Avg NAV</th><th>Curr NAV</th><th>Invested</th><th>Current</th><th>Gain</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+          <div class="pdf-quote">"${esc(quote)}"</div>
+          <div class="pdf-disc"><strong>Disclaimer:</strong> ${esc(DISCLAIMER_TEXT)}</div>
+        </body></html>
+      `);
+      idoc.close();
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => iframe.remove(), 2000);
     }
 
     function buildClientText(cid) {
