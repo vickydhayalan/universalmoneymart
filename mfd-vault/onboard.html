@@ -3,59 +3,227 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Universal Money Mart · New Client Onboarding</title>
+  <title>Universal Money Mart · New Client Onboarding &amp; KYC Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#f1f5f9; --paper:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --accent:#0f766e; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; background:var(--bg); color:var(--ink); padding:24px 16px; }
-    .wrap { max-width:740px; margin:0 auto; background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:28px; }
-    h1 { font-family:"Instrument Serif",Georgia,serif; font-size:32px; margin:0; }
-    .sub { font-size:13px; color:var(--muted); margin:4px 0 20px; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-    .full { grid-column:1 / -1; }
-    label { display:block; font-size:12px; font-weight:700; margin-bottom:5px; color:#334155; }
-    input, select, textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:13px; font-family:inherit; background:#f8fafc; }
-    .kyc-only { display:none; }
-    .kyc-only.show { display:block; }
-    .btn { padding:12px 18px; border-radius:10px; border:none; font-weight:700; font-size:13px; cursor:pointer; }
-    .btn-mail { background:#1d4ed8; color:#fff; }
-    .btn-wa { background:#16a34a; color:#fff; }
-    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
-    .note { margin-top:18px; font-size:11.5px; color:var(--muted); border-top:1px solid var(--line); padding-top:12px; line-height:1.5; }
-    @media (max-width:640px) { .grid { grid-template-columns:1fr; } }
+    :root {
+      --bg: #f1f5f9;
+      --paper: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 26px 16px 40px;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 30px 28px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+    }
+    .brand-head {
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 36px;
+      line-height: 1.05;
+      margin: 0;
+    }
+    .sub-line1 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 6px;
+    }
+    .sub-line2 {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .full { grid-column: 1 / -1; }
+    .section-title {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 6px;
+      margin-top: 8px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #f8fafc;
+      color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #99f6e4;
+      border-color: var(--accent);
+      background: #fff;
+    }
+    .new-kyc-only { display: none; }
+    .new-kyc-only.show { display: block; }
+
+    .upload-box {
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .upload-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #99f6e4;
+    }
+    .upload-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .upload-item label { margin: 0; font-size: 12.5px; color: #134e4a; }
+    .upload-item input[type="file"] {
+      width: auto;
+      max-width: 240px;
+      padding: 4px 6px;
+      font-size: 11.5px;
+      background: #fff;
+    }
+    .file-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .upload-note {
+      font-size: 11.5px;
+      color: #115e59;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .btn {
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-mail { background: #1d4ed8; color: #fff; }
+    .btn-wa { background: #16a34a; color: #fff; }
+
+    .note {
+      margin-top: 20px;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      line-height: 1.5;
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .upload-item input[type="file"] { width: 100%; max-width: none; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Universal Money Mart</h1>
-    <div class="sub">AMFI Registered Mutual Fund Distributor (ARN-288927) · New Client Onboarding &amp; KYC Form</div>
+    <div class="brand-head">
+      <h1>Universal Money Mart</h1>
+      <div class="sub-line1">VIGNESH D · AMFI Registered Mutual Fund Distributor (ARN-288927)</div>
+      <div class="sub-line2">New Client Onboarding &amp; KYC Form</div>
+    </div>
 
     <div class="grid">
       <div class="full">
-        <label>KYC Status</label>
+        <label for="kycType">KYC Status</label>
         <select id="kycType">
-          <option value="new">New KYC (All 16 items required)</option>
-          <option value="existing">Already KYC Verified (Short checklist)</option>
+          <option value="new">New KYC (All details &amp; 4 documents required)</option>
+          <option value="existing">Already KYC Verified (Details + Aadhaar / PAN / Bank proof)</option>
         </select>
       </div>
-      <div><label>Full Name (as per PAN)</label><input id="name" required /></div>
-      <div><label>Phone Number</label><input id="phone" type="tel" required /></div>
-      <div><label>Email ID</label><input id="email" type="email" required /></div>
-      <div><label>PAN Number</label><input id="pan" /></div>
-      <div class="kyc-only show"><label>Mother's Name</label><input id="mother" /></div>
-      <div class="kyc-only show"><label>Occupation</label><input id="occ" /></div>
-      <div class="kyc-only show"><label>Annual Income</label><input id="income" /></div>
-      <div class="kyc-only show"><label>Place of Birth</label><input id="pob" /></div>
-      <div><label>Nominee Name</label><input id="nomName" /></div>
-      <div><label>Nominee Relationship</label><input id="nomRel" /></div>
+
+      <div class="section-title">1. Personal &amp; KYC Details</div>
+      <div><label>Full Name (as per PAN) *</label><input id="name" type="text" placeholder="Enter full name" required /></div>
+      <div><label>Phone Number *</label><input id="phone" type="tel" placeholder="10-digit mobile number" required /></div>
+      <div><label>Email ID *</label><input id="email" type="email" placeholder="yourname@email.com" required /></div>
+      <div><label>PAN Number *</label><input id="pan" type="text" placeholder="ABCDE1234F" style="text-transform:uppercase;" /></div>
+
+      <div><label>Occupation *</label><input id="occ" type="text" placeholder="e.g., Salaried / Business / Student" /></div>
+      <div><label>Annual Income *</label><input id="income" type="text" placeholder="e.g., 5 - 10 Lakhs" /></div>
+      <div><label>Place of Birth *</label><input id="pob" type="text" placeholder="City / Town" /></div>
+      <div class="new-kyc-only show"><label>Mother's Name *</label><input id="mother" type="text" placeholder="Enter mother's name" /></div>
+
+      <div class="section-title">2. Nominee Details</div>
+      <div><label>Nominee Name</label><input id="nomName" type="text" placeholder="Enter nominee name" /></div>
+      <div><label>Nominee Relationship</label><input id="nomRel" type="text" placeholder="e.g., Spouse / Father / Mother" /></div>
       <div><label>Nominee DOB</label><input id="nomDob" type="date" /></div>
-      <div><label>Nominee Mobile Number</label><input id="nomPhone" type="tel" /></div>
-      <div class="full"><label>Nominee Email ID</label><input id="nomEmail" type="email" /></div>
-      <div class="kyc-only show"><label>Nominee PAN Number</label><input id="nomPan" /></div>
-      <div class="full">
-        <label>Document Reminder (Attach these in Email / WhatsApp)</label>
-        <div id="docList" style="font-size:12.5px;background:#f0fdfa;border:1px solid #99f6e4;padding:12px;border-radius:10px;line-height:1.6;"></div>
+      <div><label>Nominee Mobile Number</label><input id="nomPhone" type="tel" placeholder="10-digit mobile number" /></div>
+      <div><label>Nominee Email ID</label><input id="nomEmail" type="email" placeholder="nominee@email.com" /></div>
+      <div class="new-kyc-only show"><label>Nominee PAN Number</label><input id="nomPan" type="text" placeholder="ABCDE1234F" style="text-transform:uppercase;" /></div>
+
+      <div class="section-title">3. Document Checklist &amp; Attachment Readiness</div>
+      <div class="full upload-box">
+        <div class="upload-item">
+          <label>1. Masked Aadhaar Card (Self-attested, for Address)</label>
+          <input id="docAadhaar" type="file" accept="image/*,.pdf" />
+        </div>
+        <div class="upload-item">
+          <label>2. PAN Card (Self-attested)</label>
+          <input id="docPan" type="file" accept="image/*,.pdf" />
+        </div>
+        <div class="upload-item">
+          <label>3. Cancelled Cheque / Bank Statement / Passbook front page</label>
+          <input id="docBank" type="file" accept="image/*,.pdf" />
+        </div>
+        <div class="upload-item new-kyc-only show" id="photoRow">
+          <label>4. Passport Size Photo (for New KYC)</label>
+          <input id="docPhoto" type="file" accept="image/*" />
+        </div>
+        <div class="upload-note">
+          <strong>Note:</strong> Selecting files above confirms your documents are ready and lists them in your submission. Because this is a secure browser form, please <strong>attach those same files directly</strong> in the Email / WhatsApp window that opens when you click Submit.
+        </div>
       </div>
     </div>
 
@@ -65,7 +233,7 @@
     </div>
 
     <div class="note">
-      Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Past performance is not indicative of future returns. Distributed by Universal Money Mart (AMFI Registered Mutual Fund Distributor — ARN-288927).
+      Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Past performance is not indicative of future returns. Distributed by Universal Money Mart (trade name) — AMFI Registered Mutual Fund Distributor (ARN-288927), registered in the name of <strong>VIGNESH D</strong>.
     </div>
   </div>
 
@@ -74,33 +242,67 @@
     const MY_WA = "917200752628";
     const kycSel = document.getElementById("kycType");
 
-    function updateDocs() {
+    function updateFields() {
       const isNew = kycSel.value === "new";
-      document.querySelectorAll(".kyc-only").forEach((el) => el.classList.toggle("show", isNew));
-      document.getElementById("docList").innerHTML = isNew
-        ? "1. Masked Aadhaar Card (Self-attested)<br>2. PAN Card (Self-attested)<br>3. Passport size photo<br>4. Cancelled Cheque / Bank Statement / Passbook front page (Self-attested)"
-        : "1. PAN Card<br>2. Cancelled Cheque / Bank Statement / Passbook front page";
+      document.querySelectorAll(".new-kyc-only").forEach((el) => {
+        el.classList.toggle("show", isNew);
+      });
     }
-    kycSel.addEventListener("change", updateDocs);
-    updateDocs();
+    kycSel.addEventListener("change", updateFields);
+    updateFields();
+
+    function getFileStatus(id, label) {
+      const input = document.getElementById(id);
+      if (input && input.files && input.files.length > 0) {
+        return `✅ ${label}: ${input.files[0].name}`;
+      }
+      return `⬜ ${label}: (Please attach)`;
+    }
 
     function buildSummary() {
-      const g = (id) => document.getElementById(id).value.trim() || "-";
+      const isNew = kycSel.value === "new";
+      const g = (id) => (document.getElementById(id)?.value || "").trim() || "-";
+
+      const docs = [
+        getFileStatus("docAadhaar", "Masked Aadhaar Card"),
+        getFileStatus("docPan", "PAN Card"),
+        getFileStatus("docBank", "Bank Proof (Cheque/Statement/Passbook)")
+      ];
+      if (isNew) docs.push(getFileStatus("docPhoto", "Passport Size Photo"));
+
       return [
         `New Client Onboarding — Universal Money Mart`,
-        `KYC Status: ${kycSel.value === "new" ? "New KYC" : "Already Verified"}`,
-        `Name: ${g("name")}`, `Phone: ${g("phone")}`, `Email: ${g("email")}`, `PAN: ${g("pan")}`,
-        kycSel.value === "new" ? `Mother: ${g("mother")} | Occupation: ${g("occ")} | Income: ${g("income")} | POB: ${g("pob")}` : "",
-        `Nominee: ${g("nomName")} (${g("nomRel")}), DOB: ${g("nomDob")}, Mobile: ${g("nomPhone")}, Email: ${g("nomEmail")}`,
-        kycSel.value === "new" ? `Nominee PAN: ${g("nomPan")}` : "",
+        `VIGNESH D | AMFI Registered MFD (ARN-288927)`,
+        `KYC Status: ${isNew ? "New KYC" : "Already KYC Verified"}`,
         ``,
-        `Please attach your self-attested KYC documents along with this message.`
-      ].filter(Boolean).join("\n");
+        `— Personal Details —`,
+        `Name: ${g("name")}`,
+        `Phone: ${g("phone")}`,
+        `Email: ${g("email")}`,
+        `PAN: ${g("pan").toUpperCase()}`,
+        `Occupation: ${g("occ")}`,
+        `Annual Income: ${g("income")}`,
+        `Place of Birth: ${g("pob")}`,
+        isNew ? `Mother's Name: ${g("mother")}` : "",
+        ``,
+        `— Nominee Details —`,
+        `Nominee: ${g("nomName")} (${g("nomRel")})`,
+        `DOB: ${g("nomDob")} | Mobile: ${g("nomPhone")}`,
+        `Email: ${g("nomEmail")}`,
+        isNew ? `Nominee PAN: ${g("nomPan").toUpperCase()}` : "",
+        ``,
+        `— Documents Checklist —`,
+        ...docs,
+        ``,
+        `Please attach the self-attested documents listed above to complete onboarding.`
+      ].filter((line, idx, arr) => !(line === "" && arr[idx - 1] === "")).join("\n");
     }
 
     document.getElementById("mailSubmit").addEventListener("click", () => {
-      window.location.href = `mailto:${MY_EMAIL}?subject=${encodeURIComponent("New Client Onboarding — " + (document.getElementById("name").value.trim() || "Client"))}&body=${encodeURIComponent(buildSummary())}`;
+      const clientName = document.getElementById("name").value.trim() || "Client";
+      window.location.href = `mailto:${MY_EMAIL}?subject=${encodeURIComponent("New Client Onboarding — " + clientName)}&body=${encodeURIComponent(buildSummary())}`;
     });
+
     document.getElementById("waSubmit").addEventListener("click", () => {
       window.open(`https://wa.me/${MY_WA}?text=${encodeURIComponent(buildSummary())}`, "_blank", "noopener");
     });
