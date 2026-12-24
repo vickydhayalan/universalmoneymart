@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Money Mart · GST & Business Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #eef2f6; --paper: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0;
+      --accent: #0f766e; --accent-soft: #f0fdfa; --navy: #0b1120; --gold: #d97706; --gold-soft: #fffbeb;
+      --up: #15803d; --down: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+    #lockScreen { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: linear-gradient(135deg, #0b1120 0%, #115e59 100%); padding: 20px; }
+    .lock-card { width: 100%; max-width: 390px; background: var(--paper); border-radius: 22px; padding: 34px 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.32); }
+    .lock-card h1 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 32px; margin: 0; }
+    .pin { width: 100%; padding: 13px; border: 1px solid var(--line); border-radius: 12px; font-size: 24px; letter-spacing: 12px; text-align: center; margin: 16px 0 10px; }
+    #appShell { display: none; height: 100vh; overflow: hidden; flex-direction: column; }
+    .topbar { flex-shrink: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .brand-h { font-family: "Instrument Serif", Georgia, serif; font-size: 24px; line-height: 1; }
+    .brand-s { font-size: 11px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-dark { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); width: 100%; padding: 12px; font-size: 14px; }
+    .container { max-width: 1400px; width: 100%; margin: 0 auto; padding: 16px 24px 28px; flex: 1; overflow-y: auto; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; background: var(--paper); padding: 6px; border-radius: 14px; border: 1px solid var(--line); }
+    .tab { background: transparent; color: var(--muted); padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: none; }
+    .tab.active { background: var(--navy); color: #fff; }
+    .alert-banner { background: var(--gold-soft); border: 1px solid #fde68a; color: #92400e; border-radius: 12px; padding: 10px 14px; font-size: 12.5px; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    .card, .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 15px; padding: 16px 18px; }
+    .stat-k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    .stat-v { font-size: 22px; font-weight: 800; margin-top: 5px; }
+    .stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .chart-box { position: relative; height: 210px; width: 100%; }
+    .view { display: none; } .view.active { display: block; }
+    .table-wrap { overflow-x: auto; max-height: 55vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { font-size: 10.5px; text-transform: uppercase; color: var(--muted); background: #f8fafc; position: sticky; top: 0; }
+    .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+    input, select { background: #f8fafc; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; font-size: 12.5px; font-family: inherit; width: 100%; }
+    .chk-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; margin-top: 8px; font-size: 13px; cursor: pointer; }
+    .chk-row input { width: auto; margin-top: 3px; }
+    .status-bar { flex-shrink: 0; background: var(--paper); border-top: 1px solid var(--line); padding: 9px 24px; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
+    @media (max-width: 900px) { .kpi-grid, .grid-2, .form-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .kpi-grid, .grid-2, .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div id="lockScreen">
+    <form class="lock-card" id="lockForm">
+      <h1>Universal Money Mart</h1>
+      <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">GST &amp; Business Hub · GSTIN: 29BWRPV6671C1ZQ</p>
+      <input id="pinInput" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required />
+      <button class="btn btn-gold" type="submit">Unlock Hub</button>
+      <div id="lockErr" style="color:#b91c1c;font-size:12px;margin-top:8px;"></div>
+    </form>
+  </div>
+
+  <div id="appShell">
+    <header class="topbar">
+      <div>
+        <div class="brand-h">Universal Money Mart</div>
+        <div class="brand-s">GSTIN: 29BWRPV6671C1ZQ · Vignesh D · HSN: 996211 (IGST 18%)</div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="exportBtn" type="button">Export JSON Backup</button>
+        <button class="btn btn-dark" id="lockBtn" type="button">Lock</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="alert-banner">
+        <span>⚠️ Pending: <strong>Dec-26</strong> entries still need to be added before Q3 filing. <strong>GSTR-1 due 13 Jan 2027</strong> · <strong>GSTR-3B due 22 Jan 2027</strong>.</span>
+        <button class="btn btn-primary" type="button" onclick="openTab('add')">+ Add Dec-26 Entry</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-view="dashboard">Dashboard</button>
+        <button class="tab" data-view="mfd">MFD Commission (AMC)</button>
+        <button class="tab" data-view="sales">Sales (B2B GST)</button>
+        <button class="tab" data-view="purchases">Purchases (ITC)</button>
+        <button class="tab" data-view="add">+ Add Monthly Entry</button>
+        <button class="tab" data-view="filing">Quarterly Filing Checklist</button>
+      </div>
+
+      <section id="view-dashboard" class="view active">
+        <div class="kpi-grid">
+          <div class="card"><div class="stat-k">Total Sales (Brokerage)</div><div class="stat-v" id="kSales">₹0</div><div class="stat-sub" id="kSalesCnt">0 invoices</div></div>
+          <div class="card"><div class="stat-k">Output IGST @18%</div><div class="stat-v" id="kIgst">₹0</div><div class="stat-sub" id="kTaxable">Taxable: ₹0</div></div>
+          <div class="card"><div class="stat-k">Total Purchases</div><div class="stat-v" id="kPurch">₹0</div><div class="stat-sub" id="kPurchCnt">0 bills</div></div>
+          <div class="card"><div class="stat-k">Available ITC</div><div class="stat-v" id="kItc" style="color:var(--up);">₹0</div><div class="stat-sub">CGST + SGST + IGST</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3 style="margin:0 0 8px;font-size:14px;">Top AMCs by Commission (₹)</h3><div class="chart-box"><canvas id="amcChart"></canvas></div></div>
+          <div class="card"><h3 style="margin:0 0 8px;font-size:14px;">Top Purchase Vendors (₹)</h3><div class="chart-box"><canvas id="venChart"></canvas></div></div>
+        </div>
+      </section>
+
+      <section id="view-mfd" class="panel view">
+        <h3 style="margin:0;">Detailed AMC-wise MFD Commission</h3>
+        <div class="table-wrap"><table><thead><tr><th>AMC Name</th><th>GSTIN</th><th>Invoices</th><th>Taxable (₹)</th><th>IGST 18% (₹)</th><th>Total (₹)</th><th>Avg / Invoice (₹)</th></tr></thead><tbody id="mfdBody"></tbody></table></div>
+      </section>
+
+      <section id="view-sales" class="panel view">
+        <h3 style="margin:0;">B2B Sales Invoices (GSTR-1 Ready)</h3>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Invoice No.</th><th>AMC / Customer</th><th>GSTIN</th><th>Taxable (₹)</th><th>IGST (₹)</th><th>Total (₹)</th></tr></thead><tbody id="salesBody"></tbody></table></div>
+      </section>
+
+      <section id="view-purchases" class="panel view">
+        <h3 style="margin:0;">Purchase Invoices (ITC Tracker)</h3>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Invoice No.</th><th>Vendor</th><th>Item</th><th>Taxable (₹)</th><th>ITC (₹)</th><th>Total (₹)</th></tr></thead><tbody id="purchBody"></tbody></table></div>
+      </section>
+
+      <section id="view-add" class="panel view">
+        <h3 style="margin:0;">Add Monthly Entry (Saved in Browser + Exportable)</h3>
+        <div class="form-grid">
+          <select id="inType"><option value="sale">Sale (AMC Commission)</option><option value="purchase">Purchase (ITC Bill)</option></select>
+          <input id="inDate" type="date" />
+          <input id="inInv" type="text" placeholder="Invoice No." />
+          <input id="inParty" type="text" placeholder="AMC / Vendor Name" />
+          <input id="inGst" type="text" placeholder="GSTIN" />
+          <input id="inItem" type="text" placeholder="Item (for Purchase)" />
+          <input id="inTaxable" type="number" step="0.01" placeholder="Taxable Value (₹)" />
+          <input id="inGstAmt" type="number" step="0.01" placeholder="IGST / Total GST (₹)" />
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px;" type="button" id="saveEntryBtn">Save Entry</button>
+      </section>
+
+      <section id="view-filing" class="panel view">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h3 style="margin:0;">Quarterly GST Filing Checklist (Q3 Oct–Dec 2026)</h3>
+            <div class="stat-sub">GSTR-1 due 13 Jan 2027 · GSTR-3B due 22 Jan 2027 · Last Month: December</div>
+          </div>
+          <input id="arnInput" type="text" placeholder="Save GSTR-1 / 3B ARN No." style="width:240px;" />
+        </div>
+        <div id="checklistBox" style="margin-top:10px;"></div>
+      </section>
+    </div>
+
+    <footer class="status-bar">
+      <div id="footStatus">Loading gst-data.json...</div>
+      <div>Universal Money Mart · Trade Name of VIGNESH D · GSTIN: 29BWRPV6671C1ZQ</div>
+    </footer>
+  </div>
+
+  <script>
+    const PASSCODE = "6734";
+    const LOCAL_KEY = "umm_gst_extra_v1";
+    const CHK_KEY = "umm_gst_chk_q3_2627";
+    const STEPS = [
+      "GSTR-1: Login gst.gov.in → Returns Dashboard → Select Q3 (Last Month: December)",
+      "GSTR-1: PREPARE ONLINE (Do NOT tick Nil if B2B invoices exist)",
+      "GSTR-1: Table 4A B2B Invoices entered (UNCHECK Differential %, verify POS 27=MH / 33=TN / 29=KA)",
+      "GSTR-1: Table 12 (HSN 996211) & Table 13 (Documents Issued) verified",
+      "GSTR-1: GENERATE SUMMARY → FILE WITH EVC (OTP) → Save GSTR-1 ARN",
+      "GSTR-3B: Verify Table 3.1 auto-populated Taxable & IGST totals → CONFIRM",
+      "GSTR-3B: PROCEED TO PAYMENT → Offset via ITC Credit Ledger (verify Offset Successful)",
+      "GSTR-3B: Tax Liability Breakup → FILE WITH EVC (OTP) → Save GSTR-3B ARN"
+    ];
+
+    const state = { sales: [], purchases: [], extraSales: [], extraPurchases: [], charts: {} };
+    const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+
+    function unlock() {
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "flex";
+      loadData();
+      initChecklist();
+    }
+    document.getElementById("pinInput").addEventListener("input", (e) => {
+      const v = e.target.value.replace(/\D/g, "").slice(0, 4);
+      e.target.value = v;
+      if (v.length === 4) { if (v === PASSCODE) unlock(); else document.getElementById("lockErr").textContent = "Invalid passcode"; }
+    });
+    document.getElementById("lockForm").addEventListener("submit", (e) => { e.preventDefault(); if (document.getElementById("pinInput").value.trim() === PASSCODE) unlock(); });
+    document.getElementById("lockBtn").addEventListener("click", () => { document.getElementById("appShell").style.display = "none"; document.getElementById("lockScreen").style.display = "grid"; document.getElementById("pinInput").value = ""; });
+
+    window.openTab = (name) => {
+      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.view === name));
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
+    };
+    document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => openTab(t.dataset.view)));
+
+    async function loadData() {
+      try {
+        const extra = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{"sales":[],"purchases":[]}');
+        state.extraSales = extra.sales || [];
+        state.extraPurchases = extra.purchases || [];
+      } catch (_) {}
+      try {
+        const r = await fetch("./gst-data.json?v=" + Date.now(), { cache: "no-store" });
+        if (r.ok) {
+          const j = await r.json();
+          state.sales = j.sales || [];
+          state.purchases = j.purchases || [];
+          document.getElementById("footStatus").textContent = `Loaded gst-data.json (${state.sales.length} sales, ${state.purchases.length} purchases)`;
+        }
+      } catch (_) {
+        document.getElementById("footStatus").textContent = "Upload gst-data.json to mfd-vault/ folder to load history.";
+      }
+      render();
+    }
+
+    function render() {
+      const sales = [...state.sales, ...state.extraSales];
+      const purchases = [...state.purchases, ...state.extraPurchases];
+      const sTot = sales.reduce((s, x) => s + Number(x.total || 0), 0);
+      const sTax = sales.reduce((s, x) => s + Number(x.taxable || 0), 0);
+      const sIgst = sales.reduce((s, x) => s + Number(x.igst || 0), 0);
+      const pTot = purchases.reduce((s, x) => s + Number(x.total || 0), 0);
+      const pItc = purchases.reduce((s, x) => s + Number(x.cgst || 0) + Number(x.sgst || 0) + Number(x.igst || 0), 0);
+
+      document.getElementById("kSales").textContent = inr(sTot);
+      document.getElementById("kSalesCnt").textContent = `${sales.length} invoices`;
+      document.getElementById("kIgst").textContent = inr(sIgst);
+      document.getElementById("kTaxable").textContent = `Taxable: ${inr(sTax)}`;
+      document.getElementById("kPurch").textContent = inr(pTot);
+      document.getElementById("kPurchCnt").textContent = `${purchases.length} bills`;
+      document.getElementById("kItc").textContent = inr(pItc);
+
+      const amcMap = new Map();
+      for (const s of sales) {
+        const k = s.amc || "Unknown";
+        const a = amcMap.get(k) || { amc: k, gstin: s.gstin || "-", cnt: 0, tax: 0, igst: 0, tot: 0 };
+        a.cnt++; a.tax += Number(s.taxable || 0); a.igst += Number(s.igst || 0); a.tot += Number(s.total || 0);
+        amcMap.set(k, a);
+      }
+      const amcList = [...amcMap.values()].sort((a, b) => b.tot - a.tot);
+      document.getElementById("mfdBody").innerHTML = amcList.map((a) => `<tr><td><strong>${a.amc}</strong></td><td>${a.gstin}</td><td>${a.cnt}</td><td>${inr(a.tax)}</td><td>${inr(a.igst)}</td><td><strong>${inr(a.tot)}</strong></td><td>${inr(a.tot / a.cnt)}</td></tr>`).join("");
+
+      const venMap = new Map();
+      for (const p of purchases) {
+        const k = p.vendor || "Unknown";
+        venMap.set(k, (venMap.get(k) || 0) + Number(p.total || 0));
+      }
+      const venList = [...venMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+      document.getElementById("salesBody").innerHTML = [...sales].reverse().map((s) => `<tr><td>${s.date}</td><td>${s.invoiceNo}</td><td>${s.amc}</td><td>${s.gstin}</td><td>${inr(s.taxable)}</td><td>${inr(s.igst)}</td><td><strong>${inr(s.total)}</strong></td></tr>`).join("");
+      document.getElementById("purchBody").innerHTML = [...purchases].reverse().map((p) => `<tr><td>${p.date}</td><td>${p.invoiceNo}</td><td>${p.vendor}</td><td>${p.item || "-"}</td><td>${inr(p.taxable)}</td><td>${inr(Number(p.cgst||0)+Number(p.sgst||0)+Number(p.igst||0))}</td><td><strong>${inr(p.total)}</strong></td></tr>`).join("");
+
+      if (window.Chart) {
+        state.charts.amc?.destroy(); state.charts.ven?.destroy();
+        state.charts.amc = new Chart(document.getElementById("amcChart"), {
+          type: "bar", data: { labels: amcList.slice(0, 6).map((a) => a.amc.replace(" Mutual Fund", "")), datasets: [{ data: amcList.slice(0, 6).map((a) => Math.round(a.tot)), backgroundColor: "#0f766e", borderRadius: 6 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+        state.charts.ven = new Chart(document.getElementById("venChart"), {
+          type: "doughnut", data: { labels: venList.map((v) => v[0].slice(0, 18)), datasets: [{ data: venList.map((v) => Math.round(v[1])), backgroundColor: ["#0b1120", "#0f766e", "#d97706", "#2563eb", "#16a34a", "#64748b"] }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "right", labels: { boxWidth: 12, font: { size: 11 } } } } }
+        });
+      }
+    }
+
+    document.getElementById("saveEntryBtn").addEventListener("click", () => {
+      const type = document.getElementById("inType").value;
+      const taxable = Number(document.getElementById("inTaxable").value || 0);
+      const gst = Number(document.getElementById("inGstAmt").value || 0);
+      const rec = {
+        date: document.getElementById("inDate").value || new Date().toISOString().slice(0, 10),
+        invoiceNo: document.getElementById("inInv").value.trim(),
+        gstin: document.getElementById("inGst").value.trim(),
+        taxable, total: Number((taxable + gst).toFixed(2))
+      };
+      if (type === "sale") {
+        state.extraSales.push({ ...rec, amc: document.getElementById("inParty").value.trim(), igst: gst, roundOff: 0 });
+      } else {
+        state.extraPurchases.push({ ...rec, vendor: document.getElementById("inParty").value.trim(), item: document.getElementById("inItem").value.trim(), cgst: 0, sgst: 0, igst: gst });
+      }
+      localStorage.setItem(LOCAL_KEY, JSON.stringify({ sales: state.extraSales, purchases: state.extraPurchases }));
+      alert("Entry saved locally! Use Export JSON Backup anytime.");
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ sales: [...state.sales, ...state.extraSales], purchases: [...state.purchases, ...state.extraPurchases] }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "gst-data-updated.json"; a.click();
+    });
+
+    function initChecklist() {
+      const saved = JSON.parse(localStorage.getItem(CHK_KEY) || '{"checks":[],"arn":""}');
+      const box = document.getElementById("checklistBox"), arn = document.getElementById("arnInput");
+      arn.value = saved.arn || "";
+      const persist = () => {
+        const checks = [...box.querySelectorAll("input[type=checkbox]")].map((c) => c.checked);
+        localStorage.setItem(CHK_KEY, JSON.stringify({ checks, arn: arn.value.trim() }));
+      };
+      box.innerHTML = STEPS.map((s, i) => `<label class="chk-row"><input type="checkbox" ${saved.checks[i] ? "checked" : ""} /><span>${s}</span></label>`).join("");
+      box.addEventListener("change", persist);
+      arn.addEventListener("input", persist);
+    }
+  </script>
+</body>
+</html>
