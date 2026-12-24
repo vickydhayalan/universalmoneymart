@@ -37,6 +37,7 @@
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .input, select { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 13px; }
     .btn { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 13px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     .btn-gold { background: var(--gold); color: #fff; border-color: var(--gold); width: 100%; padding: 12px; font-size: 14px; }
     .btn-wa { background: #16a34a; color: #fff; border-color: #16a34a; }
@@ -191,10 +192,12 @@
     const SUPABASE_URL = "https://dqyvwvvwnbeuphfnbxas.supabase.co";
     const SUPABASE_KEY = "sb_publishable_-RxxFiEfjLDRNIvHeZI39A_WVs-UVlK";
     const WHATSAPP_NO = "917200752628";
+    const APPS_SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_EXEC_URL_HERE";
     const BATCH = 1000;
     const AMFI_CACHE_KEY = "umm_amfi_nav_v1";
 
     const MONTHS = { JAN:"01",FEB:"02",MAR:"03",APR:"04",MAY:"05",JUN:"06",JUL:"07",AUG:"08",SEP:"09",OCT:"10",NOV:"11",DEC:"12" };
+    const MON_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     const state = {
       clients: [], orders: [], selectedCid: "", computed: null,
       amfiByCode: {}, amfiByIsin: {}, amfiByNormName: {}
@@ -212,6 +215,19 @@
     const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
     const signed = (n) => (Number(n || 0) >= 0 ? "+" : "-") + inr(Math.abs(Number(n || 0)));
     const normScheme = (s) => String(s || "").toLowerCase().replace(/\(formerly.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+
+    function formatReportDate(d = new Date()) {
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mmm = MON_SHORT[d.getMonth()];
+      const yyyy = d.getFullYear();
+      return `${dd}-${mmm}-${yyyy}`;
+    }
+    function formatCompactDate(d = new Date()) {
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${yyyy}${mm}${dd}`;
+    }
 
     function parseIso(raw) {
       if (!raw) return "";
@@ -330,10 +346,13 @@
 
     async function syncFeeds() {
       document.getElementById("focusMeta").textContent = "Syncing CAMS & Karvy...";
-      const [clients, orders] = await Promise.all([
-        fetchTable("clients", "id,name,pan", "name.asc"),
-        fetchTable("orders", "*", "order_date.asc"),
-      ]);
+      let clients = [];
+      try {
+        clients = await fetchTable("clients", "id,name,pan,email", "name.asc");
+      } catch (_) {
+        clients = await fetchTable("clients", "id,name,pan", "name.asc");
+      }
+      const orders = await fetchTable("orders", "*", "order_date.asc");
       state.clients = clients;
       state.orders = orders;
       document.getElementById("focusMeta").textContent = `Synced ${clients.length} clients · ${orders.length} raw orders`;
@@ -468,14 +487,30 @@
       ).join("");
     }
 
-    async function downloadStatementPdf() {
+    function getPdfOptions(fileName) {
+      return {
+        margin: [8, 8, 8, 8],
+        filename: fileName,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      };
+    }
+
+    async function generatePdfArtifact({ saveToDisk = false } = {}) {
+      if (!state.computed) render();
       const { active, exited, curCid, cMap } = state.computed;
       const c = curCid ? cMap.get(String(curCid)) : null;
       const invested = active.reduce((s, h) => s + h.invested, 0);
       const currentVal = active.reduce((s, h) => s + h.currentVal, 0);
       const gain = currentVal - invested;
+      const gainPct = invested > 0 ? (gain / invested) * 100 : 0;
       const booked = [...active, ...exited].reduce((s, h) => s + h.booked, 0);
+      const clientName = c?.name || "All Clients";
       const label = c ? `${c.name} (${c.pan || "-"})` : "All Clients";
+      const now = new Date();
+      const reportDate = formatReportDate(now);
+      const navDate = now.toISOString().slice(0, 10);
 
       const rowsHtml = active.map((h) => `
         <tr>
@@ -494,7 +529,7 @@
           </div>
           <div style="text-align:right;font-size:11px;color:#334155;">
             <div><strong>${label}</strong></div>
-            <div>Date: ${new Date().toLocaleDateString("en-IN")}</div>
+            <div>Date: ${reportDate}</div>
           </div>
         </div>
         <div class="pdf-grid">
@@ -509,19 +544,106 @@
         </table>
       `;
 
-      const fileName = `UMM-Statement-${(c?.name || "All-Clients").replace(/[^a-zA-Z0-9]+/g, "-")}.pdf`;
+      const safeName = clientName.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "") || "All_Clients";
+      const fileName = `${safeName}_Portfolio_Report_${formatCompactDate(now)}.pdf`;
+      let pdfBase64 = "";
+
       if (window.html2pdf) {
-        await html2pdf().set({
-          margin: [8, 8, 8, 8],
-          filename: fileName,
-          image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-        }).from(mount).save();
-      } else {
+        const worker = html2pdf().set(getPdfOptions(fileName)).from(mount);
+        if (saveToDisk) {
+          await worker.save();
+        } else {
+          const pdfObj = await worker.toPdf().get("pdf");
+          const dataUri = pdfObj.output("datauristring");
+          pdfBase64 = String(dataUri || "").split(",")[1] || "";
+        }
+      } else if (saveToDisk) {
         const w = window.open("", "_blank");
         w.document.write(`<html><body>${mount.innerHTML}<script>window.print();<\/script></body></html>`);
         w.document.close();
+      }
+
+      return { client: c, clientName, fileName, pdfBase64, invested, currentVal, gain, gainPct, booked, reportDate, navDate };
+    }
+
+    async function downloadStatementPdf() {
+      await generatePdfArtifact({ saveToDisk: true });
+    }
+
+    function buildPortfolioEmailHtml({ clientName, reportDate, navDate, invested, currentVal, gain, gainPct }) {
+      const isGain = gain >= 0;
+      const sign = isGain ? "+" : "-";
+      const color = isGain ? "#15803d" : "#b91c1c";
+      return `
+        <div style="font-family:Arial,sans-serif;color:#0f172a;max-width:600px;margin:0 auto;line-height:1.55;">
+          <p style="font-size:16px;">Dear <strong>${clientName}</strong>,</p>
+          <p style="font-size:15px;">
+            Please find attached your latest mutual fund <strong>Portfolio Report</strong> (NAV as of <strong>${navDate}</strong>) from <strong>Universal Money Mart (ARN-288927)</strong>.
+          </p>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin:18px 0;">
+            <p style="margin:6px 0;font-size:15px;"><strong>Total Invested:</strong> ${inr(invested)}</p>
+            <p style="margin:6px 0;font-size:15px;"><strong>Current Value:</strong> ${inr(currentVal)}</p>
+            <p style="margin:6px 0;font-size:15px;">
+              <strong>Overall Gain / Loss:</strong>
+              <span style="color:${color};font-weight:700;">${sign}${inr(Math.abs(gain))} (${sign}${Math.abs(gainPct).toFixed(2)}%)</span>
+            </p>
+          </div>
+          <p style="font-size:14px;color:#334155;">
+            For any portfolio review or queries, feel free to reply to this email or reach out on WhatsApp.
+          </p>
+          <hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0;" />
+          <p style="font-size:12px;color:#64748b;line-height:1.45;">
+            Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Past performance is not indicative of future returns. Distributed by Universal Money Mart (AMFI Registered Mutual Fund Distributor — ARN-288927).
+          </p>
+        </div>
+      `;
+    }
+
+    async function sendPortfolioMail() {
+      const btn = document.getElementById("mailBtn");
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("PASTE_YOUR_APPS_SCRIPT")) {
+        alert("Set APPS_SCRIPT_URL first after deploying Google Apps Script (Code.gs).");
+        return;
+      }
+
+      if (!state.computed) render();
+      const { curCid, cMap } = state.computed;
+      const clientObj = curCid ? cMap.get(String(curCid)) : null;
+      let toEmail = (clientObj?.email || "").trim();
+      if (!toEmail) {
+        toEmail = (window.prompt(`Enter client email for ${clientObj?.name || "report"}:`) || "").trim();
+      }
+      if (!toEmail) return;
+
+      btn.disabled = true;
+      const prevText = btn.textContent;
+      btn.textContent = "Sending...";
+
+      try {
+        const artifact = await generatePdfArtifact({ saveToDisk: false });
+        const subject = `Portfolio Report (${artifact.reportDate}) — ${artifact.clientName} | Universal Money Mart`;
+        const htmlBody = buildPortfolioEmailHtml(artifact);
+
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            to: toEmail,
+            subject,
+            htmlBody,
+            filename: artifact.fileName,
+            pdfBase64: artifact.pdfBase64
+          })
+        });
+
+        alert(`Mail request sent to ${artifact.clientName} (${toEmail}) with ${artifact.fileName}`);
+      } catch (err) {
+        console.error(err);
+        alert(`Failed to send mail: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevText;
       }
     }
 
@@ -542,7 +664,7 @@
 
     document.getElementById("pdfBtn").addEventListener("click", downloadStatementPdf);
     document.getElementById("waBtn").addEventListener("click", () => window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(statementText())}`, "_blank", "noopener"));
-    document.getElementById("mailBtn").addEventListener("click", () => { window.location.href = `mailto:?subject=${encodeURIComponent("Universal Money Mart · Statement")}&body=${encodeURIComponent(statementText())}`; });
+    document.getElementById("mailBtn").addEventListener("click", sendPortfolioMail);
     document.getElementById("amfiBtn").addEventListener("click", syncAmfiNav);
     document.getElementById("clientFilter").addEventListener("change", (e) => { state.selectedCid = e.target.value; render(); });
     document.getElementById("searchBox").addEventListener("input", render);
