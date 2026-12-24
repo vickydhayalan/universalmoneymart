@@ -17,6 +17,36 @@ jobs:
 
       - name: Fetch NAVAll.txt & build nav-latest.json
         run: |
+          set -e
+          URLS=(
+            "https://portal.amfiindia.com/spages/NAVAll.txt"
+            "https://www.amfiindia.com/spages/NAVAll.txt"
+          )
+          DOWNLOADED=0
+
+          for u in "${URLS[@]}"; do
+            echo "Trying $u ..."
+            code=$(curl -sSL -w "%{http_code}" \
+              -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
+              -H "Accept: text/plain,*/*" \
+              -H "Accept-Language: en-US,en;q=0.9" \
+              -o /tmp/NAVAll.txt \
+              "$u" || true)
+            bytes=$(wc -c < /tmp/NAVAll.txt || echo 0)
+            echo "HTTP status: $code, bytes: $bytes"
+            if [ "$code" = "200" ] && [ "$bytes" -gt 10000 ] && grep -q ";" /tmp/NAVAll.txt; then
+              DOWNLOADED=1
+              break
+            fi
+          done
+
+          if [ "$DOWNLOADED" -eq 0 ]; then
+            echo "AMFI blocked or returned empty response. First 400 chars:"
+            head -c 400 /tmp/NAVAll.txt || true
+            echo ""
+            exit 1
+          fi
+
           cat <<'EOF' > /tmp/build_nav.mjs
           import fs from "fs";
 
@@ -27,12 +57,7 @@ jobs:
               .replace(/[^a-z0-9]+/g, " ")
               .trim();
 
-          const res = await fetch("https://portal.amfiindia.com/spages/NAVAll.txt", {
-            headers: { "User-Agent": "Mozilla/5.0" }
-          });
-          if (!res.ok) throw new Error("AMFI HTTP " + res.status);
-          const txt = await res.text();
-
+          const txt = fs.readFileSync("/tmp/NAVAll.txt", "utf8");
           const byCode = {};
           const byIsin = {};
           const byName = {};
@@ -84,6 +109,7 @@ jobs:
           );
           console.log("Saved", count, "schemes for", navDate);
           EOF
+
           node /tmp/build_nav.mjs
 
       - name: Commit nav-latest.json
