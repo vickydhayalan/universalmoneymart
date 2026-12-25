@@ -2835,5 +2835,773 @@
       "roundOff": 0.0,
       "total": 12.97
     }
+  ],
+  "youtube": [
+    {
+      "date": "2025-03-21",
+      "creditedDate": "2025-03-25",
+      "billingId": "1315-8622-4127",
+      "paymentNo": "GG103X6LWS",
+      "usd": 107.54,
+      "rate": 85.99,
+      "totalAmount": 9247.36,
+      "credited": 9096.0,
+      "days": 180,
+      "period": "2024-09-01 to 2025-02-28"
+    },
+    {
+      "date": "2025-08-22",
+      "creditedDate": "2025-08-25",
+      "billingId": "1315-8622-4127",
+      "paymentNo": "GG1043E45J",
+      "usd": 112.37,
+      "rate": 87.33,
+      "totalAmount": 9813.27,
+      "credited": 9613.0,
+      "days": 152,
+      "period": "2025-03-01 to 2025-07-31"
+    },
+    {
+      "date": "2025-11-21",
+      "creditedDate": "2025-11-25",
+      "billingId": "1315-8622-4127",
+      "paymentNo": "GG1046H2F0",
+      "usd": 134.81,
+      "rate": 87.66,
+      "totalAmount": 11817.44,
+      "credited": 11772.0,
+      "days": 91,
+      "period": "2025-08-01 to 2025-10-31"
+    },
+    {
+      "date": "2026-01-22",
+      "creditedDate": "2025-01-23",
+      "billingId": "1315-8622-4127",
+      "paymentNo": "GG10495E3Z",
+      "usd": 104.81,
+      "rate": 90.07,
+      "totalAmount": 9440.24,
+      "credited": 9395.0,
+      "days": 60,
+      "period": "2025-11-01 to 2025-12-31"
+    },
+    {
+      "date": "2026-04-21",
+      "creditedDate": "2026-04-23",
+      "billingId": "1315-8622-4127",
+      "paymentNo": "GG104CPZLI",
+      "usd": 121.22,
+      "rate": 92.61,
+      "totalAmount": 11226.18,
+      "credited": 11181.0,
+      "days": 89,
+      "period": "2026-01-01 to 2026-03-31"
+    },
+    {
+      "date": "2026-07-21",
+      "creditedDate": "2026-07-23",
+      "billingId": "1315-8622-4127",
+      "paymentNo": "GG104GLL41",
+      "usd": 124.6,
+      "rate": 94.94,
+      "totalAmount": 11829.52,
+      "credited": 11785.0,
+      "days": 90,
+      "period": "2026-04-01 to 2026-06-30"
+    },
+    {
+      "date": "2026-10-22",
+      "creditedDate": "2026-10-23",
+      "billingId": "1315-8622-4127",
+      "paymentNo": "GG104KJUUW",
+      "usd": 136.38,
+      "rate": 93.26,
+      "totalAmount": 12718.8,
+      "credited": 12497.0,
+      "days": 91,
+      "period": "2026-07-01 to 2026-09-30"
+    }
+  ],
+  "dividends": [
+    {
+      "date": "2024-04-16",
+      "stock": "RECLTD",
+      "amount": 9.0
+    },
+    {
+      "date": "2024-06-04",
+      "stock": "TCS",
+      "amount": 28.0
+    },
+    {
+      "date": "2024-06-21",
+      "stock": "MANAPPURAM",
+      "amount": 2.0
+    },
+    {
+      "date": "2024-06-27",
+      "stock": "LTF",
+      "amount": 5.0
+    },
+    {
+      "date": "2024-07-01",
+      "stock": "ACC",
+      "amount": 7.5
+    },
+    {
+      "date": "2024-07-23",
+      "stock": "IDFC",
+      "amount": 5.0
+    },
+    {
+      "date": "2024-07-30",
+      "stock": "ITC",
+      "amount": 75.0
+    },
+    {
+      "date": "2024-08-05",
+      "stock": "BSOFT",
+      "amount": 4.0
+    },
+    {
+      "date": "2024-08-05",
+      "stock": "TCS",
+      "amount": 10.0
+    },
+    {
+      "date": "2024-08-06",
+      "stock": "NESTLEIND",
+      "amount": 11.25
+    },
+    {
+      "date": "2024-08-27",
+      "stock": "HINDALCO",
+      "amount": 3.5
+    },
+    {
+      "date": "2024-09-05",
+      "stock": "PFC",
+      "amount": 3.25
+    },
+    {
+      "date": "2024-09-10",
+      "stock": "MANAPPURAM",
+      "amount": 2.0
+    },
+    {
+      "date": "2024-09-10",
+      "stock": "COALINDIA",
+      "amount": 10.0
+    },
+    {
+      "date": "2024-09-11",
+      "stock": "POWERGRID",
+      "amount": 5.5
+    },
+    {
+      "date": "2024-09-13",
+      "stock": "PFC",
+      "amount": 2.5
+    },
+    {
+      "date": "2024-09-18",
+      "stock": "ONGC",
+      "amount": 3.0
+    },
+    {
+      "date": "2024-09-18",
+      "stock": "RECLTD",
+      "amount": 10.0
+    },
+    {
+      "date": "2024-09-19",
+      "stock": "KTKBANK",
+      "amount": 5.5
+    },
+    {
+      "date": "2024-09-19",
+      "stock": "PRINCEPIPE",
+      "amount": 2.0
+    },
+    {
+      "date": "2024-09-21",
+      "stock": "TVTODAY",
+      "amount": 42.5
+    },
+    {
+      "date": "2024-09-23",
+      "stock": "IRCTC",
+      "amount": 4.0
+    },
+    {
+      "date": "2024-09-27",
+      "stock": "HEIDELBERG",
+      "amount": 16.0
+    },
+    {
+      "date": "2024-09-27",
+      "stock": "WELCORP",
+      "amount": 5.0
+    },
+    {
+      "date": "2024-10-15",
+      "stock": "SJVN",
+      "amount": 3.25
+    },
+    {
+      "date": "2024-10-24",
+      "stock": "NATIONALUM",
+      "amount": 10.0
+    },
+    {
+      "date": "2024-11-05",
+      "stock": "TCS",
+      "amount": 20.0
+    },
+    {
+      "date": "2024-11-13",
+      "stock": "BSOFT",
+      "amount": 2.5
+    },
+    {
+      "date": "2024-11-18",
+      "stock": "NTPC",
+      "amount": 2.5
+    },
+    {
+      "date": "2024-11-22",
+      "stock": "IDFC",
+      "amount": 48.71
+    },
+    {
+      "date": "2024-11-28",
+      "stock": "IRCTC",
+      "amount": 4.0
+    },
+    {
+      "date": "2024-11-29",
+      "stock": "ONGC",
+      "amount": 42.0
+    },
+    {
+      "date": "2024-12-03",
+      "stock": "MANAPPURAM",
+      "amount": 2.0
+    },
+    {
+      "date": "2024-12-04",
+      "stock": "POWERGRID",
+      "amount": 9.0
+    },
+    {
+      "date": "2024-12-06",
+      "stock": "PFC",
+      "amount": 3.5
+    },
+    {
+      "date": "2024-12-06",
+      "stock": "VRLLOG",
+      "amount": 5.0
+    },
+    {
+      "date": "2025-02-07",
+      "stock": "TIPSMUSIC",
+      "amount": 3.0
+    },
+    {
+      "date": "2025-02-18",
+      "stock": "NTPC",
+      "amount": 2.5
+    },
+    {
+      "date": "2025-02-19",
+      "stock": "ONGC",
+      "amount": 35.0
+    },
+    {
+      "date": "2025-02-27",
+      "stock": "NESTLEIND",
+      "amount": 28.5
+    },
+    {
+      "date": "2025-03-01",
+      "stock": "POWERGRID",
+      "amount": 6.5
+    },
+    {
+      "date": "2025-03-06",
+      "stock": "SJVN",
+      "amount": 5.75
+    },
+    {
+      "date": "2025-03-07",
+      "stock": "IRCTC",
+      "amount": 3.0
+    },
+    {
+      "date": "2025-06-23",
+      "stock": "TATAMOTORS",
+      "amount": 18.0
+    },
+    {
+      "date": "2025-06-24",
+      "stock": "TCS",
+      "amount": 30.0
+    },
+    {
+      "date": "2025-07-01",
+      "stock": "ACC",
+      "amount": 7.5
+    },
+    {
+      "date": "2025-07-07",
+      "stock": "TATAPOWER",
+      "amount": 6.75
+    },
+    {
+      "date": "2025-07-24",
+      "stock": "NESTLEIND",
+      "amount": 30.0
+    },
+    {
+      "date": "2025-07-28",
+      "stock": "AXISBANK",
+      "amount": 1.0
+    },
+    {
+      "date": "2025-07-30",
+      "stock": "ITC",
+      "amount": 8.0
+    },
+    {
+      "date": "2025-07-31",
+      "stock": "IDFCFIRSTB",
+      "amount": 3.0
+    },
+    {
+      "date": "2025-07-31",
+      "stock": "IDFCFIRSTB",
+      "amount": 1.0
+    },
+    {
+      "date": "2025-08-04",
+      "stock": "TCS",
+      "amount": 22.0
+    },
+    {
+      "date": "2025-08-11",
+      "stock": "BSOFT",
+      "amount": 4.0
+    },
+    {
+      "date": "2025-08-12",
+      "stock": "TIPSMUSIC",
+      "amount": 4.0
+    },
+    {
+      "date": "2025-08-26",
+      "stock": "VRLLOG",
+      "amount": 10.0
+    },
+    {
+      "date": "2025-08-28",
+      "stock": "JIOFIN",
+      "amount": 0.5
+    },
+    {
+      "date": "2025-09-02",
+      "stock": "HYUNDAI",
+      "amount": 147.0
+    },
+    {
+      "date": "2025-09-12",
+      "stock": "POWERGRID",
+      "amount": 2.5
+    },
+    {
+      "date": "2025-09-17",
+      "stock": "ONGC",
+      "amount": 8.75
+    },
+    {
+      "date": "2025-09-18",
+      "stock": "PRINCEPIPE",
+      "amount": 1.0
+    },
+    {
+      "date": "2025-09-18",
+      "stock": "RVNL",
+      "amount": 1.72
+    },
+    {
+      "date": "2025-09-23",
+      "stock": "IRCTC",
+      "amount": 1.0
+    },
+    {
+      "date": "2025-09-23",
+      "stock": "TVTODAY",
+      "amount": 15.0
+    },
+    {
+      "date": "2025-09-25",
+      "stock": "NTPC",
+      "amount": 3.35
+    },
+    {
+      "date": "2025-09-26",
+      "stock": "HEIDELBERG",
+      "amount": 28.0
+    },
+    {
+      "date": "2025-10-17",
+      "stock": "SJVN",
+      "amount": 1.55
+    },
+    {
+      "date": "2025-10-18",
+      "stock": "TIPSMUSIC",
+      "amount": 4.0
+    },
+    {
+      "date": "2025-11-04",
+      "stock": "TCS",
+      "amount": 22.0
+    },
+    {
+      "date": "2025-11-19",
+      "stock": "COALINDIA",
+      "amount": 24.0
+    },
+    {
+      "date": "2025-11-20",
+      "stock": "HINDUNILVR",
+      "amount": 19.0
+    },
+    {
+      "date": "2025-11-24",
+      "stock": "COALINDIA",
+      "amount": 31.0
+    },
+    {
+      "date": "2025-11-25",
+      "stock": "NTPC",
+      "amount": 2.75
+    },
+    {
+      "date": "2025-11-26",
+      "stock": "ONGC",
+      "amount": 54.0
+    },
+    {
+      "date": "2025-11-26",
+      "stock": "BSOFT",
+      "amount": 2.5
+    },
+    {
+      "date": "2025-12-01",
+      "stock": "POWERGRID",
+      "amount": 9.0
+    },
+    {
+      "date": "2025-12-05",
+      "stock": "IRCTC",
+      "amount": 5.0
+    },
+    {
+      "date": "2025-12-31",
+      "stock": "IOC",
+      "amount": 15.0
+    },
+    {
+      "date": "2026-02-03",
+      "stock": "TCS",
+      "amount": 171.0
+    },
+    {
+      "date": "2026-02-09",
+      "stock": "HAVELLS",
+      "amount": 4.0
+    },
+    {
+      "date": "2026-02-12",
+      "stock": "SUNPHARMA",
+      "amount": 11.0
+    },
+    {
+      "date": "2026-02-16",
+      "stock": "GAIL",
+      "amount": 35.0
+    },
+    {
+      "date": "2026-02-25",
+      "stock": "IRCON",
+      "amount": 6.0
+    },
+    {
+      "date": "2026-02-25",
+      "stock": "VRLLOG",
+      "amount": 10.0
+    },
+    {
+      "date": "2026-02-27",
+      "stock": "HAL",
+      "amount": 35.0
+    },
+    {
+      "date": "2026-02-27",
+      "stock": "ITC",
+      "amount": 13.0
+    },
+    {
+      "date": "2026-02-27",
+      "stock": "POWERGRID",
+      "amount": 6.5
+    },
+    {
+      "date": "2026-03-02",
+      "stock": "PFC",
+      "amount": 12.0
+    },
+    {
+      "date": "2026-03-02",
+      "stock": "ONGC",
+      "amount": 56.25
+    },
+    {
+      "date": "2026-03-03",
+      "stock": "RVNL",
+      "amount": 5.0
+    },
+    {
+      "date": "2026-03-05",
+      "stock": "HINDCOPPER",
+      "amount": 1.0
+    },
+    {
+      "date": "2026-03-09",
+      "stock": "PTC",
+      "amount": 15.0
+    },
+    {
+      "date": "2026-03-09",
+      "stock": "IRCTC",
+      "amount": 10.5
+    },
+    {
+      "date": "2026-03-09",
+      "stock": "COALINDIA",
+      "amount": 11.0
+    },
+    {
+      "date": "2026-03-10",
+      "stock": "BEL",
+      "amount": 9.75
+    },
+    {
+      "date": "2026-03-27",
+      "stock": "IOC",
+      "amount": 10.0
+    },
+    {
+      "date": "2026-03-30",
+      "stock": "PFC",
+      "amount": 9.75
+    },
+    {
+      "date": "2026-04-21",
+      "stock": "VBL",
+      "amount": 1.5
+    },
+    {
+      "date": "2026-05-19",
+      "stock": "VBL",
+      "amount": 1.5
+    },
+    {
+      "date": "2026-06-10",
+      "stock": "LT",
+      "amount": 76.0
+    },
+    {
+      "date": "2026-06-12",
+      "stock": "TCS",
+      "amount": 93.0
+    },
+    {
+      "date": "2026-06-17",
+      "stock": "COLPAL",
+      "amount": 24.0
+    },
+    {
+      "date": "2026-06-19",
+      "stock": "RELIANCE",
+      "amount": 6.0
+    },
+    {
+      "date": "2026-06-25",
+      "stock": "HAVELLS",
+      "amount": 6.0
+    },
+    {
+      "date": "2026-06-29",
+      "stock": "ACC",
+      "amount": 7.5
+    },
+    {
+      "date": "2026-06-30",
+      "stock": "TMCV",
+      "amount": 8.0
+    },
+    {
+      "date": "2026-07-03",
+      "stock": "HINDUNILVR",
+      "amount": 44.0
+    },
+    {
+      "date": "2026-07-03",
+      "stock": "INDHOTEL",
+      "amount": 3.25
+    },
+    {
+      "date": "2026-07-09",
+      "stock": "INDIANB",
+      "amount": 18.25
+    },
+    {
+      "date": "2026-07-09",
+      "stock": "TMPV",
+      "amount": 27.0
+    },
+    {
+      "date": "2026-07-10",
+      "stock": "TATAPOWER",
+      "amount": 17.5
+    },
+    {
+      "date": "2026-07-28",
+      "stock": "ITC",
+      "amount": 80.0
+    },
+    {
+      "date": "2026-07-31",
+      "stock": "TCS",
+      "amount": 36.0
+    },
+    {
+      "date": "2026-08-06",
+      "stock": "HDFCBANK",
+      "amount": 52.0
+    },
+    {
+      "date": "2026-08-07",
+      "stock": "GUJENERGY",
+      "amount": 145.71
+    },
+    {
+      "date": "2026-08-07",
+      "stock": "BRIGADE",
+      "amount": 176.81
+    },
+    {
+      "date": "2026-08-18",
+      "stock": "ABBOTINDIA",
+      "amount": 656.0
+    },
+    {
+      "date": "2026-08-19",
+      "stock": "BRIGADE",
+      "amount": 2.0
+    },
+    {
+      "date": "2026-08-20",
+      "stock": "RECLTD",
+      "amount": 21.25
+    },
+    {
+      "date": "2026-08-21",
+      "stock": "BERGEPAINT",
+      "amount": 8.0
+    },
+    {
+      "date": "2026-08-25",
+      "stock": "ICICIBANK",
+      "amount": 24.0
+    },
+    {
+      "date": "2026-08-26",
+      "stock": "JIOFIN",
+      "amount": 0.6
+    },
+    {
+      "date": "2026-08-31",
+      "stock": "HYUNDAI",
+      "amount": 63.0
+    },
+    {
+      "date": "2026-09-01",
+      "stock": "HAL",
+      "amount": 20.0
+    },
+    {
+      "date": "2026-09-03",
+      "stock": "PFC",
+      "amount": 7.8
+    },
+    {
+      "date": "2026-09-04",
+      "stock": "IDFCFIRSTB",
+      "amount": 3.0
+    },
+    {
+      "date": "2026-09-09",
+      "stock": "BEL",
+      "amount": 3.85
+    },
+    {
+      "date": "2026-09-14",
+      "stock": "GAIL",
+      "amount": 4.5
+    },
+    {
+      "date": "2026-09-15",
+      "stock": "POWERGRID",
+      "amount": 2.5
+    },
+    {
+      "date": "2026-09-16",
+      "stock": "IOC",
+      "amount": 10.0
+    },
+    {
+      "date": "2026-09-17",
+      "stock": "ONGC",
+      "amount": 10.0
+    },
+    {
+      "date": "2026-09-18",
+      "stock": "RVNL",
+      "amount": 3.55
+    },
+    {
+      "date": "2026-09-22",
+      "stock": "RECLTD",
+      "amount": 17.05
+    },
+    {
+      "date": "2026-09-28",
+      "stock": "OIL",
+      "amount": 1.0
+    },
+    {
+      "date": "2026-09-28",
+      "stock": "PFC",
+      "amount": 7.9
+    },
+    {
+      "date": "2026-09-29",
+      "stock": "HEIDELBERG",
+      "amount": 28.0
+    }
   ]
 }
