@@ -113,7 +113,7 @@
             <option value="Joint">Joint</option>
           </select>
           <button class="btn" id="exportBtn" type="button">Export JSON</button>
-          <label class="btn" style="cursor:pointer;">Import JSON <input type="file" id="importFile" accept=".json" style="display:none;" /></label>
+          <label class="btn" style="cursor:pointer;">Import JSON (Dedupe) <input type="file" id="importFile" accept=".json" style="display:none;" /></label>
           <button class="btn btn-dark" id="lockBtn" type="button">Lock</button>
         </div>
       </header>
@@ -125,10 +125,10 @@
             <div class="kpi"><div class="stat-k">Invested (Platforms)</div><div class="stat-v" id="kInv">₹0</div><div class="stat-sub" id="kWith">Withdrawn: ₹0</div></div>
             <div class="kpi"><div class="stat-k">Realised P&amp;L / Charges</div><div class="stat-v" id="kPnl">₹0</div><div class="stat-sub" id="kChg">Charges: ₹0</div></div>
             <div class="kpi"><div class="stat-k">Physical Gold / Silver</div><div class="stat-v" id="kGold">₹0</div><div class="stat-sub" id="kGoldGrams">0g tracked</div></div>
-            <div class="kpi"><div class="stat-k">Pending Family Dues</div><div class="stat-v" id="kDues" style="color:var(--down);">₹0</div><div class="stat-sub" id="kSurplus">Salary surplus: ₹0</div></div>
+            <div class="kpi"><div class="stat-k">Pending Dues (Family + Vendor)</div><div class="stat-v" id="kDues" style="color:var(--down);">₹0</div><div class="stat-sub" id="kSurplus">Salary surplus: ₹0</div></div>
           </div>
           <div class="chart-row">
-            <div class="card"><h3 style="margin:0 0 8px;font-size:13px;">Platform-wise Invested vs P&amp;L</h3><div class="chart-fill"><canvas id="platChart"></canvas></div></div>
+            <div class="card"><h3 style="margin:0 0 8px;font-size:13px;">Platform-wise Invested</h3><div class="chart-fill"><canvas id="platChart"></canvas></div></div>
             <div class="card"><h3 style="margin:0 0 8px;font-size:13px;">Expense Categories</h3><div class="chart-fill"><canvas id="expChart"></canvas></div></div>
           </div>
         </section>
@@ -213,23 +213,24 @@
         <!-- WEDDING & FAMILY DUES -->
         <section id="view-wedding" class="view">
           <div class="panel">
-            <div class="panel-hdr"><h3 style="margin:0;">Wedding Expenses &amp; Family Balance Ledger</h3><span class="stat-sub">SMS Mahal (07 Feb 2027) · Kunnathur (08 Feb 2027)</span></div>
+            <div class="panel-hdr"><h3 style="margin:0;">Wedding Expenses &amp; Family Balance Ledger</h3><span class="stat-sub">SMS Mahal (07 Feb 2027) · Kunnathur (08 Feb 2027) · Kerala Honeymoon (14–18 Mar 2027)</span></div>
             <div class="form-grid">
-              <div class="field"><label>Person / Head</label>
+              <div class="field"><label>Person / Vendor</label>
                 <select id="dPerson">
+                  <option>Amma / Appa</option>
                   <option>Vinothkumar (Anna)</option>
-                  <option>K. Dhayalan (Appa)</option>
-                  <option>D Malar (Amma)</option>
                   <option>SMS Mahal / Vendor</option>
+                  <option>Deepak Photographer</option>
+                  <option>Other</option>
                 </select>
               </div>
-              <div class="field"><label>Purpose</label><input id="dDesc" type="text" placeholder="e.g. Hall advance / Jewellery / Catering" /></div>
+              <div class="field"><label>Purpose</label><input id="dDesc" type="text" placeholder="e.g. Hall balance / Repay installment" /></div>
               <div class="field"><label>Balance / Payable (₹)</label><input id="dAmt" type="number" step="0.01" placeholder="0" /></div>
               <div class="field"><label>Status</label><select id="dStatus"><option>Pending</option><option>Settled</option></select></div>
             </div>
             <div class="controls" style="margin-top:10px;"><button class="btn btn-primary" type="button" id="addDueBtn">+ Add Balance Entry</button></div>
             <div class="table-wrap">
-              <table><thead><tr><th>Person</th><th>Purpose</th><th>Amount</th><th>Status</th><th>Toggle</th><th>Del</th></tr></thead>
+              <table><thead><tr><th>Person / Vendor</th><th>Purpose</th><th>Amount</th><th>Status</th><th>Toggle</th><th>Del</th></tr></thead>
               <tbody id="dueBody"></tbody><tfoot id="dueFoot"></tfoot></table>
             </div>
           </div>
@@ -237,24 +238,46 @@
       </div>
 
       <footer class="status-bar">
-        <div>Saved in browser localStorage · Export JSON for backup</div>
+        <div>Saved in browser localStorage · Duplicate-safe JSON Import</div>
         <div>Universal Money Mart · Vignesh D</div>
       </footer>
     </div>
   </div>
 
   <script>
-    const PASSCODE="6734", STORAGE_KEY="umm_wealth_budget_v1";
+    const PASSCODE="6734", STORAGE_KEY="umm_wealth_budget_v2";
     const TITLES={overview:"Wealth & Budget Overview",platforms:"Multi-Platform Investments & P&L",gold:"Physical Gold & Silver",budget:"Salary & Monthly Expenses",wedding:"Wedding & Family Dues"};
-    const state={platforms:[],gold:[],budget:[],dues:[
-      {person:"Vinothkumar (Anna)",desc:"Wedding & logistics balance",amt:0,status:"Pending"},
-      {person:"K. Dhayalan (Appa)",desc:"Wedding & farm coordination balance",amt:0,status:"Pending"},
-      {person:"D Malar (Amma)",desc:"Wedding & family prep balance",amt:0,status:"Pending"}
-    ],charts:{}};
-    const inr=(n)=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:0});
+    const DEFAULT_DUES = [
+      {person:"Amma / Appa",desc:"Net payable (₹3,53,500 outlay − ₹53,000 Ramya cash)",amt:300500,status:"Pending"},
+      {person:"Vinothkumar (Anna)",desc:"Net payable (₹18,443 paid − ₹628.15 return ticket)",amt:17814.85,status:"Pending"},
+      {person:"Deepak Photographer",desc:"Wedding & Reception photo/video balance",amt:55000,status:"Pending"},
+      {person:"SMS Mahal",desc:"Mandapam + 10 rooms balance (EB extra)",amt:39000,status:"Pending"},
+      {person:"Samayal Labour",desc:"500 Dinner + 300 Breakfast balance",amt:39000,status:"Pending"},
+      {person:"Royale India Tours",desc:"Kerala honeymoon (14–18 Mar 2027) balance",amt:21000,status:"Pending"},
+      {person:"Wedding Melam",desc:"Tavil & Nadaswaram balance",amt:9000,status:"Pending"},
+      {person:"Sakthi DJ",desc:"Reception DJ balance",amt:9000,status:"Pending"},
+      {person:"Divakar Combo",desc:"Icecream, Beeda, Popcorn & Panju Mittai balance",amt:9000,status:"Pending"},
+      {person:"Vazhai Ilai (1,000 Leaves)",desc:"Est. balance (₹3,500–₹4,500 variable)",amt:4000,status:"Pending"},
+      {person:"Living Dreams, Mahabalipuram",desc:"07 Jan 2027 pre-wedding shoot rooms balance",amt:1000,status:"Pending"}
+    ];
+    const state={platforms:[],gold:[],budget:[],dues:DEFAULT_DUES,charts:{}};
+    const inr=(n)=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+
+    function dedupeMerge(existing, incoming, keyFn) {
+      const seen = new Set(existing.map(keyFn));
+      const merged = [...existing];
+      let skipped = 0;
+      for (const row of (incoming || [])) {
+        const k = keyFn(row);
+        if (seen.has(k)) { skipped++; continue; }
+        seen.add(k);
+        merged.push(row);
+      }
+      return { merged, skipped };
+    }
 
     function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify({platforms:state.platforms,gold:state.gold,budget:state.budget,dues:state.dues}));}
-    function load(){try{const j=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(j){state.platforms=j.platforms||[];state.gold=j.gold||[];state.budget=j.budget||[];state.dues=j.dues||state.dues;}}catch(_){}}
+    function load(){try{const j=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(j){state.platforms=j.platforms||[];state.gold=j.gold||[];state.budget=j.budget||[];state.dues=(j.dues&&j.dues.length)?j.dues:DEFAULT_DUES;}}catch(_){}}
 
     function unlock(){document.getElementById("lockScreen").style.display="none";document.getElementById("appShell").style.display="flex";load();render();}
     document.getElementById("pinInput").addEventListener("input",(e)=>{const v=e.target.value.replace(/\D/g,"").slice(0,4);e.target.value=v;if(v.length===4){if(v===PASSCODE)unlock();else document.getElementById("lockErr").textContent="Invalid passcode";}});
@@ -315,7 +338,18 @@
     document.getElementById("addDueBtn").addEventListener("click",()=>{state.dues.push({person:dPerson.value,desc:dDesc.value.trim(),amt:+dAmt.value||0,status:dStatus.value});save();render();});
     document.getElementById("ownerFilter").addEventListener("change",render);
     document.getElementById("exportBtn").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({platforms:state.platforms,gold:state.gold,budget:state.budget,dues:state.dues},null,2)],{type:"application/json"}));a.download="wealth-budget-backup.json";a.click();});
-    document.getElementById("importFile").addEventListener("change",async(e)=>{const f=e.target.files[0];if(!f)return;const j=JSON.parse(await f.text());state.platforms=j.platforms||[];state.gold=j.gold||[];state.budget=j.budget||[];state.dues=j.dues||state.dues;save();render();});
+    document.getElementById("importFile").addEventListener("change",async(e)=>{
+      const f=e.target.files[0]; if(!f) return;
+      const j=JSON.parse(await f.text());
+      const p=dedupeMerge(state.platforms,j.platforms,x=>`${x.date}|${x.owner}|${x.plat}|${x.inst}|${x.inv}|${x.with}|${x.pnl}`);
+      const g=dedupeMerge(state.gold,j.gold,x=>`${x.date}|${x.owner}|${x.metal}|${x.grams}|${x.cost}`);
+      const b=dedupeMerge(state.budget,j.budget,x=>`${x.month}|${x.type}|${x.cat}|${x.amt}`);
+      const d=dedupeMerge(state.dues,j.dues,x=>`${x.person}|${x.desc}|${x.amt}`);
+      state.platforms=p.merged; state.gold=g.merged; state.budget=b.merged; state.dues=d.merged;
+      save(); render();
+      alert(`Import done! Skipped duplicates: Platforms ${p.skipped}, Gold ${g.skipped}, Budget ${b.skipped}, Dues ${d.skipped}`);
+      e.target.value="";
+    });
   </script>
 </body>
 </html>
