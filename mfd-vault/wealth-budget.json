@@ -9,6 +9,8 @@
       "realized_mf_cg_inr": 53608.69,
       "realized_mf_stcg_inr": 5249.65,
       "realized_mf_ltcg_inr": 48359.04,
+      "dividends_inr_25_27": 227.92,
+      "indmoney_in_stocks_holdings_inr": 0,
       "indmoney_us_stocks_inr_cg_synced": false
     }
   },
@@ -17,7 +19,7 @@
       "date": "2026-10-17",
       "owner": "Vignesh",
       "plat": "MMTC-PAMP",
-      "inst": "Digital Gold/Silver",
+      "inst": "Digital Gold",
       "inv": 9100.0,
       "with": 14662.69,
       "chg": 0,
@@ -27,7 +29,7 @@
       "date": "2026-10-17",
       "owner": "Vignesh",
       "plat": "MMTC-PAMP",
-      "inst": "Digital Gold/Silver",
+      "inst": "Digital Silver",
       "inv": 3600.0,
       "with": 7158.8,
       "chg": 0,
@@ -93,5 +95,6 @@
       "chg": 0,
       "pnl": 3944.95
     }
-  ]
+  ],
+  "creator_income": []
 }
