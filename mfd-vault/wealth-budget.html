@@ -7,77 +7,83 @@
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
-  <div class="max-w-7xl mx-auto px-4 py-8 space-y-6">
+  <div class="max-w-7xl mx-auto px-4 py-7 space-y-5">
     <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-5">
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-4">
       <div>
-        <p class="text-xs uppercase tracking-widest text-emerald-400 font-semibold">Universal Money Mart • ARN-288927</p>
-        <h1 class="text-2xl md:text-3xl font-bold text-white mt-1">Consolidated Wealth & Budget Tracker</h1>
-        <p class="text-sm text-slate-400 mt-1">Owner: Vignesh • As of 25-Dec-2026 • Groww excluded • IIFL pending reactivation</p>
+        <p class="text-[11px] uppercase tracking-widest text-emerald-400 font-semibold">Universal Money Mart • ARN-288927</p>
+        <h1 class="text-2xl md:text-3xl font-bold text-white mt-0.5">Consolidated Wealth & Budget Tracker</h1>
+        <p class="text-xs text-slate-400 mt-1">Owner: Vignesh • As of 25-Dec-2026 • Groww excluded • IIFL pending reactivation</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <button id="btnExport" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-medium border border-slate-700">Export JSON</button>
-        <button id="btnOpenImport" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-medium text-white">Import JSON</button>
-        <button id="btnReset" class="px-3.5 py-2 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-sm font-medium text-rose-200 border border-rose-800">Reset Default</button>
+        <button id="btnExport" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">Export JSON</button>
+        <button id="btnOpenImport" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">Import JSON</button>
+        <button id="btnReset" class="px-3.5 py-2 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-xs font-semibold text-rose-200 border border-rose-800">Reset Default</button>
       </div>
     </header>
 
     <!-- KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
-        <p class="text-xs text-slate-400">Total Invested (Cost)</p>
-        <p id="kpiInv" class="text-xl font-bold text-white mt-1">₹0.00</p>
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-[11px] text-slate-400 uppercase tracking-wide">Invested (Cost)</p>
+        <p id="kpiInv" class="text-xl font-bold text-white mt-1 font-mono">₹0.00</p>
       </div>
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
-        <p class="text-xs text-slate-400">Total Withdrawn</p>
-        <p id="kpiWith" class="text-xl font-bold text-sky-400 mt-1">₹0.00</p>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-[11px] text-slate-400 uppercase tracking-wide">Withdrawn</p>
+        <p id="kpiWith" class="text-xl font-bold text-sky-400 mt-1 font-mono">₹0.00</p>
       </div>
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
-        <p class="text-xs text-slate-400">Charges Logged</p>
-        <p id="kpiChg" class="text-xl font-bold text-amber-300 mt-1">₹0.00</p>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-[11px] text-slate-400 uppercase tracking-wide">Charges Logged</p>
+        <p id="kpiChg" class="text-xl font-bold text-amber-300 mt-1 font-mono">₹0.00</p>
       </div>
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
-        <p class="text-xs text-slate-400">Live Portfolio P&L</p>
-        <p id="kpiPnl" class="text-xl font-bold text-emerald-400 mt-1">₹0.00</p>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-[11px] text-slate-400 uppercase tracking-wide">Live Portfolio P&L</p>
+        <p id="kpiPnl" class="text-xl font-bold text-emerald-400 mt-1 font-mono">₹0.00</p>
       </div>
-      <div class="bg-slate-900/90 border border-indigo-900/70 rounded-xl p-4">
-        <p class="text-xs text-indigo-300">Realized MF CG (Tax Only)</p>
-        <p id="kpiTaxCg" class="text-xl font-bold text-indigo-200 mt-1">₹0.00</p>
-        <p id="kpiTaxSplit" class="text-xs text-slate-400 mt-1">STCG • LTCG</p>
+      <div class="bg-slate-900 border border-indigo-900/70 rounded-xl p-4">
+        <p class="text-[11px] text-indigo-300 uppercase tracking-wide">Realized MF CG (Tax)</p>
+        <p id="kpiTaxCg" class="text-xl font-bold text-indigo-200 mt-1 font-mono">₹0.00</p>
+        <p id="kpiTaxSplit" class="text-[11px] text-slate-400 mt-1">STCG • LTCG</p>
       </div>
-      <div class="bg-slate-900/90 border border-emerald-900/70 rounded-xl p-4">
-        <p class="text-xs text-emerald-300">Creator Income (Net)</p>
-        <p id="kpiCreatorNet" class="text-xl font-bold text-emerald-200 mt-1">₹0.00</p>
-        <p id="kpiCreatorSplit" class="text-xs text-slate-400 mt-1">Gross • TDS</p>
+      <div class="bg-slate-900 border border-emerald-900/70 rounded-xl p-4">
+        <p class="text-[11px] text-emerald-300 uppercase tracking-wide">Creator Income (Net)</p>
+        <p id="kpiCreatorNet" class="text-xl font-bold text-emerald-200 mt-1 font-mono">₹0.00</p>
+        <p id="kpiCreatorSplit" class="text-[11px] text-slate-400 mt-1">Gross • TDS</p>
       </div>
     </section>
 
-    <!-- Compliance & Pending Banners -->
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-      <div class="bg-amber-950/40 border border-amber-800/60 rounded-lg p-3 text-amber-200">
-        <strong>INDmoney KRA:</strong> NOT DONE — complete KYC/KRA before fresh Indian demat trades.
+    <!-- Tax Meta & Audit Strip -->
+    <section class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-lg px-3.5 py-2.5 flex items-center justify-between">
+        <span class="text-slate-400">Dividends (25–27)</span>
+        <span id="metaDiv" class="font-mono font-semibold text-emerald-300">₹0.00</span>
       </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 text-slate-300">
-        <strong>INDmoney US Stocks:</strong> INR LRS deposit ₹29,925 logged; INR capital gains sync pending.
+      <div class="bg-amber-950/35 border border-amber-800/60 rounded-lg px-3.5 py-2.5 text-amber-200">
+        <strong>INDmoney KRA:</strong> NOT DONE
       </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 text-slate-300">
-        <strong>Dormant / Excluded:</strong> IIFL pending reactivation; Groww excluded (₹0).
+      <div class="bg-slate-900/80 border border-slate-800 rounded-lg px-3.5 py-2.5 text-slate-300">
+        <strong>US Stocks CG:</strong> INR sync pending
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-lg px-3.5 py-2.5 text-slate-300">
+        <strong>CAS MF Withdrawn:</strong> ₹0 (summary only)
       </div>
     </section>
 
     <!-- Filters & Add Entry -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3.5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex flex-wrap gap-2">
-          <select id="filterInst" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm">
+          <select id="filterInst" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs">
             <option value="ALL">All Instruments</option>
           </select>
-          <input id="searchPlat" type="text" placeholder="Search platform..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm" />
+          <input id="searchPlat" type="text" placeholder="Search platform or instrument..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs w-60" />
         </div>
-        <div class="text-xs text-slate-400">Net Capital Deployed (Inv - With): <span id="netDeployed" class="text-white font-semibold">₹0.00</span></div>
+        <div class="text-xs text-slate-400">
+          Net Deployed (Inv − With): <span id="netDeployed" class="text-white font-mono font-semibold">₹0.00</span>
+        </div>
       </div>
 
-      <form id="addForm" class="grid grid-cols-2 md:grid-cols-7 gap-2 pt-2 border-t border-slate-800">
+      <form id="addForm" class="grid grid-cols-2 md:grid-cols-7 gap-2 pt-3 border-t border-slate-800">
         <input name="date" type="date" value="2026-12-25" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
         <input name="plat" type="text" placeholder="Platform (e.g. IIFL)" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
         <input name="inst" type="text" placeholder="Instrument" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
@@ -91,7 +97,7 @@
     <!-- Portfolio Table -->
     <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
       <table class="w-full text-sm text-left">
-        <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase border-b border-slate-800">
+        <thead class="bg-slate-950 text-slate-400 text-[11px] uppercase border-b border-slate-800">
           <tr>
             <th class="py-3 px-4">Date</th>
             <th class="py-3 px-4">Platform</th>
@@ -103,16 +109,17 @@
             <th class="py-3 px-4 text-center">Action</th>
           </tr>
         </thead>
-        <tbody id="tableBody" class="divide-y divide-slate-800/70"></tbody>
+        <tbody id="tableBody" class="divide-y divide-slate-800/80"></tbody>
+        <tfoot id="tableFoot" class="bg-slate-950/90 border-t-2 border-slate-700 text-xs font-semibold"></tfoot>
       </table>
     </section>
 
     <!-- Side / Creator Income Section -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3.5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
         <div>
-          <h2 class="font-semibold text-white">Side / Creator Income (Separate From Portfolio & GST)</h2>
-          <p class="text-xs text-slate-400">Track YouTube AdSense, Sponsorships & Affiliate payouts for personal ITR/AIS check.</p>
+          <h2 class="font-semibold text-white text-sm">Side / Creator Income (Separate From Portfolio & GST)</h2>
+          <p class="text-xs text-slate-400">YouTube AdSense, sponsorships & affiliate payouts for personal ITR/AIS tracking.</p>
         </div>
         <span id="creatorCount" class="text-xs text-slate-400">0 entries</span>
       </div>
@@ -120,7 +127,7 @@
       <form id="creatorForm" class="grid grid-cols-2 md:grid-cols-6 gap-2">
         <input name="date" type="date" value="2026-12-25" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
         <input name="source" type="text" placeholder="Source (e.g. YouTube AdSense)" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
-        <input name="channel" type="text" placeholder="Channel (Universal Money Mart)" value="Universal Money Mart" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+        <input name="channel" type="text" value="Universal Money Mart" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
         <input name="gross_inr" type="number" step="0.01" placeholder="Gross ₹" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
         <input name="tds_inr" type="number" step="0.01" placeholder="TDS ₹" value="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
         <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg px-3 py-2 text-xs font-semibold">+ Add Income</button>
@@ -128,7 +135,7 @@
 
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-          <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase border-b border-slate-800">
+          <thead class="bg-slate-950 text-slate-400 text-[11px] uppercase border-b border-slate-800">
             <tr>
               <th class="py-2.5 px-4">Date</th>
               <th class="py-2.5 px-4">Source</th>
@@ -139,40 +146,38 @@
               <th class="py-2.5 px-4 text-center">Action</th>
             </tr>
           </thead>
-          <tbody id="creatorBody" class="divide-y divide-slate-800/70"></tbody>
+          <tbody id="creatorBody" class="divide-y divide-slate-800/80"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- Disclaimer -->
-    <footer class="text-xs text-slate-500 border-t border-slate-800 pt-4">
-      Disclaimer: Not financial advice. This tracker is for personal recordkeeping and educational purposes only.
+    <footer class="text-xs text-slate-500 border-t border-slate-800 pt-3">
+      Disclaimer: Not financial advice. Educational recordkeeping only.
     </footer>
   </div>
 
   <!-- Import Modal -->
-  <div id="importModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+  <div id="importModal" class="fixed inset-0 bg-black/75 hidden items-center justify-center p-4 z-50">
     <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-2xl w-full p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-semibold">Import wealth-budget.json</h2>
+        <h2 class="text-base font-semibold">Import wealth-budget.json</h2>
         <button id="btnCloseImport" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
-      <textarea id="jsonInput" rows="12" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-xs font-mono text-emerald-200"></textarea>
+      <textarea id="jsonInput" rows="13" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-xs font-mono text-emerald-200"></textarea>
       <div class="flex justify-end gap-2">
-        <button id="btnCancelImport" class="px-3 py-2 rounded-lg bg-slate-800 text-sm">Cancel</button>
-        <button id="btnApplyImport" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold">Apply JSON</button>
+        <button id="btnCancelImport" class="px-3 py-2 rounded-lg bg-slate-800 text-xs">Cancel</button>
+        <button id="btnApplyImport" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold">Apply JSON</button>
       </div>
     </div>
   </div>
 
-  <!-- WhatsApp Floating Button -->
   <a href="https://wa.me/917200752628" target="_blank" rel="noopener"
      class="fixed bottom-5 right-5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs px-4 py-3 rounded-full shadow-lg">
     WhatsApp
   </a>
 
   <script>
-    const STORAGE_KEY = "umm_wealth_budget_v1";
+    const STORAGE_KEY = "umm_wealth_budget_v2";
     const DEFAULT_DATA = {
       meta: {
         owner: "Vignesh",
@@ -184,12 +189,14 @@
           realized_mf_cg_inr: 53608.69,
           realized_mf_stcg_inr: 5249.65,
           realized_mf_ltcg_inr: 48359.04,
+          dividends_inr_25_27: 227.92,
+          indmoney_in_stocks_holdings_inr: 0,
           indmoney_us_stocks_inr_cg_synced: false
         }
       },
       platforms: [
-        { date: "2026-10-17", owner: "Vignesh", plat: "MMTC-PAMP", inst: "Digital Gold/Silver", inv: 9100.0, with: 14662.69, chg: 0, pnl: 5562.69 },
-        { date: "2026-10-17", owner: "Vignesh", plat: "MMTC-PAMP", inst: "Digital Gold/Silver", inv: 3600.0, with: 7158.8, chg: 0, pnl: 3558.8 },
+        { date: "2026-10-17", owner: "Vignesh", plat: "MMTC-PAMP", inst: "Digital Gold", inv: 9100.0, with: 14662.69, chg: 0, pnl: 5562.69 },
+        { date: "2026-10-17", owner: "Vignesh", plat: "MMTC-PAMP", inst: "Digital Silver", inv: 3600.0, with: 7158.8, chg: 0, pnl: 3558.8 },
         { date: "2026-05-25", owner: "Vignesh", plat: "Stable Money", inst: "Bonds", inv: 99310.0, with: 102933.0, chg: 158.76, pnl: 3623.0 },
         { date: "2025-08-25", owner: "Vignesh", plat: "CoinDCX", inst: "Crypto", inv: 990.0, with: 0, chg: 5.85, pnl: -512.54 },
         { date: "2025-03-31", owner: "Vignesh", plat: "Zerodha", inst: "IN Stocks", inv: 14600.0, with: 15078.13, chg: 38.96, pnl: 566.63 },
@@ -209,7 +216,7 @@
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed.platforms)) return structuredClone(DEFAULT_DATA);
         return {
-          meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}) },
+          meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}), tax_meta: { ...DEFAULT_DATA.meta.tax_meta, ...(parsed.meta?.tax_meta || {}) } },
           platforms: parsed.platforms,
           creator_income: Array.isArray(parsed.creator_income) ? parsed.creator_income : []
         };
@@ -248,24 +255,22 @@
       document.getElementById("kpiChg").textContent = fmtINR(totChg);
       const pnlEl = document.getElementById("kpiPnl");
       pnlEl.textContent = (totPnl >= 0 ? "+" : "-") + fmtINR(Math.abs(totPnl));
-      pnlEl.className = `text-xl font-bold mt-1 ${totPnl >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+      pnlEl.className = `text-xl font-bold mt-1 font-mono ${totPnl >= 0 ? "text-emerald-400" : "text-rose-400"}`;
       document.getElementById("netDeployed").textContent = fmtINR(totInv - totWith);
 
       const tm = state.meta?.tax_meta || {};
       document.getElementById("kpiTaxCg").textContent = fmtINR(tm.realized_mf_cg_inr || 0);
       document.getElementById("kpiTaxSplit").textContent = `STCG ${fmtINR(tm.realized_mf_stcg_inr || 0)} • LTCG ${fmtINR(tm.realized_mf_ltcg_inr || 0)}`;
+      document.getElementById("metaDiv").textContent = fmtINR(tm.dividends_inr_25_27 || 0);
 
-      // Creator Income
       const cList = state.creator_income || [];
       const cGross = cList.reduce((s, x) => s + Number(x.gross_inr || 0), 0);
       const cTds = cList.reduce((s, x) => s + Number(x.tds_inr || 0), 0);
-      const cNet = cGross - cTds;
-
-      document.getElementById("kpiCreatorNet").textContent = fmtINR(cNet);
+      document.getElementById("kpiCreatorNet").textContent = fmtINR(cGross - cTds);
       document.getElementById("kpiCreatorSplit").textContent = `Gross ${fmtINR(cGross)} • TDS ${fmtINR(cTds)}`;
       document.getElementById("creatorCount").textContent = `${cList.length} entries`;
 
-      document.getElementById("creatorBody").innerHTML = cList.map((x, i) => `
+      document.getElementById("creatorBody").innerHTML = cList.length ? cList.map((x, i) => `
         <tr class="hover:bg-slate-800/40">
           <td class="py-2.5 px-4 text-slate-300 whitespace-nowrap">${x.date || "-"}</td>
           <td class="py-2.5 px-4 font-medium text-white">${x.source}</td>
@@ -273,43 +278,47 @@
           <td class="py-2.5 px-4 text-right font-mono">${fmtINR(x.gross_inr)}</td>
           <td class="py-2.5 px-4 text-right font-mono text-amber-200">${fmtINR(x.tds_inr)}</td>
           <td class="py-2.5 px-4 text-right font-mono text-emerald-300">${fmtINR(Number(x.gross_inr || 0) - Number(x.tds_inr || 0))}</td>
-          <td class="py-2.5 px-4 text-center">
-            <button data-cidx="${i}" class="btnDelCreator text-xs text-rose-400 hover:text-rose-300">Remove</button>
-          </td>
+          <td class="py-2.5 px-4 text-center"><button data-cidx="${i}" class="btnDelCreator text-xs text-rose-400 hover:text-rose-300">Remove</button></td>
         </tr>
-      `).join("");
+      `).join("") : `<tr><td colspan="7" class="py-4 px-4 text-center text-xs text-slate-500">No creator payouts logged yet.</td></tr>`;
 
       document.querySelectorAll(".btnDelCreator").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.creator_income.splice(Number(btn.dataset.cidx), 1);
-          saveAndRender();
-        });
+        btn.addEventListener("click", () => { state.creator_income.splice(Number(btn.dataset.cidx), 1); saveAndRender(); });
       });
 
-      const tbody = document.getElementById("tableBody");
-      tbody.innerHTML = filtered.map((p, idx) => `
+      document.getElementById("tableBody").innerHTML = filtered.map((p, idx) => `
         <tr class="hover:bg-slate-800/40">
           <td class="py-3 px-4 text-slate-300 whitespace-nowrap">${p.date || "-"}</td>
           <td class="py-3 px-4 font-medium text-white">${p.plat}</td>
-          <td class="py-3 px-4 text-slate-300">${p.inst}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-xs">${p.inst}</span></td>
           <td class="py-3 px-4 text-right font-mono">${fmtINR(p.inv)}</td>
           <td class="py-3 px-4 text-right font-mono text-sky-300">${fmtINR(p.with)}</td>
           <td class="py-3 px-4 text-right font-mono text-amber-200">${fmtINR(p.chg)}</td>
           <td class="py-3 px-4 text-right font-mono ${Number(p.pnl) >= 0 ? "text-emerald-400" : "text-rose-400"}">${Number(p.pnl) >= 0 ? "+" : "-"}${fmtINR(Math.abs(p.pnl))}</td>
-          <td class="py-3 px-4 text-center">
-            <button data-idx="${idx}" class="btnDel text-xs text-rose-400 hover:text-rose-300">Remove</button>
-          </td>
+          <td class="py-3 px-4 text-center"><button data-idx="${idx}" class="btnDel text-xs text-rose-400 hover:text-rose-300">Remove</button></td>
         </tr>
       `).join("");
+
+      const fInv = filtered.reduce((s, p) => s + Number(p.inv || 0), 0);
+      const fWith = filtered.reduce((s, p) => s + Number(p.with || 0), 0);
+      const fChg = filtered.reduce((s, p) => s + Number(p.chg || 0), 0);
+      const fPnl = filtered.reduce((s, p) => s + Number(p.pnl || 0), 0);
+      document.getElementById("tableFoot").innerHTML = `
+        <tr>
+          <td colspan="3" class="py-3 px-4 text-slate-300">TOTAL (${filtered.length} rows)</td>
+          <td class="py-3 px-4 text-right font-mono text-white">${fmtINR(fInv)}</td>
+          <td class="py-3 px-4 text-right font-mono text-sky-300">${fmtINR(fWith)}</td>
+          <td class="py-3 px-4 text-right font-mono text-amber-200">${fmtINR(fChg)}</td>
+          <td class="py-3 px-4 text-right font-mono ${fPnl >= 0 ? "text-emerald-400" : "text-rose-400"}">${fPnl >= 0 ? "+" : "-"}${fmtINR(Math.abs(fPnl))}</td>
+          <td></td>
+        </tr>
+      `;
 
       document.querySelectorAll(".btnDel").forEach(btn => {
         btn.addEventListener("click", () => {
           const target = filtered[Number(btn.dataset.idx)];
           const realIdx = state.platforms.indexOf(target);
-          if (realIdx >= 0) {
-            state.platforms.splice(realIdx, 1);
-            saveAndRender();
-          }
+          if (realIdx >= 0) { state.platforms.splice(realIdx, 1); saveAndRender(); }
         });
       });
     }
@@ -321,52 +330,33 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       state.platforms.push({
-        date: fd.get("date"),
-        owner: state.meta.owner || "Vignesh",
-        plat: fd.get("plat").trim(),
-        inst: fd.get("inst").trim(),
-        inv: Number(fd.get("inv") || 0),
-        with: Number(fd.get("with") || 0),
-        chg: 0,
-        pnl: Number(fd.get("pnl") || 0)
+        date: fd.get("date"), owner: state.meta.owner || "Vignesh",
+        plat: fd.get("plat").trim(), inst: fd.get("inst").trim(),
+        inv: Number(fd.get("inv") || 0), with: Number(fd.get("with") || 0),
+        chg: 0, pnl: Number(fd.get("pnl") || 0)
       });
-      e.target.reset();
-      e.target.elements.date.value = "2026-12-25";
+      e.target.reset(); e.target.elements.date.value = "2026-12-25";
       saveAndRender();
     });
 
     document.getElementById("creatorForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const gross = Number(fd.get("gross_inr") || 0);
-      const tds = Number(fd.get("tds_inr") || 0);
-      state.creator_income.push({
-        date: fd.get("date"),
-        source: fd.get("source").trim(),
-        channel: fd.get("channel").trim(),
-        gross_inr: gross,
-        tds_inr: tds,
-        net_inr: gross - tds
-      });
-      e.target.reset();
-      e.target.elements.date.value = "2026-12-25";
-      e.target.elements.channel.value = "Universal Money Mart";
+      const gross = Number(fd.get("gross_inr") || 0), tds = Number(fd.get("tds_inr") || 0);
+      state.creator_income.push({ date: fd.get("date"), source: fd.get("source").trim(), channel: fd.get("channel").trim(), gross_inr: gross, tds_inr: tds, net_inr: gross - tds });
+      e.target.reset(); e.target.elements.date.value = "2026-12-25"; e.target.elements.channel.value = "Universal Money Mart";
       saveAndRender();
     });
 
     document.getElementById("btnExport").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "wealth-budget.json";
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "wealth-budget.json"; a.click();
     });
 
     const modal = document.getElementById("importModal");
     document.getElementById("btnOpenImport").addEventListener("click", () => {
       document.getElementById("jsonInput").value = JSON.stringify(state, null, 2);
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
     });
     const closeModal = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); };
     document.getElementById("btnCloseImport").addEventListener("click", closeModal);
@@ -375,23 +365,12 @@
       try {
         const parsed = JSON.parse(document.getElementById("jsonInput").value);
         if (!Array.isArray(parsed.platforms)) throw new Error("Missing platforms array");
-        state = {
-          meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}) },
-          platforms: parsed.platforms,
-          creator_income: Array.isArray(parsed.creator_income) ? parsed.creator_income : []
-        };
-        saveAndRender();
-        closeModal();
-      } catch (err) {
-        alert("Invalid JSON: " + err.message);
-      }
+        state = { meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}), tax_meta: { ...DEFAULT_DATA.meta.tax_meta, ...(parsed.meta?.tax_meta || {}) } }, platforms: parsed.platforms, creator_income: Array.isArray(parsed.creator_income) ? parsed.creator_income : [] };
+        saveAndRender(); closeModal();
+      } catch (err) { alert("Invalid JSON: " + err.message); }
     });
 
-    document.getElementById("btnReset").addEventListener("click", () => {
-      state = structuredClone(DEFAULT_DATA);
-      saveAndRender();
-    });
-
+    document.getElementById("btnReset").addEventListener("click", () => { state = structuredClone(DEFAULT_DATA); saveAndRender(); });
     render();
   </script>
 </body>
