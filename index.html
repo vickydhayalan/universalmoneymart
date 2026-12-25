@@ -4,197 +4,327 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="google-site-verification" content="5k7NoINCOCx5OOMXG0at2NfyRzK0uro7mXsDZJxuVss">
-  <title>Universal Money Mart — Wealth, Mutual Funds &amp; Market Hub | Vignesh Dhayalan</title>
-  <meta name="description" content="AMFI Registered Mutual Fund Distributor (ARN-288927, Vignesh Dhayalan). SIP, Lumpsum & Goal calculators, MFD benefits, MF selection tips, Share Market guides & Admin Vault.">
+  <title>Universal Money Mart — Tamil Wealth Distribution, Compliance &amp; Agri Hub | Polur &amp; Bengaluru</title>
+  <meta name="description" content="AMFI Registered Mutual Fund Distributor (ARN-288927, Vignesh Dhayalan). SIP, Lumpsum & Goal calculators, MFD benefits, MF selection tips, Share Market guides & Protected Admin Vault.">
+  <meta name="author" content="Vignesh Dhayalan">
+  <link rel="canonical" href="https://universalmoneymart.onrender.com">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; overflow-x: clip; }
     :root {
-      --bg: #060b16; --surface: rgba(15, 25, 48, 0.58); --ink: #f8fafc; --ink2: #cbd5e1; --muted: #94a3b8;
-      --gold: #f5a623; --gold2: #fcd34d; --emerald: #10b981; --emerald2: #34d399; --indigo: #818cf8; --wa: #25d366;
-      --line: rgba(255, 255, 255, 0.12); --fh: 'Instrument Serif', Georgia, serif; --fb: 'Plus Jakarta Sans', system-ui, sans-serif;
-      --fm: 'JetBrains Mono', monospace; --max: 1180px; --mx: 50%; --my: 18%;
+      --bg: #070C18; --surface: rgba(15, 25, 46, 0.78); --surface-hi: rgba(24, 39, 70, 0.92);
+      --ink: #F8FAFC; --ink2: #CBD5E1; --muted: #94A3B8; --gold: #F5A623; --gold2: #FCD34D;
+      --emerald: #10B981; --emerald2: #34D399; --indigo: #818CF8; --wa: #25D366;
+      --line: rgba(255, 255, 255, 0.12); --fh: 'Instrument Serif', Georgia, serif;
+      --fb: 'Plus Jakarta Sans', system-ui, sans-serif; --fm: 'JetBrains Mono', monospace;
+      --max: 1200px; --r: 22px; --rfull: 100px; --mx: 50%; --my: 20%;
     }
     body { font-family: var(--fb); color: var(--ink); background: var(--bg); line-height: 1.7; overflow-x: clip; }
     a { color: inherit; text-decoration: none; }
     button, input, select { font-family: var(--fb); }
     button { cursor: pointer; border: none; background: none; color: inherit; }
+    img { display: block; max-width: 100%; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 18px; }
 
-    /* Ambient Background + Low-Brightness Floating Emojis */
-    .ambient { position: fixed; inset: 0; z-index: -3; pointer-events: none;
-      background: radial-gradient(640px circle at var(--mx) var(--my), rgba(245,166,35,.16), transparent 60%),
-                  radial-gradient(780px circle at 12% 88%, rgba(16,185,129,.14), transparent 62%),
-                  radial-gradient(720px circle at 90% 14%, rgba(129,140,248,.16), transparent 60%),
-                  linear-gradient(180deg, #060b16 0%, #0a1324 55%, #050912 100%); }
+    /* Ambient Glow + Low-Brightness Moving Emojis */
+    .ambient-bg {
+      position: fixed; inset: 0; z-index: -3; pointer-events: none;
+      background:
+        radial-gradient(640px circle at var(--mx) var(--my), rgba(245,166,35,.15), transparent 58%),
+        radial-gradient(780px circle at 15% 85%, rgba(16,185,129,.13), transparent 62%),
+        radial-gradient(720px circle at 88% 12%, rgba(129,140,248,.15), transparent 60%),
+        linear-gradient(180deg, #070C18 0%, #0B1324 52%, #060A14 100%);
+    }
     .emoji-bg { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
     .emoji-bg span { position: absolute; font-size: var(--s, 22px); opacity: .075; animation: floatE var(--d, 28s) ease-in-out infinite alternate; }
-    @keyframes floatE { from { transform: translate(0,0) rotate(-5deg); } to { transform: translate(var(--x,24px), var(--y,-32px)) rotate(7deg); } }
-    .bar { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 700; background: linear-gradient(90deg, var(--emerald2), var(--gold2), var(--indigo)); }
+    @keyframes floatE { from { transform: translate(0,0) rotate(-5deg); } to { transform: translate(var(--x,26px), var(--y,-32px)) rotate(7deg); } }
+    .ambient-grid { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 30px 30px; }
+    .scroll-bar { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 700; background: linear-gradient(90deg, var(--emerald2), var(--gold2), var(--indigo)); }
 
-    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
-    .wa-fab { position: fixed; right: 20px; bottom: 20px; z-index: 950; width: 56px; height: 56px; border-radius: 50%; background: var(--wa); display: grid; place-items: center; box-shadow: 0 12px 30px rgba(37,211,102,.42); }
+    .wa-fab { position: fixed; bottom: 20px; right: 18px; z-index: 990; width: 56px; height: 56px; border-radius: 50%; background: var(--wa); display: grid; place-items: center; box-shadow: 0 10px 28px rgba(37,211,102,.45); }
     .wa-fab svg { width: 28px; height: 28px; fill: #fff; }
 
-    /* Header */
-    .hdr { position: sticky; top: 0; z-index: 400; backdrop-filter: blur(18px); background: rgba(6,11,22,.82); border-bottom: 1px solid var(--line); }
-    .hdr-in { max-width: var(--max); margin: 0 auto; padding: 0 20px; height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16.5px; }
-    .brand img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(252,211,77,.45); }
-    .brand span { color: var(--gold); }
+    /* Ticker & Header */
+    .top-strip { background: rgba(4,7,15,.92); border-bottom: 1px solid var(--line); font-family: var(--fm); font-size: 11px; color: var(--ink2); padding: 7px 0; overflow: hidden; white-space: nowrap; }
+    .top-track { display: inline-flex; gap: 28px; animation: ticker 34s linear infinite; }
+    @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .top-badge { background: rgba(245,166,35,.16); color: var(--gold2); padding: 1px 8px; border-radius: 5px; border: 1px solid rgba(245,166,35,.35); }
+
+    .hdr { position: sticky; top: 0; z-index: 400; background: rgba(7,12,24,.86); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+    .hdr-inner { max-width: var(--max); margin: 0 auto; padding: 0 18px; height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16.5px; }
+    .logo-img { width: 38px; height: 38px; border-radius: 11px; object-fit: cover; border: 1px solid rgba(245,166,35,.45); }
+    .logo-name span { color: var(--gold); }
     .short-name { display: none; }
-    .nav { display: flex; gap: 4px; }
-    .nav a { font-size: 13px; color: var(--ink2); padding: 7px 11px; border-radius: 999px; font-weight: 600; }
-    .nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
-    .hdr-cta { display: flex; align-items: center; gap: 8px; }
-    .pill-em { background: linear-gradient(135deg, #059669, var(--emerald)); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 800; }
-    .pill-ad { background: rgba(245,166,35,.15); color: var(--gold2); border: 1px solid rgba(245,166,35,.45); padding: 9px 15px; border-radius: 999px; font-size: 12px; font-weight: 800; }
-    .menu-m { display: none; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 12px; font-weight: 700; }
-    @media (max-width: 960px) { .nav { display: none; } .full-name { display: none; } .short-name { display: inline; } .menu-m { display: inline-flex; } }
+    .hdr-nav { display: flex; gap: 2px; }
+    .hdr-nav a { font-size: 13px; font-weight: 600; color: var(--ink2); padding: 7px 11px; border-radius: var(--rfull); }
+    .hdr-nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-invest-hdr { background: linear-gradient(135deg, #059669, var(--emerald)); color: #fff; font-size: 12.5px; font-weight: 800; padding: 9px 16px; border-radius: var(--rfull); }
+    .btn-admin-hdr { background: rgba(245,166,35,.14); color: var(--gold2); font-size: 12px; font-weight: 800; padding: 9px 15px; border-radius: var(--rfull); border: 1px solid rgba(245,166,35,.4); }
+    .menu-btn { display: none; background: rgba(255,255,255,.08); border: 1px solid var(--line); padding: 8px 13px; border-radius: var(--rfull); font-size: 12.5px; font-weight: 700; }
+    @media (max-width: 980px) { .hdr-nav { display: none; } .full-name { display: none; } .short-name { display: inline; } .menu-btn { display: inline-flex; } }
 
-    /* Hero & Editorial Flow */
-    .hero { padding: 66px 0 42px; }
-    .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 38px; align-items: center; }
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(4,7,15,.72); z-index: 998; opacity: 0; pointer-events: none; transition: .25s; }
+    .drawer-overlay.active { opacity: 1; pointer-events: auto; }
+    .drawer-panel { position: fixed; top: 0; right: -330px; width: 85%; max-width: 320px; height: 100vh; background: #0D1628; border-left: 1px solid var(--line); z-index: 999; padding: 24px 20px; display: flex; flex-direction: column; gap: 6px; transition: right .28s ease; }
+    .drawer-panel.active { right: 0; }
+    .drawer-link { padding: 11px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--ink2); text-align: left; }
+
+    /* Hero + Editorial Flow */
+    .hero { padding: 62px 0 38px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 34px; align-items: center; }
     @media (max-width: 920px) { .hero-grid { grid-template-columns: 1fr; } }
-    .eyebrow { font-family: var(--fm); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold2); font-weight: 700; }
-    h1 { font-family: var(--fh); font-size: clamp(2.6rem, 5.5vw, 4.4rem); font-weight: 400; line-height: 1.03; margin: 12px 0 14px; }
-    h1 em { font-style: italic; color: var(--gold); }
-    .lead { color: var(--ink2); font-size: 15.5px; max-width: 600px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-    .btn-ghost { padding: 12px 20px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.05); font-size: 13.5px; font-weight: 700; }
+    .hero-pill { display: inline-flex; background: rgba(245,166,35,.13); border: 1px solid rgba(245,166,35,.42); color: var(--gold2); padding: 6px 14px; border-radius: var(--rfull); font-family: var(--fm); font-size: 11px; font-weight: 700; margin-bottom: 14px; }
+    .hero-h1 { font-family: var(--fh); font-size: clamp(2.4rem,5.2vw,4.2rem); font-weight: 400; line-height: 1.04; margin-bottom: 14px; min-height: 2.08em; }
+    .hero-h1 em { font-style: italic; color: var(--gold); }
+    .caret { display: inline-block; width: 3px; height: .85em; background: var(--emerald2); margin-left: 4px; animation: blink .9s infinite; }
+    @keyframes blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
+    .hero-sub { font-size: 15px; color: var(--ink2); max-width: 600px; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .cta-emerald { background: linear-gradient(135deg,#059669,var(--emerald)); color: #fff; font-weight: 800; font-size: 14px; padding: 12px 22px; border-radius: var(--rfull); }
+    .cta-gold { background: linear-gradient(135deg,var(--gold),var(--gold2)); color: #070C18; font-weight: 800; font-size: 14px; padding: 12px 20px; border-radius: var(--rfull); }
+    .cta-ghost { background: rgba(255,255,255,.07); border: 1px solid var(--line); color: #fff; font-weight: 700; font-size: 14px; padding: 12px 18px; border-radius: var(--rfull); }
 
-    .quote-band { margin-top: 34px; padding: 20px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
-    .quote-band q { font-family: var(--fh); font-size: clamp(1.4rem, 2.6vw, 2rem); font-style: italic; color: #fff; }
+    .quote-ribbon { margin-top: 30px; padding: 18px 22px; border-left: 3px solid var(--gold2); background: linear-gradient(90deg, rgba(245,166,35,.1), transparent 75%); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+    .quote-ribbon q { font-family: var(--fh); font-size: clamp(1.35rem,2.5vw,1.95rem); font-style: italic; }
 
-    /* Sections & Reveal Motion */
-    .sec { padding: 64px 0; border-top: 1px solid rgba(255,255,255,.07); opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
-    .sec.show { opacity: 1; transform: translateY(0); }
-    .sec-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 24px; }
-    .sec-title { font-family: var(--fh); font-size: clamp(2rem, 3.8vw, 2.9rem); font-weight: 400; line-height: 1.08; }
+    .sec { padding: 62px 0; border-top: 1px solid rgba(255,255,255,.07); opacity: 0; transform: translateY(24px); transition: opacity .65s ease, transform .65s ease; }
+    .sec.in-view { opacity: 1; transform: translateY(0); }
+    .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 24px; }
+    .eyebrow { font-family: var(--fm); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold2); margin-bottom: 6px; }
+    .sec-title { font-family: var(--fh); font-size: clamp(1.9rem,3.8vw,2.85rem); font-weight: 400; line-height: 1.08; }
+    .sec-sub { font-size: 14.5px; color: var(--muted); max-width: 640px; }
+    .link-all { font-size: 13.5px; font-weight: 800; color: var(--gold2); border-bottom: 1px solid rgba(252,211,77,.45); }
 
-    .glass { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 22px; backdrop-filter: blur(14px); }
-    .strip-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
-    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; }
-    @media (max-width: 900px) { .strip-grid, .two-col { grid-template-columns: 1fr; } }
+    .glow-box { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; backdrop-filter: blur(14px); transition: .25s ease; }
+    .glow-box::before { content: ""; position: absolute; top: 0; left: 18px; right: 18px; height: 2px; border-radius: 999px; background: linear-gradient(90deg,transparent,var(--gold2),var(--emerald2),transparent); opacity: .55; }
+    .glow-box:hover { transform: translateY(-2px); border-color: rgba(252,211,77,.42); }
 
-    .rule-list { list-style: none; }
-    .rule-list li { padding: 13px 0; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: flex-start; }
-    .rule-list li:last-child { border-bottom: none; }
-    .num { font-family: var(--fm); font-size: 11px; color: var(--emerald2); padding-top: 3px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+    @media (max-width:960px) { .grid-4 { grid-template-columns: repeat(2,minmax(0,1fr)); } .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width:720px) { .grid-2,.grid-4 { grid-template-columns: 1fr; } }
 
-    /* Calculators */
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .tab { padding: 8px 15px; border-radius: 999px; border: 1px solid var(--line); font-size: 12.5px; font-weight: 700; color: var(--ink2); }
-    .tab.active { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #060b16; border-color: transparent; }
-    .field { margin-bottom: 12px; }
-    .field label { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink2); margin-bottom: 5px; }
-    .field input[type=range] { width: 100%; accent-color: var(--gold); }
-    .calc-res { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-family: var(--fm); }
-    .calc-res .full { grid-column: 1 / -1; color: var(--emerald2); font-size: 20px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab { padding: 8px 15px; border-radius: var(--rfull); border: 1px solid var(--line); font-size: 12.5px; font-weight: 700; color: var(--ink2); background: var(--surface); }
+    .tab.active { background: linear-gradient(135deg,var(--gold),var(--gold2)); color: #070C18; border-color: transparent; }
 
-    /* Profile */
-    .profile { display: grid; grid-template-columns: 260px minmax(0,1fr); gap: 28px; align-items: center; }
-    @media (max-width: 820px) { .profile { grid-template-columns: 1fr; } }
-    .profile img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 20px; border: 1px solid rgba(252,211,77,.45); }
-    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-    .tag { font-family: var(--fm); font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(16,185,129,.14); color: var(--emerald2); border: 1px solid rgba(16,185,129,.35); }
+    .sip-row { margin-bottom: 13px; }
+    .sip-lbl { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink2); margin-bottom: 5px; }
+    .sip-lbl strong { color: var(--gold2); font-family: var(--fm); }
+    .sip-rng { width: 100%; accent-color: var(--gold); }
+    .sip-out { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: rgba(6,10,20,.72); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 10px; font-family: var(--fm); }
+    .sip-out small { display: block; font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .sip-out .tot { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 10px; color: var(--emerald2); font-size: 20px; }
 
-    /* Videos */
-    .vid-box { aspect-ratio: 16/9; border-radius: 16px; overflow: hidden; position: relative; background: radial-gradient(circle at 20% 20%, rgba(245,166,35,.22), #070d1b 70%); border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; margin-bottom: 12px; }
-    .vid-box a { position: relative; z-index: 2; font-size: 13px; font-weight: 800; color: var(--gold2); }
+    .ep-mod { font-family: var(--fm); font-size: 10.5px; font-weight: 700; color: var(--gold2); background: rgba(245,166,35,.16); padding: 3px 9px; border-radius: var(--rfull); }
+    .ep-lang { font-family: var(--fm); font-size: 10px; font-weight: 700; color: var(--emerald2); background: rgba(16,185,129,.16); padding: 3px 8px; border-radius: var(--rfull); }
+    .vid-thumb { aspect-ratio: 16/9; border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(circle at 20% 20%, rgba(245,166,35,.22), #050a14 72%); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 12px; }
+    .vid-thumb a { color: var(--emerald2); font-size: 12.5px; font-weight: 800; }
 
-    /* Modal Admin Hub */
-    .modal { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(3,6,14,.84); backdrop-filter: blur(10px); }
+    .check-list { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--ink2); }
+    .check-list li::before { content: "✓ "; color: var(--emerald2); font-weight: 800; }
+
+    .table-shell { overflow-x: auto; border-radius: var(--r); border: 1px solid rgba(252,211,77,.25); background: var(--surface); }
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .cmp-table th, .cmp-table td { padding: 13px 16px; border-bottom: 1px solid var(--line); text-align: left; }
+    .cmp-table th { background: var(--surface-hi); color: var(--gold2); font-family: var(--fm); font-size: 11px; text-transform: uppercase; }
+    .cmp-table tbody tr { opacity: 0; transform: translateX(-30px); transition: .5s ease; }
+    .cmp-table.rows-in tbody tr { opacity: 1; transform: translateX(0); }
+
+    .fund-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: rgba(6,10,20,.65); padding: 12px; border-radius: 12px; margin: 12px 0 14px; font-family: var(--fm); }
+    .fund-cta { display: block; text-align: center; background: linear-gradient(135deg,#059669,var(--emerald)); color: #fff; font-weight: 800; font-size: 13px; padding: 11px; border-radius: 12px; }
+
+    .profile-layout { display: grid; grid-template-columns: 270px minmax(0,1fr); gap: 26px; align-items: center; }
+    @media (max-width:820px) { .profile-layout { grid-template-columns: 1fr; } }
+    .profile-photo { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 20px; border: 1px solid rgba(252,211,77,.45); }
+
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-q { display: flex; justify-content: space-between; padding: 16px 0; font-weight: 700; font-size: 15px; }
+    .faq-a { display: none; padding-bottom: 16px; color: var(--ink2); font-size: 14px; }
+    .faq-item.open .faq-a { display: block; }
+    .lf-input { width: 100%; background: rgba(6,10,20,.72); border: 1px solid var(--line); color: #fff; padding: 11px 13px; border-radius: 10px; font-size: 14px; margin-bottom: 12px; }
+    .lf-submit { width: 100%; background: linear-gradient(135deg,#059669,var(--emerald)); color: #fff; font-weight: 800; padding: 13px; border-radius: 12px; font-size: 14px; }
+    .exam-btn { display: block; text-align: center; margin-top: 11px; padding: 11px; border-radius: 11px; background: rgba(255,255,255,.08); border: 1px solid var(--line); font-weight: 700; font-size: 13px; color: var(--gold2); }
+
+    /* Admin Modal */
+    .modal { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(3,6,14,.86); backdrop-filter: blur(10px); }
     .modal.open { display: flex; }
-    .modal-box { width: 100%; max-width: 740px; background: linear-gradient(160deg, #0e1930, #070d1b); border: 1px solid rgba(252,211,77,.42); border-radius: 26px; padding: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.7); }
-    .pin { width: 100%; margin: 16px 0; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: #050a14; color: var(--gold2); font-family: var(--fm); font-size: 24px; letter-spacing: 12px; text-align: center; }
-    .hub-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-top: 18px; }
-    @media (max-width: 660px) { .hub-grid { grid-template-columns: 1fr; } }
-    .hub-card { display: block; padding: 18px; border-radius: 18px; background: rgba(255,255,255,.04); border: 1px solid var(--line); transition: .2s; }
-    .hub-card:hover { border-color: var(--emerald2); transform: translateY(-2px); background: rgba(16,185,129,.1); }
+    .modal-box { width: 100%; max-width: 720px; background: linear-gradient(160deg,#0f1a32,#070c18); border: 1px solid rgba(252,211,77,.42); border-radius: 24px; padding: 26px; }
+    .pin { width: 100%; margin: 14px 0 8px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: #050a14; color: var(--gold2); font-family: var(--fm); font-size: 24px; letter-spacing: 12px; text-align: center; }
+    .hub-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 16px; }
+    @media (max-width:660px) { .hub-grid { grid-template-columns: 1fr; } }
+    .hub-card { display: block; padding: 16px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
+    .hub-card:hover { border-color: var(--emerald2); background: rgba(16,185,129,.1); }
 
-    footer { padding: 48px 0 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    #siteSingleFooter { background: #040710; color: var(--ink2); border-top: 1px solid var(--line); padding: 54px 0 30px; }
+    .ft-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 28px; margin-bottom: 30px; }
+    @media (max-width:860px) { .ft-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @media (max-width:520px) { .ft-grid { grid-template-columns: 1fr; } }
+    .ft-links { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .ft-links a:hover, .ft-links button:hover { color: var(--gold2); }
+    .ft-bottom { border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="bar" id="bar"></div>
-  <div class="ambient"></div>
+  <div class="ambient-bg"></div>
   <div class="emoji-bg" aria-hidden="true">
     <span style="top:10%;left:6%;--s:26px;--x:28px;--y:-28px;--d:26s;">₹</span>
-    <span style="top:22%;left:86%;--s:24px;--x:-24px;--y:30px;--d:31s;">📈</span>
-    <span style="top:48%;left:9%;--s:28px;--x:30px;--y:24px;--d:29s;">🛡️</span>
-    <span style="top:72%;left:82%;--s:26px;--x:-30px;--y:-26px;--d:33s;">🌱</span>
-    <span style="top:86%;left:42%;--s:22px;--x:18px;--y:-22px;--d:25s;">✨</span>
+    <span style="top:24%;left:86%;--s:24px;--x:-24px;--y:30px;--d:31s;">📈</span>
+    <span style="top:52%;left:8%;--s:28px;--x:30px;--y:24px;--d:29s;">🛡️</span>
+    <span style="top:74%;left:83%;--s:26px;--x:-30px;--y:-26px;--d:33s;">🌱</span>
+    <span style="top:88%;left:42%;--s:22px;--x:18px;--y:-22px;--d:25s;">✨</span>
   </div>
+  <div class="ambient-grid"></div>
+  <div class="scroll-bar" id="scrollBar"></div>
 
-  <a class="wa-fab" href="https://wa.me/917200752628?text=Hi%20Vignesh%20Dhayalan%20(ARN-288927)%2C%20I%20need%20guidance%20on%20Mutual%20Funds%20%2F%20SIP." target="_blank" rel="noopener" aria-label="WhatsApp">
+  <!-- Floating WhatsApp -->
+  <a href="https://wa.me/917200752628?text=Hi%20Vignesh%20Dhayalan%20(ARN-288927)!%20I%20would%20like%20guidance%20from%20Universal%20Money%20Mart." target="_blank" rel="noopener" class="wa-fab" aria-label="Chat on WhatsApp">
     <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12 12 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
   </a>
 
+  <!-- Top Strip -->
+  <div class="top-strip">
+    <div class="top-track">
+      <span>AMFI MFD: <strong class="top-badge">ARN-288927</strong> (Vignesh Dhayalan)</span>
+      <span>EUIN: <strong class="top-badge">E543710</strong></span>
+      <span>Wealth Desk: <strong>Bakmarpettai, Polur (Tiruvannamalai)</strong></span>
+      <span>Compliance Desk: <strong>Bengaluru (GST 29BWRPV6671C1ZQ)</strong></span>
+      <span>AMFI MFD: <strong class="top-badge">ARN-288927</strong> (Vignesh Dhayalan)</span>
+      <span>EUIN: <strong class="top-badge">E543710</strong></span>
+      <span>Wealth Desk: <strong>Bakmarpettai, Polur (Tiruvannamalai)</strong></span>
+      <span>Compliance Desk: <strong>Bengaluru (GST 29BWRPV6671C1ZQ)</strong></span>
+    </div>
+  </div>
+
+  <!-- Header -->
   <header class="hdr">
-    <div class="hdr-in">
-      <a class="brand" href="#top">
-        <img src="/Logo.png" alt="UMM" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/vickydhayalan/universalmoneymart/main/Logo.png'">
-        <span class="full-name">Universal <span>Money</span> Mart</span>
-        <span class="short-name"><span>U</span>MM</span>
+    <div class="hdr-inner">
+      <a href="/index.html" class="logo">
+        <img src="/Logo.png" alt="Universal Money Mart" class="logo-img" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/vickydhayalan/universalmoneymart/main/Logo.png'">
+        <div>
+          <span class="full-name">Universal <span>Money</span> Mart</span>
+          <span class="short-name"><span>U</span>MM</span>
+        </div>
       </a>
-      <nav class="nav">
+      <nav class="hdr-nav">
+        <a href="#roadmap-guides">Roadmap</a>
         <a href="#mfd-benefits">MFD Benefits</a>
-        <a href="#calculators">Calculators</a>
-        <a href="#tips">MF &amp; Tips</a>
+        <a href="#tips">Tips</a>
         <a href="#markets">Markets</a>
-        <a href="#videos">Videos</a>
+        <a href="#video-library">Videos</a>
+        <a href="#explore-funds">Funds</a>
         <a href="#profile">About</a>
+        <a href="#faq">FAQ</a>
       </nav>
-      <div class="hdr-cta">
-        <a class="pill-em" href="/mfd-vault/onboard.html">Invest Now</a>
-        <button class="pill-ad" type="button" onclick="openAdmin()">🔒 Admin</button>
-        <button class="menu-m" type="button" onclick="openAdmin()">Vault</button>
+      <div class="hdr-actions">
+        <a href="/mfd-vault/onboard.html" class="btn-invest-hdr">Invest Now</a>
+        <button type="button" class="btn-admin-hdr" onclick="openAdmin()">🔒 Admin</button>
+        <button type="button" class="menu-btn" onclick="toggleDrawer()">Menu</button>
       </div>
     </div>
   </header>
 
-  <main id="top">
-    <!-- Hero + 3-Mode Calculator -->
+  <!-- Drawer -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+  <aside class="drawer-panel" id="drawerPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong>UMM Navigation</strong>
+      <button type="button" onclick="toggleDrawer()">✕</button>
+    </div>
+    <a href="/mfd-vault/onboard.html" class="drawer-link" style="color:var(--emerald2);font-weight:800;">Invest Now (Onboarding &amp; KYC)</a>
+    <button type="button" class="drawer-link" style="color:var(--gold2);font-weight:800;" onclick="toggleDrawer();openAdmin();">🔒 Admin Vault</button>
+    <a href="#roadmap-guides" class="drawer-link" onclick="toggleDrawer()">Latest 3 Guides</a>
+    <a href="#mfd-benefits" class="drawer-link" onclick="toggleDrawer()">MFD Benefits</a>
+    <a href="#tips" class="drawer-link" onclick="toggleDrawer()">Investment &amp; MF Tips</a>
+    <a href="#markets" class="drawer-link" onclick="toggleDrawer()">Share Market Hub</a>
+    <a href="#video-library" class="drawer-link" onclick="toggleDrawer()">Video Library (27+)</a>
+    <a href="#profile" class="drawer-link" onclick="toggleDrawer()">About Vignesh Dhayalan</a>
+  </aside>
+
+  <main>
+    <!-- Hero + 3 Calculators -->
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <div class="eyebrow">ARN-288927 · EUIN E543710 · Polur &amp; Bengaluru</div>
-          <h1>Clarity before capital, <em>discipline</em> for wealth.</h1>
-          <p class="lead">Tamil-first mutual fund guidance, practical share market education, and structured compliance — without noise or hype.</p>
-          <div class="cta-row">
-            <a class="pill-em" style="padding:13px 22px;font-size:14px;" href="/mfd-vault/onboard.html">Start Onboarding →</a>
-            <a class="btn-ghost" href="#calculators">Try 3 Calculators</a>
-            <button class="pill-ad" style="padding:13px 20px;font-size:14px;" type="button" onclick="openAdmin()">Unlock Admin Vault</button>
+          <div class="hero-pill">ARN-288927 · Vignesh Dhayalan · Polur &amp; Bengaluru</div>
+          <h1 class="hero-h1"><span id="typeTarget"></span><span class="caret"></span></h1>
+          <p class="hero-sub">Start ₹500+ SIPs, follow our bilingual <strong>Money Basics to Wealth (Tamil)</strong> roadmap, and build long-term discipline with AMFI-registered guidance.</p>
+          <div class="hero-cta">
+            <a href="/mfd-vault/onboard.html" class="cta-emerald">Invest Now →</a>
+            <a href="#video-library" class="cta-gold">Explore Videos</a>
+            <a href="#mfd-benefits" class="cta-ghost">MFD Benefits</a>
+          </div>
+          <div class="grid-4" style="margin-top:24px;">
+            <div class="glow-box" style="padding:13px;"><strong style="color:var(--gold2);font-family:var(--fm);">ARN-288927</strong><div style="font-size:12px;color:var(--ink2);">Vignesh Dhayalan</div></div>
+            <div class="glow-box" style="padding:13px;"><strong style="color:var(--gold2);font-family:var(--fm);">EUIN E543710</strong><div style="font-size:12px;color:var(--ink2);">Distributor Code</div></div>
+            <div class="glow-box" style="padding:13px;"><strong style="color:var(--gold2);font-family:var(--fm);">Polur Desk</strong><div style="font-size:12px;color:var(--ink2);">Bakmarpettai, TN</div></div>
+            <div class="glow-box" style="padding:13px;"><strong style="color:var(--gold2);font-family:var(--fm);">Bengaluru</strong><div style="font-size:12px;color:var(--ink2);">Compliance Desk</div></div>
           </div>
         </div>
 
-        <div class="glass" id="calculators">
-          <div class="tabs">
-            <button class="tab active" data-mode="sip" onclick="setCalc('sip',this)">SIP Calculator</button>
-            <button class="tab" data-mode="lumpsum" onclick="setCalc('lumpsum',this)">Lumpsum</button>
-            <button class="tab" data-mode="goal" onclick="setCalc('goal',this)">Goal Planner</button>
+        <div class="glow-box" id="calculators">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h2 style="font-family:var(--fh);font-size:28px;font-weight:400;">Wealth Calculators</h2>
+            <span class="ep-lang">3-IN-1</span>
           </div>
-          <div class="field"><label><span id="cLbl1">Monthly SIP</span><strong id="cVal1">₹5,000</strong></label><input id="cInp1" type="range" min="500" max="100000" step="500" value="5000" oninput="runCalc()"></div>
-          <div class="field"><label><span>Time Horizon</span><strong id="cVal2">15 Yrs</strong></label><input id="cInp2" type="range" min="1" max="30" step="1" value="15" oninput="runCalc()"></div>
-          <div class="field"><label><span>Expected Return</span><strong id="cVal3">12%</strong></label><input id="cInp3" type="range" min="6" max="20" step="0.5" value="12" oninput="runCalc()"></div>
-          <div class="calc-res">
-            <div><small style="color:var(--muted);">Principal</small><div id="cPrin">₹9,00,000</div></div>
-            <div><small style="color:var(--muted);">Est. Gain</small><div id="cGain" style="color:var(--gold2);">₹16,22,880</div></div>
-            <div class="full"><small style="color:var(--muted);display:block;font-size:11px;">Projected Corpus</small><strong id="cTotal">₹25,22,880</strong></div>
+          <div class="tabs">
+            <button type="button" class="tab active" onclick="setCalc('sip',this)">SIP</button>
+            <button type="button" class="tab" onclick="setCalc('lumpsum',this)">Lumpsum</button>
+            <button type="button" class="tab" onclick="setCalc('goal',this)">Goal Planner</button>
+          </div>
+          <div class="sip-row"><div class="sip-lbl"><span id="cLbl1">Monthly SIP</span><strong id="cVal1">₹5,000</strong></div><input id="cInp1" type="range" class="sip-rng" min="500" max="100000" step="500" value="5000" oninput="runCalc()"></div>
+          <div class="sip-row"><div class="sip-lbl"><span>Duration</span><strong id="cVal2">15 Yrs</strong></div><input id="cInp2" type="range" class="sip-rng" min="1" max="30" step="1" value="15" oninput="runCalc()"></div>
+          <div class="sip-row"><div class="sip-lbl"><span>Expected Return</span><strong id="cVal3">12%</strong></div><input id="cInp3" type="range" class="sip-rng" min="6" max="20" step="0.5" value="12" oninput="runCalc()"></div>
+          <div class="sip-out">
+            <div><small id="cSub1">Invested</small><strong id="cPrin">₹9,00,000</strong></div>
+            <div><small id="cSub2">Est. Gain</small><strong id="cGain" style="color:var(--gold2);">₹16,22,880</strong></div>
+            <div class="tot"><small>Projected Corpus</small><strong id="cTotal">₹25,22,880</strong></div>
           </div>
         </div>
       </div>
 
       <div class="wrap">
-        <div class="quote-band">
+        <div class="quote-ribbon">
           <div>
             <div class="eyebrow" id="qTag">WEALTH</div>
             <q id="qText">Compounding rewards patience long before it rewards brilliance.</q>
           </div>
-          <button class="btn-ghost" type="button" onclick="cycleQuote()">Next Quote ↻</button>
+          <button type="button" class="cta-ghost" onclick="cycleQuote()">Next Quote ↻</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Latest 3 Guides -->
+    <section class="sec" id="roadmap-guides">
+      <div class="wrap">
+        <div class="sec-head">
+          <div><div class="eyebrow">Money Basics to Wealth (Tamil)</div><h2 class="sec-title">Latest 3 Guides</h2></div>
+          <a href="/blog/index.html" class="link-all">View All Articles →</a>
+        </div>
+        <div class="grid-3">
+          <div class="glow-box">
+            <div class="vid-thumb"><span class="ep-mod">Ep 01 · Core Rules</span><a href="https://youtu.be/vthb-6RDgQc" target="_blank" rel="noopener">Watch vthb-6RDgQc →</a></div>
+            <strong>Core Money Terminology: 4 Rules Before You Invest</strong>
+            <p class="sec-sub" style="font-size:13px;margin-top:6px;">Inflation, Rule of 72, compounding &amp; risk discipline.</p>
+          </div>
+          <div class="glow-box">
+            <div class="vid-thumb"><span class="ep-mod">Ep 02 · Emergency Fund</span><a href="https://youtu.be/TfFW9OuV740" target="_blank" rel="noopener">Watch TfFW9OuV740 →</a></div>
+            <strong>Savings vs Investment &amp; 6-Month Emergency Fund</strong>
+            <p class="sec-sub" style="font-size:13px;margin-top:6px;">Real returns vs inflation and 3-bucket money safety.</p>
+          </div>
+          <div class="glow-box">
+            <div class="vid-thumb"><span class="ep-mod">Ep 03 · Mistakes</span><a href="https://youtu.be/oinfBq8xe7o" target="_blank" rel="noopener">Watch oinfBq8xe7o →</a></div>
+            <strong>7 Common Money Mistakes Beginners Make</strong>
+            <p class="sec-sub" style="font-size:13px;margin-top:6px;">Credit traps, hype buying, and cost of delay.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -202,225 +332,259 @@
     <!-- MFD Benefits -->
     <section class="sec" id="mfd-benefits">
       <div class="wrap">
-        <div class="sec-top">
-          <div><div class="eyebrow">Why Invest Through an MFD</div><h2 class="sec-title">Benefits of ARN-288927 Guidance</h2></div>
-          <p class="lead" style="font-size:14px;">Execution + behavioral coaching + folio hygiene in your language.</p>
-        </div>
-        <div class="strip-grid">
-          <div class="glass"><strong>Tamil &amp; Practical Onboarding</strong><p class="lead" style="font-size:14px;margin-top:8px;">Clear KYC, mandate setup, nominee mapping, and scheme-role clarity without app overload.</p></div>
-          <div class="glass"><strong>Crash &amp; Rebalance Coaching</strong><p class="lead" style="font-size:14px;margin-top:8px;">Stops panic redemptions during drawdowns and keeps asset allocation aligned with goals.</p></div>
-          <div class="glass"><strong>Folio &amp; Estate Hygiene</strong><p class="lead" style="font-size:14px;margin-top:8px;">Consolidated CAS tracking, bank/address KRA checks, and clean capital-gains handover.</p></div>
+        <div class="sec-head"><div><div class="eyebrow">Why Invest With an MFD</div><h2 class="sec-title">Benefits of ARN-288927 Guidance</h2></div></div>
+        <div class="grid-3">
+          <div class="glow-box"><strong>Assisted Tamil Onboarding</strong><p class="sec-sub" style="font-size:13.5px;margin-top:8px;">KYC, bank mandates, nominee mapping, and goal alignment without confusion.</p></div>
+          <div class="glow-box"><strong>Behavioral &amp; Crash Coaching</strong><p class="sec-sub" style="font-size:13.5px;margin-top:8px;">Prevents emotional redemptions during market corrections and keeps asset allocation intact.</p></div>
+          <div class="glow-box"><strong>Folio &amp; Compliance Hygiene</strong><p class="sec-sub" style="font-size:13.5px;margin-top:8px;">CAS checks, KRA/address hygiene, and organized capital-gains records.</p></div>
         </div>
       </div>
     </section>
 
     <!-- Investment Tips + Mutual Fund Selection Tips -->
     <section class="sec" id="tips">
-      <div class="wrap two-col">
-        <div class="glass">
-          <div class="eyebrow">Core Playbook</div>
-          <h2 class="sec-title" style="font-size:2rem;margin-bottom:10px;">Investment Tips</h2>
-          <ul class="rule-list">
-            <li><span class="num">01</span><span>Build a 6-month liquid emergency buffer before aggressive equity SIPs.</span></li>
-            <li><span class="num">02</span><span>Separate short-term goals (&lt;3 yrs) from equity compounding horizons.</span></li>
-            <li><span class="num">03</span><span>Automate SIPs right after salary/payout; step up annually when income rises.</span></li>
-            <li><span class="num">04</span><span>Never fund equity with high-interest credit card debt.</span></li>
+      <div class="wrap grid-2">
+        <div class="glow-box">
+          <div class="eyebrow">Discipline</div>
+          <h2 class="sec-title" style="font-size:28px;margin-bottom:12px;">Investment Tips</h2>
+          <ul class="check-list">
+            <li>Lock a 6-month emergency fund before scaling high-beta equity.</li>
+            <li>Match each bucket to a timeline: liquid for &lt;3 yrs, equity for 5–7+ yrs.</li>
+            <li>Step up SIP amounts yearly instead of chasing random hot tips.</li>
+            <li>Clear high-interest debt before leverage or aggressive investing.</li>
           </ul>
         </div>
-        <div class="glass">
-          <div class="eyebrow">Fund Selection</div>
-          <h2 class="sec-title" style="font-size:2rem;margin-bottom:10px;">Mutual Fund Selection Tips</h2>
-          <ul class="rule-list">
-            <li><span class="num">01</span><span>Match category to role: Flexi Cap/Index for core, Mid/Small only as satellites.</span></li>
-            <li><span class="num">02</span><span>Judge 3–5 yr rolling consistency over 1-year toppers or NFO hype.</span></li>
-            <li><span class="num">03</span><span>Check expense ratio, AUM liquidity, and portfolio overlap across AMCs.</span></li>
-            <li><span class="num">04</span><span>Confirm Growth option and verified nominee details on every folio.</span></li>
+        <div class="glow-box">
+          <div class="eyebrow">Due Diligence</div>
+          <h2 class="sec-title" style="font-size:28px;margin-bottom:12px;">Mutual Fund Selection Tips</h2>
+          <ul class="check-list">
+            <li>Keep Flexi Cap / Index as core and limit Small/Mid Cap satellites.</li>
+            <li>Review 3–5 yr rolling returns, drawdown resilience &amp; expense ratio.</li>
+            <li>Avoid excessive overlap across too many similar schemes.</li>
+            <li>Verify Growth option and active nominee details on every folio.</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- Share Market Deep-Dive Sections -->
+    <!-- Share Market Sections -->
     <section class="sec" id="markets">
       <div class="wrap">
-        <div class="sec-top">
-          <div><div class="eyebrow">Equity Architecture</div><h2 class="sec-title">Share Market Pillars</h2></div>
-        </div>
-        <div class="strip-grid">
-          <div class="glass"><strong>Market Cap &amp; Breadth</strong><p class="lead" style="font-size:14px;margin-top:8px;">Large caps anchor stability; mid caps drive earnings breadth; small caps carry sharp drawdowns.</p></div>
-          <div class="glass"><strong>Earnings &amp; Valuation</strong><p class="lead" style="font-size:14px;margin-top:8px;">Cash flows, ROE, debt discipline, and position sizing matter more than daily tips.</p></div>
-          <div class="glass"><strong>Scam &amp; Tip Defense</strong><p class="lead" style="font-size:14px;margin-top:8px;">Avoid Telegram/WhatsApp operator calls, guaranteed-return schemes, and unverified apps.</p></div>
+        <div class="sec-head"><div><div class="eyebrow">Equity Mastery</div><h2 class="sec-title">Share Market Pillars</h2></div></div>
+        <div class="grid-3">
+          <div class="glow-box"><strong>Market Cap &amp; Cycles</strong><p class="sec-sub" style="font-size:13.5px;margin-top:8px;">Large caps anchor liquidity; mid/small caps amplify both earnings and volatility.</p></div>
+          <div class="glow-box"><strong>Fundamentals &amp; Cash Flow</strong><p class="sec-sub" style="font-size:13.5px;margin-top:8px;">Balance-sheet debt, ROE consistency, and margin of safety beat headlines.</p></div>
+          <div class="glow-box"><strong>Scam &amp; Operator Defense</strong><p class="sec-sub" style="font-size:13.5px;margin-top:8px;">Reject guaranteed-return promises, paid Telegram tips, and fake broker apps.</p></div>
         </div>
       </div>
     </section>
 
-    <!-- Videos (No Error 153 Embed Block) -->
-    <section class="sec" id="videos">
+    <!-- Full Categorized Video Library -->
+    <section class="sec" id="video-library">
       <div class="wrap">
-        <div class="sec-top">
-          <div><div class="eyebrow">YouTube Library</div><h2 class="sec-title">Latest 3 Guides &amp; Curated Picks</h2></div>
-          <a class="pill-ad" href="https://youtube.com/playlist?list=PLJLcQweYOKZ4&si=v77HMrIPU7sun2nO" target="_blank" rel="noopener">Full Playlist →</a>
+        <div class="sec-head">
+          <div><div class="eyebrow">YouTube Archive</div><h2 class="sec-title">All Curated Videos</h2></div>
+          <a href="https://youtube.com/playlist?list=PLJLcQweYOKZ4&si=v77HMrIPU7sun2nO" target="_blank" rel="noopener" class="link-all">Open Full Playlist →</a>
         </div>
         <div class="tabs">
-          <button class="tab active" onclick="pickVids('latest',this)">Latest (3)</button>
-          <button class="tab" onclick="pickVids('popular',this)">Popular</button>
-          <button class="tab" onclick="pickVids('nism',this)">NISM V-A</button>
-          <button class="tab" onclick="pickVids('scam',this)">Scam Awareness</button>
+          <button type="button" class="tab active" onclick="pickVids('latest',this)">Latest (3)</button>
+          <button type="button" class="tab" onclick="pickVids('popular',this)">Popular (15)</button>
+          <button type="button" class="tab" onclick="pickVids('nism',this)">NISM V-A (5)</button>
+          <button type="button" class="tab" onclick="pickVids('scam',this)">Scam Awareness (4)</button>
+          <button type="button" class="tab" onclick="pickVids('all',this)">All (27)</button>
         </div>
-        <div class="strip-grid" id="vidGrid"></div>
+        <div class="grid-3" id="vidGrid"></div>
       </div>
     </section>
 
     <!-- Profile Card -->
     <section class="sec" id="profile">
       <div class="wrap">
-        <div class="glass profile">
-          <img src="https://raw.githubusercontent.com/vickydhayalan/universalmoneymart/main/vigneshphoto.jpg" alt="Vignesh Dhayalan" onerror="this.onerror=null;this.src='/Logo.png'">
+        <div class="glow-box profile-layout">
+          <img src="https://raw.githubusercontent.com/vickydhayalan/universalmoneymart/main/vigneshphoto.jpg" alt="Vignesh Dhayalan" class="profile-photo" onerror="this.onerror=null;this.src='/Logo.png'">
           <div>
             <div class="eyebrow">Journey &amp; Desk</div>
             <h2 class="sec-title">Vignesh Dhayalan</h2>
-            <div class="tags">
-              <span class="tag">BCA., MBA.</span>
-              <span class="tag">AMFI Registered: Mutual Fund Distributor</span>
-              <span class="tag">ARN-288927</span>
+            <div class="tabs" style="margin:10px 0 12px;">
+              <span class="ep-mod">BCA., MBA.</span>
+              <span class="ep-lang">AMFI Registered: Mutual Fund Distributor</span>
+              <span class="ep-mod">ARN-288927</span>
             </div>
-            <p class="lead" style="font-size:14.5px;">Built from Bakmarpettai, Polur with Bengaluru compliance exposure — focused on honest mutual fund distribution, clear Tamil financial literacy, and disciplined long-term habits.</p>
-            <div class="cta-row">
-              <a class="pill-em" style="padding:12px 20px;font-size:13.5px;" href="https://wa.me/917200752628?text=Hi%20Vignesh%20Dhayalan%2C%20I%20would%20like%20to%20discuss%20my%20investment%20plan." target="_blank" rel="noopener">WhatsApp +91 72007 52628 →</a>
+            <p class="sec-sub" style="color:var(--ink2);font-size:14.5px;">Built from Bakmarpettai, Polur with Bengaluru compliance experience — focused on honest mutual fund distribution, Tamil financial literacy, and disciplined long-term habits.</p>
+            <div class="hero-cta">
+              <a href="https://wa.me/917200752628?text=Hi%20Vignesh%20Dhayalan%2C%20I%20would%20like%20to%20discuss%20my%20investment%20plan." target="_blank" rel="noopener" class="cta-emerald">WhatsApp +91 72007 52628 →</a>
             </div>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- Funds + Compare + Exams + FAQ -->
+    <section class="sec" id="explore-funds">
+      <div class="wrap">
+        <div class="sec-head"><div><div class="eyebrow">MFAPI Live NAV</div><h2 class="sec-title">Curated Mutual Funds</h2></div></div>
+        <div class="tabs">
+          <button type="button" class="tab active" onclick="filterFunds('all',this)">All</button>
+          <button type="button" class="tab" onclick="filterFunds('flexi',this)">Flexi Cap</button>
+          <button type="button" class="tab" onclick="filterFunds('small',this)">Small &amp; Mid Cap</button>
+          <button type="button" class="tab" onclick="filterFunds('index',this)">Index</button>
+          <button type="button" class="tab" onclick="filterFunds('tax',this)">ELSS</button>
+        </div>
+        <div class="grid-2" id="fundsGrid"></div>
+      </div>
+    </section>
+
+    <section class="sec" id="comparison">
+      <div class="wrap grid-2" style="align-items:start;">
+        <div>
+          <div class="eyebrow">Comparison</div>
+          <h2 class="sec-title" style="margin-bottom:12px;">Guided vs Self-Managed</h2>
+          <div class="table-shell">
+            <table class="cmp-table" id="cmpTable">
+              <thead><tr><th>Feature</th><th>ARN-288927 Desk</th><th>DIY App</th></tr></thead>
+              <tbody>
+                <tr><td>KYC &amp; Onboarding</td><td>Assisted in Tamil</td><td>Self-navigated</td></tr>
+                <tr><td>Crash Coaching</td><td>Goal-first reviews</td><td>Unassisted</td></tr>
+                <tr><td>Nominee Hygiene</td><td>Periodic check</td><td>Manual</td></tr>
+                <tr><td>Compliance Desk</td><td>Bengaluru support</td><td>Separate</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="glow-box" id="exams">
+          <div class="eyebrow">Exam Hub &amp; Tools</div>
+          <h2 class="sec-title" style="font-size:28px;">Certifications &amp; Calculators</h2>
+          <a href="/tools/nism-series-va-mock-test.html" class="exam-btn">NISM V-A Mock Test →</a>
+          <a href="/tools/irdai-ic38-mock-test.html" class="exam-btn">IRDAI IC38 Mock Test →</a>
+          <a href="/tools/sip-calculator.html" class="exam-btn">SIP Calculator →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="faq">
+      <div class="wrap grid-2" style="align-items:start;">
+        <div class="glow-box">
+          <div class="eyebrow">FAQ</div>
+          <h2 class="sec-title" style="font-size:28px;margin-bottom:8px;">Common Questions</h2>
+          <div class="faq-item open" onclick="this.classList.toggle('open')"><div class="faq-q">Why does ARN-288927 show Vignesh Dhayalan? <span>+</span></div><div class="faq-a">Universal Money Mart is the trade name; ARN-288927 is registered in the name of Vignesh Dhayalan.</div></div>
+          <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">Can I start with ₹500 SIP? <span>+</span></div><div class="faq-a">Yes, eligible schemes allow SIPs from ₹500/month after KYC.</div></div>
+          <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">Where are your desks? <span>+</span></div><div class="faq-a">Bakmarpettai, Polur (Wealth Desk) and Bengaluru (Compliance Desk).</div></div>
+        </div>
+        <form class="glow-box" id="leadForm" action="https://formspree.io/f/xnjrgonp" method="POST">
+          <div class="eyebrow">Free Consultation</div>
+          <h3 style="font-family:var(--fh);font-size:28px;font-weight:400;margin-bottom:14px;">Request a Callback</h3>
+          <input class="lf-input" type="text" name="name" placeholder="Your Name" required>
+          <input class="lf-input" type="tel" name="phone" placeholder="10-digit WhatsApp Number" maxlength="10" required>
+          <input class="lf-input" type="text" name="goal" value="Start ₹500+ SIP / Onboarding" required>
+          <button class="lf-submit" type="submit">Submit &amp; Open WhatsApp</button>
+        </form>
+      </div>
+    </section>
   </main>
 
-  <footer>
-    <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;">
-      <div><strong>Universal Money Mart</strong> · ARN-288927 · Mutual fund investments are subject to market risks.</div>
-      <div><a href="/disclaimer.html">Disclaimer</a> · <a href="/privacy-policy.html">Privacy</a> · <button type="button" onclick="openAdmin()" style="color:var(--gold2);font-weight:700;">Admin (6734)</button></div>
+  <!-- Footer (Secret PIN NOT shown publicly) -->
+  <footer id="siteSingleFooter">
+    <div class="wrap">
+      <div class="ft-grid">
+        <div>
+          <strong style="color:#fff;font-size:17px;">Universal Money Mart</strong>
+          <p style="font-size:12.5px;margin-top:8px;">AMFI Registered Mutual Fund Distributor (ARN-288927, <strong>Vignesh Dhayalan</strong> · EUIN: E543710). Bakmarpettai, Polur &amp; Bengaluru (GST: 29BWRPV6671C1ZQ).</p>
+        </div>
+        <div class="ft-links">
+          <strong style="color:#fff;font-size:12px;text-transform:uppercase;">Video Series</strong>
+          <a href="https://youtube.com/playlist?list=PLJLcQweYOKZ4&si=v77HMrIPU7sun2nO" target="_blank" rel="noopener">Full YouTube Playlist</a>
+          <a href="#video-library" onclick="pickVids('latest')">Latest 3 Guides</a>
+          <a href="#video-library" onclick="pickVids('popular')">Popular 15 Videos</a>
+          <a href="#video-library" onclick="pickVids('nism')">NISM V-A (5)</a>
+          <a href="#video-library" onclick="pickVids('scam')">Scam Awareness (4)</a>
+        </div>
+        <div class="ft-links">
+          <strong style="color:#fff;font-size:12px;text-transform:uppercase;">Action</strong>
+          <a href="/mfd-vault/onboard.html" style="color:var(--emerald2);font-weight:700;">Invest Now</a>
+          <a href="/blog/index.html">Blog Articles</a>
+          <a href="#calculators">3-in-1 Calculators</a>
+        </div>
+        <div class="ft-links">
+          <strong style="color:#fff;font-size:12px;text-transform:uppercase;">Legal &amp; Access</strong>
+          <a href="/disclaimer.html">Disclaimer</a>
+          <a href="/privacy-policy.html">Privacy Policy</a>
+          <button type="button" style="text-align:left;color:var(--gold2);font-weight:700;" onclick="openAdmin()">🔒 Admin</button>
+        </div>
+      </div>
+      <div class="ft-bottom">
+        <span>Mutual fund investments are subject to market risks. Read all scheme related documents carefully.</span>
+        <span>© 2024–2026 Universal Money Mart · ARN-288927</span>
+      </div>
     </div>
   </footer>
 
-  <!-- PIN 6734 Admin Vault Modal -->
+  <!-- PIN Auto-Unlock Admin Vault Modal -->
   <div class="modal" id="adminModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div><div class="eyebrow">Protected Access</div><h3 style="font-family:var(--fh);font-size:2rem;font-weight:400;">Admin Vault Hub</h3></div>
+        <div><div class="eyebrow">Restricted Access</div><h3 style="font-family:var(--fh);font-size:2rem;font-weight:400;">Admin Vault Hub</h3></div>
         <button type="button" onclick="closeAdmin()" style="font-size:18px;padding:6px 10px;">✕</button>
       </div>
       <div id="pinStep">
-        <p class="lead" style="font-size:13.5px;margin-top:6px;">Enter PIN <strong>6734</strong> to open all three vault workspaces.</p>
-        <input class="pin" id="pinField" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
-        <button class="pill-em" style="width:100%;padding:12px;font-size:14px;" type="button" onclick="unlockAdmin()">Unlock Vault</button>
+        <p class="lead" style="font-size:13.5px;margin-top:6px;">Enter 4-digit PIN — unlocks automatically.</p>
+        <input class="pin" id="pinField" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+        <div style="font-size:12px;color:var(--muted);">Admin access mattum — public use ku illa.</div>
         <div id="pinMsg" style="color:#f87171;font-size:12.5px;margin-top:8px;"></div>
       </div>
       <div id="hubStep" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
-          <span class="tag">UNLOCKED · VIGNESH DHAYALAN</span>
-          <button class="btn-ghost" style="padding:6px 12px;font-size:12px;" type="button" onclick="lockAdmin()">Lock</button>
+          <span class="ep-lang">UNLOCKED · ADMIN ACCESS ONLY</span>
+          <button type="button" class="cta-ghost" style="padding:6px 12px;font-size:12px;" onclick="lockAdmin()">Lock</button>
         </div>
         <div class="hub-grid">
-          <a class="hub-card" href="https://universalmoneymart.onrender.com/mfd-vault/index.html">
-            <div class="eyebrow">01 · VAULT</div><strong style="display:block;margin-top:4px;">index.html</strong><small style="color:var(--muted);">MFD Vault CRM</small>
-          </a>
-          <a class="hub-card" href="https://universalmoneymart.onrender.com/mfd-vault/gst-tracker.html">
-            <div class="eyebrow">02 · GST</div><strong style="display:block;margin-top:4px;">gst-tracker.html</strong><small style="color:var(--muted);">29BWRPV6671C1ZQ · Q3</small>
-          </a>
-          <a class="hub-card" href="https://universalmoneymart.onrender.com/mfd-vault/wealth-budget.html">
-            <div class="eyebrow">03 · WEALTH</div><strong style="display:block;margin-top:4px;">wealth-budget.html</strong><small style="color:var(--muted);">Portfolio &amp; Creator Log</small>
-          </a>
+          <a class="hub-card" href="https://universalmoneymart.onrender.com/mfd-vault/index.html"><div class="eyebrow">01 · VAULT</div><strong>index.html</strong><div style="font-size:12px;color:var(--muted);">MFD Vault CRM</div></a>
+          <a class="hub-card" href="https://universalmoneymart.onrender.com/mfd-vault/gst-tracker.html"><div class="eyebrow">02 · GST</div><strong>gst-tracker.html</strong><div style="font-size:12px;color:var(--muted);">29BWRPV6671C1ZQ · Q3</div></a>
+          <a class="hub-card" href="https://universalmoneymart.onrender.com/mfd-vault/wealth-budget.html"><div class="eyebrow">03 · WEALTH</div><strong>wealth-budget.html</strong><div style="font-size:12px;color:var(--muted);">Portfolio &amp; Creator Log</div></a>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const fmt = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
-    let calcMode = 'sip';
-    function setCalc(m, btn) {
-      calcMode = m;
-      document.querySelectorAll('#calculators .tab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const i1 = document.getElementById('cInp1');
-      if (m === 'sip') { i1.min=500; i1.max=100000; i1.step=500; i1.value=5000; document.getElementById('cLbl1').textContent='Monthly SIP'; }
-      else if (m === 'lumpsum') { i1.min=5000; i1.max=2500000; i1.step=5000; i1.value=100000; document.getElementById('cLbl1').textContent='One-Time Lumpsum'; }
-      else { i1.min=100000; i1.max=10000000; i1.step=100000; i1.value=2500000; document.getElementById('cLbl1').textContent='Target Goal'; }
-      runCalc();
-    }
-    function runCalc() {
-      const v1 = +document.getElementById('cInp1').value, yrs = +document.getElementById('cInp2').value, rate = +document.getElementById('cInp3').value;
-      document.getElementById('cVal1').textContent = fmt(v1);
-      document.getElementById('cVal2').textContent = yrs + ' Yrs';
-      document.getElementById('cVal3').textContent = rate + '%';
-      const n = yrs * 12, r = (rate / 100) / 12;
-      let prin = v1, total = v1;
-      if (calcMode === 'sip') { prin = v1 * n; total = v1 * ((Math.pow(1+r,n)-1)/r) * (1+r); }
-      else if (calcMode === 'lumpsum') { prin = v1; total = v1 * Math.pow(1 + rate/100, yrs); }
-      else { const sipReq = v1 / (((Math.pow(1+r,n)-1)/r)*(1+r)); prin = sipReq * n; total = v1; document.getElementById('cPrin').textContent = 'SIP ' + fmt(sipReq) + '/mo'; document.getElementById('cGain').textContent = 'Total Invested ' + fmt(prin); document.getElementById('cTotal').textContent = fmt(total); return; }
-      document.getElementById('cPrin').textContent = fmt(prin);
-      document.getElementById('cGain').textContent = fmt(Math.max(0, total - prin));
-      document.getElementById('cTotal').textContent = fmt(total);
-    }
+    function toggleDrawer(){document.getElementById('drawerPanel').classList.toggle('active');document.getElementById('drawerOverlay').classList.toggle('active');}
+    window.addEventListener('pointermove',e=>{document.documentElement.style.setProperty('--mx',(e.clientX/innerWidth*100).toFixed(1)+'%');document.documentElement.style.setProperty('--my',(e.clientY/innerHeight*100).toFixed(1)+'%');},{passive:true});
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in-view');if(e.target.id==='comparison')document.getElementById('cmpTable')?.classList.add('rows-in');}),{threshold:.12});
+    document.querySelectorAll('.sec').forEach(s=>io.observe(s));
+    window.addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;document.getElementById('scrollBar').style.width=(h>0?Math.min(100,(scrollY/h)*100):0)+'%';},{passive:true});
+
+    const phrases=['Clarity before capital, discipline for wealth.','Money basics to wealth — in clear Tamil.','Invest with ARN-288927 guidance.'];
+    let pi=0,ci=0,del=false;
+    function tickType(){const p=phrases[pi];ci+=del?-1:1;document.getElementById('typeTarget').innerHTML=p.slice(0,ci).replace('discipline','<em>discipline</em>').replace('Tamil.','<em>Tamil.</em>').replace('ARN-288927','<em>ARN-288927</em>');if(!del&&ci===p.length){del=true;setTimeout(tickType,1800);return;}if(del&&ci===0){del=false;pi=(pi+1)%phrases.length;}setTimeout(tickType,del?32:58);}
+    tickType();
+
+    const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+    let calcMode='sip';
+    function setCalc(m,btn){calcMode=m;document.querySelectorAll('#calculators .tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const i1=document.getElementById('cInp1');if(m==='sip'){i1.min=500;i1.max=100000;i1.step=500;i1.value=5000;document.getElementById('cLbl1').textContent='Monthly SIP';}else if(m==='lumpsum'){i1.min=5000;i1.max=2500000;i1.step=5000;i1.value=100000;document.getElementById('cLbl1').textContent='One-Time Lumpsum';}else{i1.min=100000;i1.max=10000000;i1.step=100000;i1.value=2500000;document.getElementById('cLbl1').textContent='Target Goal';}runCalc();}
+    function runCalc(){const v1=+document.getElementById('cInp1').value,yrs=+document.getElementById('cInp2').value,rate=+document.getElementById('cInp3').value;document.getElementById('cVal1').textContent=fmt(v1);document.getElementById('cVal2').textContent=yrs+' Yrs';document.getElementById('cVal3').textContent=rate+'%';const n=yrs*12,r=(rate/100)/12;if(calcMode==='sip'){const p=v1*n,t=v1*((Math.pow(1+r,n)-1)/r)*(1+r);document.getElementById('cPrin').textContent=fmt(p);document.getElementById('cGain').textContent=fmt(Math.max(0,t-p));document.getElementById('cTotal').textContent=fmt(t);}else if(calcMode==='lumpsum'){const t=v1*Math.pow(1+rate/100,yrs);document.getElementById('cPrin').textContent=fmt(v1);document.getElementById('cGain').textContent=fmt(Math.max(0,t-v1));document.getElementById('cTotal').textContent=fmt(t);}else{const s=v1/(((Math.pow(1+r,n)-1)/r)*(1+r));document.getElementById('cPrin').textContent='SIP '+fmt(s)+'/mo';document.getElementById('cGain').textContent=fmt(s*n);document.getElementById('cTotal').textContent=fmt(v1);}}
     runCalc();
 
-    const QUOTES = [
-      ['WEALTH', 'Compounding rewards patience long before it rewards brilliance.'],
-      ['MOTIVATION', 'Consistency every month beats occasional bursts of effort.'],
-      ['LOVE & FAMILY', 'True care builds safety — protecting tomorrow together.'],
-      ['CLARITY', 'A simple plan you can follow beats a complex one you abandon.']
-    ];
-    let qi = Math.floor(Math.random() * QUOTES.length);
-    const cycleQuote = () => { qi = (qi + 1) % QUOTES.length; document.getElementById('qTag').textContent = QUOTES[qi][0]; document.getElementById('qText').textContent = QUOTES[qi][1]; };
+    const QUOTES=[['WEALTH','Compounding rewards patience long before it rewards brilliance.'],['MOTIVATION','Consistency every month beats occasional bursts of effort.'],['LOVE & FAMILY','True care builds safety — protecting tomorrow together.'],['CLARITY','A simple plan you can follow beats a complex one you abandon.']];
+    let qi=Math.floor(Math.random()*QUOTES.length);
+    function cycleQuote(){qi=(qi+1)%QUOTES.length;document.getElementById('qTag').textContent=QUOTES[qi][0];document.getElementById('qText').textContent=QUOTES[qi][1];}
     cycleQuote();
 
-    const VIDS = {
-      latest: ['vthb-6RDgQc', 'TfFW9OuV740', 'oinfBq8xe7o'],
-      popular: ['NoJI6GXzixE', '6Ib0vy5r9nQ', 'PAFqBwscXks'],
-      nism: ['5qcgTray10M', '4h8IXhHcYuc', 'Qv8qmAyrdy4'],
-      scam: ['WfDOKoq5CEM', 'Wj-RMzP22HI', 'lPU3BrHD_M0']
+    const VIDS={
+      latest:['vthb-6RDgQc','TfFW9OuV740','oinfBq8xe7o'],
+      popular:['NoJI6GXzixE','6Ib0vy5r9nQ','PAFqBwscXks','RCuyD0w_1mc','8S4Kr8xvtCE','XW739RoiSZc','9ccf7kHF-6s','oqZXJ0GefSc','i_lbNo7F4jw','LqRlPuXntXs','IGLYsvRHnlE','obpL6AHvNUY','2H55JeJvO78','K76SoWNPjQQ','Sq6nieFWYdw'],
+      nism:['5qcgTray10M','4h8IXhHcYuc','Qv8qmAyrdy4','VDG_J_NtDy4','mbnB7RmxPOo'],
+      scam:['WfDOKoq5CEM','Wj-RMzP22HI','lPU3BrHD_M0','cagHAZkk4BM']
     };
-    function pickVids(k, btn) {
-      if (btn) { document.querySelectorAll('#videos .tab').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
-      document.getElementById('vidGrid').innerHTML = (VIDS[k] || VIDS.latest).map((id, i) => `
-        <div class="glass" style="padding:14px;">
-          <div class="vid-box">
-            <div class="eyebrow">${k.toUpperCase()} · EP 0${i+1}</div>
-            <strong style="font-size:16px;margin:4px 0 8px;">Watch on YouTube (No Embed Block)</strong>
-            <a href="https://youtu.be/${id}" target="_blank" rel="noopener">Open Video (${id}) →</a>
-          </div>
-        </div>
-      `).join('');
-    }
+    function pickVids(k,btn){if(btn){document.querySelectorAll('#video-library .tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}const rows=k==='all'?[...VIDS.latest.map(id=>['LATEST',id]),...VIDS.popular.map(id=>['POPULAR',id]),...VIDS.nism.map(id=>['NISM',id]),...VIDS.scam.map(id=>['SCAM',id])]:(VIDS[k]||VIDS.latest).map(id=>[k.toUpperCase(),id]);document.getElementById('vidGrid').innerHTML=rows.map(([t,id],i)=>`<div class="glow-box" style="padding:14px;"><div class="vid-thumb"><span class="ep-mod">${t} #${i+1}</span><a href="https://youtu.be/${id}" target="_blank" rel="noopener">Watch ${id} →</a></div><strong>YouTube Video (${id})</strong></div>`).join('');}
     pickVids('latest');
 
-    function openAdmin() {
-      document.getElementById('adminModal').classList.add('open');
-      const ok = sessionStorage.getItem('umm_admin_ok') === '1';
-      document.getElementById('pinStep').style.display = ok ? 'none' : 'block';
-      document.getElementById('hubStep').style.display = ok ? 'block' : 'none';
-      document.getElementById('pinMsg').textContent = '';
-      if (!ok) { const f = document.getElementById('pinField'); f.value = ''; setTimeout(() => f.focus(), 50); }
-    }
-    function closeAdmin() { document.getElementById('adminModal').classList.remove('open'); }
-    function unlockAdmin() {
-      if (document.getElementById('pinField').value.trim() === '6734') {
-        sessionStorage.setItem('umm_admin_ok', '1');
-        document.getElementById('pinStep').style.display = 'none';
-        document.getElementById('hubStep').style.display = 'block';
-      } else { document.getElementById('pinMsg').textContent = 'Invalid PIN.'; }
-    }
-    function lockAdmin() { sessionStorage.removeItem('umm_admin_ok'); openAdmin(); }
+    const FUNDS=[{code:'122639',name:'Parag Parikh Flexi Cap Fund - Regular (G)',cat:'flexi',sip:'₹1,000'},{code:'118778',name:'Nippon India Small Cap Fund - Regular (G)',cat:'small',sip:'₹500'},{code:'120716',name:'UTI Nifty 50 Index Fund - Regular (G)',cat:'index',sip:'₹500'},{code:'135781',name:'Mirae Asset ELSS Tax Saver Fund - Regular (G)',cat:'tax',sip:'₹500'}];
+    async function filterFunds(cat,btn){if(btn){document.querySelectorAll('#explore-funds .tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}const list=cat==='all'?FUNDS:FUNDS.filter(f=>f.cat===cat);document.getElementById('fundsGrid').innerHTML=list.map(f=>`<div class="glow-box"><span class="ep-mod">${f.cat}</span><div style="font-size:16px;font-weight:800;margin:10px 0;">${f.name}</div><div class="fund-meta"><div><small style="color:var(--muted)">NAV</small><div id="nav-${f.code}" style="font-weight:800;">Loading...</div></div><div><small style="color:var(--muted)">Min SIP</small><div style="font-weight:800;">${f.sip}/mo</div></div></div><a href="/mfd-vault/onboard.html" class="fund-cta">Invest Now →</a></div>`).join('');list.forEach(async f=>{try{const r=await fetch(`https://api.mfapi.in/mf/${f.code}/latest`);const j=await r.json();const el=document.getElementById(`nav-${f.code}`);if(el&&j.data?.[0])el.textContent='₹'+parseFloat(j.data[0].nav).toFixed(2);}catch(_){}});}
+    filterFunds('all');
 
-    window.addEventListener('pointermove', e => {
-      document.documentElement.style.setProperty('--mx', (e.clientX/innerWidth*100).toFixed(1)+'%');
-      document.documentElement.style.setProperty('--my', (e.clientY/innerHeight*100).toFixed(1)+'%');
-    }, { passive: true });
-    window.addEventListener('scroll', () => {
-      const h = document.documentElement.scrollHeight - innerHeight;
-      document.getElementById('bar').style.width = (h > 0 ? (scrollY/h)*100 : 0) + '%';
-    }, { passive: true });
-    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('show')), { threshold: .12 });
-    document.querySelectorAll('.sec').forEach(s => io.observe(s));
+    function openAdmin(){document.getElementById('adminModal').classList.add('open');const ok=sessionStorage.getItem('umm_admin_ok')==='1';document.getElementById('pinStep').style.display=ok?'none':'block';document.getElementById('hubStep').style.display=ok?'block':'none';document.getElementById('pinMsg').textContent='';if(!ok){const f=document.getElementById('pinField');f.value='';setTimeout(()=>f.focus(),50);}}
+    function closeAdmin(){document.getElementById('adminModal').classList.remove('open');}
+    document.getElementById('pinField').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=v;if(v.length===4){if(v==='6734'){sessionStorage.setItem('umm_admin_ok','1');document.getElementById('pinStep').style.display='none';document.getElementById('hubStep').style.display='block';document.getElementById('pinMsg').textContent='';}else{document.getElementById('pinMsg').textContent='Invalid PIN. Admin access mattum — public use ku illa.';}}});
+    function lockAdmin(){sessionStorage.removeItem('umm_admin_ok');openAdmin();}
   </script>
 </body>
 </html>
