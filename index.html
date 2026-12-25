@@ -28,10 +28,9 @@
     a { color: inherit; text-decoration: none; }
     button, input, select { font-family: var(--fb); }
     button { cursor: pointer; border: none; background: none; color: inherit; }
-    img { display: block; max-width: 100%; }
+    img, iframe { display: block; max-width: 100%; }
     .wrap { max-width: var(--max); margin: 0 auto; padding: 0 18px; }
 
-    /* Ambient Glow + Low-Brightness Moving Emojis */
     .ambient-bg {
       position: fixed; inset: 0; z-index: -3; pointer-events: none;
       background:
@@ -49,7 +48,6 @@
     .wa-fab { position: fixed; bottom: 20px; right: 18px; z-index: 990; width: 56px; height: 56px; border-radius: 50%; background: var(--wa); display: grid; place-items: center; box-shadow: 0 10px 28px rgba(37,211,102,.45); }
     .wa-fab svg { width: 28px; height: 28px; fill: #fff; }
 
-    /* Ticker & Header */
     .top-strip { background: rgba(4,7,15,.92); border-bottom: 1px solid var(--line); font-family: var(--fm); font-size: 11px; color: var(--ink2); padding: 7px 0; overflow: hidden; white-space: nowrap; }
     .top-track { display: inline-flex; gap: 28px; animation: ticker 34s linear infinite; }
     @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -76,7 +74,6 @@
     .drawer-panel.active { right: 0; }
     .drawer-link { padding: 11px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--ink2); text-align: left; }
 
-    /* Hero + Editorial Flow */
     .hero { padding: 62px 0 38px; }
     .hero-grid { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); gap: 34px; align-items: center; }
     @media (max-width: 920px) { .hero-grid { grid-template-columns: 1fr; } }
@@ -126,8 +123,13 @@
 
     .ep-mod { font-family: var(--fm); font-size: 10.5px; font-weight: 700; color: var(--gold2); background: rgba(245,166,35,.16); padding: 3px 9px; border-radius: var(--rfull); }
     .ep-lang { font-family: var(--fm); font-size: 10px; font-weight: 700; color: var(--emerald2); background: rgba(16,185,129,.16); padding: 3px 8px; border-radius: var(--rfull); }
-    .vid-thumb { aspect-ratio: 16/9; border-radius: 14px; border: 1px solid var(--line); background: radial-gradient(circle at 20% 20%, rgba(245,166,35,.22), #050a14 72%); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 12px; }
-    .vid-thumb a { color: var(--emerald2); font-size: 12.5px; font-weight: 800; }
+
+    .vid-player { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #050a14; margin-bottom: 12px; }
+    .vid-player img { width: 100%; height: 100%; object-fit: cover; opacity: .82; }
+    .vid-play-btn { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(5,10,20,.32); transition: .2s ease; }
+    .vid-play-btn:hover { background: rgba(5,10,20,.16); }
+    .vid-play-pill { padding: 10px 18px; border-radius: var(--rfull); background: rgba(16,185,129,.95); color: #fff; font-weight: 800; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+    .vid-player iframe { width: 100%; height: 100%; border: 0; }
 
     .check-list { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--ink2); }
     .check-list li::before { content: "✓ "; color: var(--emerald2); font-weight: 800; }
@@ -154,7 +156,6 @@
     .lf-submit { width: 100%; background: linear-gradient(135deg,#059669,var(--emerald)); color: #fff; font-weight: 800; padding: 13px; border-radius: 12px; font-size: 14px; }
     .exam-btn { display: block; text-align: center; margin-top: 11px; padding: 11px; border-radius: 11px; background: rgba(255,255,255,.08); border: 1px solid var(--line); font-weight: 700; font-size: 13px; color: var(--gold2); }
 
-    /* Admin Modal */
     .modal { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(3,6,14,.86); backdrop-filter: blur(10px); }
     .modal.open { display: flex; }
     .modal-box { width: 100%; max-width: 720px; background: linear-gradient(160deg,#0f1a32,#070c18); border: 1px solid rgba(252,211,77,.42); border-radius: 24px; padding: 26px; }
@@ -185,12 +186,10 @@
   <div class="ambient-grid"></div>
   <div class="scroll-bar" id="scrollBar"></div>
 
-  <!-- Floating WhatsApp -->
   <a href="https://wa.me/917200752628?text=Hi%20Vignesh%20Dhayalan%20(ARN-288927)!%20I%20would%20like%20guidance%20from%20Universal%20Money%20Mart." target="_blank" rel="noopener" class="wa-fab" aria-label="Chat on WhatsApp">
     <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12 12 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
   </a>
 
-  <!-- Top Strip -->
   <div class="top-strip">
     <div class="top-track">
       <span>AMFI MFD: <strong class="top-badge">ARN-288927</strong> (Vignesh Dhayalan)</span>
@@ -204,7 +203,6 @@
     </div>
   </div>
 
-  <!-- Header -->
   <header class="hdr">
     <div class="hdr-inner">
       <a href="/index.html" class="logo">
@@ -232,7 +230,6 @@
     </div>
   </header>
 
-  <!-- Drawer -->
   <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
   <aside class="drawer-panel" id="drawerPanel">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -250,7 +247,6 @@
   </aside>
 
   <main>
-    <!-- Hero + 3 Calculators -->
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
@@ -302,34 +298,17 @@
       </div>
     </section>
 
-    <!-- Latest 3 Guides -->
+    <!-- Latest 3 Guides (Inline Click-to-Play Embeds) -->
     <section class="sec" id="roadmap-guides">
       <div class="wrap">
         <div class="sec-head">
           <div><div class="eyebrow">Money Basics to Wealth (Tamil)</div><h2 class="sec-title">Latest 3 Guides</h2></div>
           <a href="/blog/index.html" class="link-all">View All Articles →</a>
         </div>
-        <div class="grid-3">
-          <div class="glow-box">
-            <div class="vid-thumb"><span class="ep-mod">Ep 01 · Core Rules</span><a href="https://youtu.be/vthb-6RDgQc" target="_blank" rel="noopener">Watch vthb-6RDgQc →</a></div>
-            <strong>Core Money Terminology: 4 Rules Before You Invest</strong>
-            <p class="sec-sub" style="font-size:13px;margin-top:6px;">Inflation, Rule of 72, compounding &amp; risk discipline.</p>
-          </div>
-          <div class="glow-box">
-            <div class="vid-thumb"><span class="ep-mod">Ep 02 · Emergency Fund</span><a href="https://youtu.be/TfFW9OuV740" target="_blank" rel="noopener">Watch TfFW9OuV740 →</a></div>
-            <strong>Savings vs Investment &amp; 6-Month Emergency Fund</strong>
-            <p class="sec-sub" style="font-size:13px;margin-top:6px;">Real returns vs inflation and 3-bucket money safety.</p>
-          </div>
-          <div class="glow-box">
-            <div class="vid-thumb"><span class="ep-mod">Ep 03 · Mistakes</span><a href="https://youtu.be/oinfBq8xe7o" target="_blank" rel="noopener">Watch oinfBq8xe7o →</a></div>
-            <strong>7 Common Money Mistakes Beginners Make</strong>
-            <p class="sec-sub" style="font-size:13px;margin-top:6px;">Credit traps, hype buying, and cost of delay.</p>
-          </div>
-        </div>
+        <div class="grid-3" id="latestGuidesGrid"></div>
       </div>
     </section>
 
-    <!-- MFD Benefits -->
     <section class="sec" id="mfd-benefits">
       <div class="wrap">
         <div class="sec-head"><div><div class="eyebrow">Why Invest With an MFD</div><h2 class="sec-title">Benefits of ARN-288927 Guidance</h2></div></div>
@@ -341,7 +320,6 @@
       </div>
     </section>
 
-    <!-- Investment Tips + Mutual Fund Selection Tips -->
     <section class="sec" id="tips">
       <div class="wrap grid-2">
         <div class="glow-box">
@@ -367,7 +345,6 @@
       </div>
     </section>
 
-    <!-- Share Market Sections -->
     <section class="sec" id="markets">
       <div class="wrap">
         <div class="sec-head"><div><div class="eyebrow">Equity Mastery</div><h2 class="sec-title">Share Market Pillars</h2></div></div>
@@ -379,7 +356,7 @@
       </div>
     </section>
 
-    <!-- Full Categorized Video Library -->
+    <!-- Full Categorized Video Library (Inline Click-to-Play Embeds) -->
     <section class="sec" id="video-library">
       <div class="wrap">
         <div class="sec-head">
@@ -397,7 +374,6 @@
       </div>
     </section>
 
-    <!-- Profile Card -->
     <section class="sec" id="profile">
       <div class="wrap">
         <div class="glow-box profile-layout">
@@ -419,7 +395,6 @@
       </div>
     </section>
 
-    <!-- Funds + Compare + Exams + FAQ -->
     <section class="sec" id="explore-funds">
       <div class="wrap">
         <div class="sec-head"><div><div class="eyebrow">MFAPI Live NAV</div><h2 class="sec-title">Curated Mutual Funds</h2></div></div>
@@ -482,7 +457,6 @@
     </section>
   </main>
 
-  <!-- Footer (Secret PIN NOT shown publicly) -->
   <footer id="siteSingleFooter">
     <div class="wrap">
       <div class="ft-grid">
@@ -518,7 +492,6 @@
     </div>
   </footer>
 
-  <!-- PIN Auto-Unlock Admin Vault Modal -->
   <div class="modal" id="adminModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -568,13 +541,64 @@
     function cycleQuote(){qi=(qi+1)%QUOTES.length;document.getElementById('qTag').textContent=QUOTES[qi][0];document.getElementById('qText').textContent=QUOTES[qi][1];}
     cycleQuote();
 
+    const VIDEO_META={
+      'vthb-6RDgQc':{title:'4 Rules Before Investing',tag:'Latest · Ep 01'},
+      'TfFW9OuV740':{title:'Savings vs Emergency Fund',tag:'Latest · Ep 02'},
+      'oinfBq8xe7o':{title:'7 Beginner Money Mistakes',tag:'Latest · Ep 03'},
+      'NoJI6GXzixE':{title:'Popular Guide #1',tag:'Popular'},
+      '6Ib0vy5r9nQ':{title:'Popular Guide #2',tag:'Popular'},
+      'PAFqBwscXks':{title:'Popular Guide #3',tag:'Popular'},
+      'RCuyD0w_1mc':{title:'Popular Guide #4',tag:'Popular'},
+      '8S4Kr8xvtCE':{title:'Popular Guide #5',tag:'Popular'},
+      'XW739RoiSZc':{title:'Popular Guide #6',tag:'Popular'},
+      '9ccf7kHF-6s':{title:'Popular Guide #7',tag:'Popular'},
+      'oqZXJ0GefSc':{title:'Popular Guide #8',tag:'Popular'},
+      'i_lbNo7F4jw':{title:'Popular Guide #9',tag:'Popular'},
+      'LqRlPuXntXs':{title:'Popular Guide #10',tag:'Popular'},
+      'IGLYsvRHnlE':{title:'Popular Guide #11',tag:'Popular'},
+      'obpL6AHvNUY':{title:'Popular Guide #12',tag:'Popular'},
+      '2H55JeJvO78':{title:'Popular Guide #13',tag:'Popular'},
+      'K76SoWNPjQQ':{title:'Popular Guide #14',tag:'Popular'},
+      'Sq6nieFWYdw':{title:'Popular Guide #15',tag:'Popular'},
+      '5qcgTray10M':{title:'NISM V-A Prep #1',tag:'NISM V-A'},
+      '4h8IXhHcYuc':{title:'NISM V-A Prep #2',tag:'NISM V-A'},
+      'Qv8qmAyrdy4':{title:'NISM V-A Prep #3',tag:'NISM V-A'},
+      'VDG_J_NtDy4':{title:'NISM V-A Prep #4',tag:'NISM V-A'},
+      'mbnB7RmxPOo':{title:'NISM V-A Prep #5',tag:'NISM V-A'},
+      'WfDOKoq5CEM':{title:'Scam Alert #1',tag:'Scam Awareness'},
+      'Wj-RMzP22HI':{title:'Scam Alert #2',tag:'Scam Awareness'},
+      'lPU3BrHD_M0':{title:'Scam Alert #3',tag:'Scam Awareness'},
+      'cagHAZkk4BM':{title:'Scam Alert #4',tag:'Scam Awareness'}
+    };
     const VIDS={
       latest:['vthb-6RDgQc','TfFW9OuV740','oinfBq8xe7o'],
       popular:['NoJI6GXzixE','6Ib0vy5r9nQ','PAFqBwscXks','RCuyD0w_1mc','8S4Kr8xvtCE','XW739RoiSZc','9ccf7kHF-6s','oqZXJ0GefSc','i_lbNo7F4jw','LqRlPuXntXs','IGLYsvRHnlE','obpL6AHvNUY','2H55JeJvO78','K76SoWNPjQQ','Sq6nieFWYdw'],
       nism:['5qcgTray10M','4h8IXhHcYuc','Qv8qmAyrdy4','VDG_J_NtDy4','mbnB7RmxPOo'],
       scam:['WfDOKoq5CEM','Wj-RMzP22HI','lPU3BrHD_M0','cagHAZkk4BM']
     };
-    function pickVids(k,btn){if(btn){document.querySelectorAll('#video-library .tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}const rows=k==='all'?[...VIDS.latest.map(id=>['LATEST',id]),...VIDS.popular.map(id=>['POPULAR',id]),...VIDS.nism.map(id=>['NISM',id]),...VIDS.scam.map(id=>['SCAM',id])]:(VIDS[k]||VIDS.latest).map(id=>[k.toUpperCase(),id]);document.getElementById('vidGrid').innerHTML=rows.map(([t,id],i)=>`<div class="glow-box" style="padding:14px;"><div class="vid-thumb"><span class="ep-mod">${t} #${i+1}</span><a href="https://youtu.be/${id}" target="_blank" rel="noopener">Watch ${id} →</a></div><strong>YouTube Video (${id})</strong></div>`).join('');}
+    function playInline(btn,id){
+      const box=btn.closest('.vid-player');
+      box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    }
+    function videoCard(id,fallbackTag){
+      const m=VIDEO_META[id]||{title:'Finance Guide',tag:fallbackTag||'Video'};
+      return `<div class="glow-box" style="padding:14px;">
+        <div class="vid-player">
+          <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${m.title}" loading="lazy">
+          <button type="button" class="vid-play-btn" onclick="playInline(this,'${id}')"><span class="vid-play-pill">▶ Play Here</span></button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="font-size:14.5px;">${m.title}</strong>
+          <span class="ep-lang">${m.tag}</span>
+        </div>
+      </div>`;
+    }
+    document.getElementById('latestGuidesGrid').innerHTML=VIDS.latest.map(id=>videoCard(id,'Latest')).join('');
+    function pickVids(k,btn){
+      if(btn){document.querySelectorAll('#video-library .tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+      const rows=k==='all'?[...VIDS.latest.map(id=>['Latest',id]),...VIDS.popular.map(id=>['Popular',id]),...VIDS.nism.map(id=>['NISM V-A',id]),...VIDS.scam.map(id=>['Scam Awareness',id])]:(VIDS[k]||VIDS.latest).map(id=>[VIDEO_META[id]?.tag||k,id]);
+      document.getElementById('vidGrid').innerHTML=rows.map(([t,id])=>videoCard(id,t)).join('');
+    }
     pickVids('latest');
 
     const FUNDS=[{code:'122639',name:'Parag Parikh Flexi Cap Fund - Regular (G)',cat:'flexi',sip:'₹1,000'},{code:'118778',name:'Nippon India Small Cap Fund - Regular (G)',cat:'small',sip:'₹500'},{code:'120716',name:'UTI Nifty 50 Index Fund - Regular (G)',cat:'index',sip:'₹500'},{code:'135781',name:'Mirae Asset ELSS Tax Saver Fund - Regular (G)',cat:'tax',sip:'₹500'}];
