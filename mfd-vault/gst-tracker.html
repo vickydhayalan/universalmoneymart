@@ -412,7 +412,25 @@
 
     async function loadData(){
       try{state.extra=Object.assign({sales:[],purchases:[],youtube:[],dividends:[]},JSON.parse(localStorage.getItem(EXTRA_KEY)||"{}"));}catch(_){}
-      try{const r=await fetch("./gst-data.json?v="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();state.base={sales:j.sales||[],purchases:j.purchases||[],youtube:j.youtube||[],dividends:j.dividends||[]};document.getElementById("footStatus").textContent=`Loaded gst-data.json (${state.base.sales.length} sales, ${state.base.purchases.length} purchases)`;}}catch(_){}
+      try{
+        const r=await fetch("./gst-data.json?v="+Date.now(),{cache:"no-store"});
+        if(!r.ok){
+          document.getElementById("footStatus").textContent=`gst-data.json HTTP ${r.status} — check file path`;
+        }else{
+          const j=await r.json();
+          const extraS=Array.isArray(j.append_sales)?j.append_sales:[];
+          const extraP=Array.isArray(j.append_purchases)?j.append_purchases:[];
+          state.base={
+            sales:dedupByKey([...(j.sales||[]),...extraS],(x)=>`${x.date}|${x.invoiceNo}|${x.gstin}`),
+            purchases:dedupByKey([...(j.purchases||[]),...extraP],(x)=>`${x.date}|${x.invoiceNo}|${x.gstin}`),
+            youtube:j.youtube||[],
+            dividends:j.dividends||[]
+          };
+          document.getElementById("footStatus").textContent=`Loaded gst-data.json (${state.base.sales.length} sales, ${state.base.purchases.length} purchases)`;
+        }
+      }catch(err){
+        document.getElementById("footStatus").textContent=`gst-data.json JSON error: ${err.message}`;
+      }
       const qSel=document.getElementById("qtrSelect");
       qSel.innerHTML=QUARTERS.map((q)=>`<option value="${q.id}">${q.label} ${q.filed?"[Filed]":"[Pending]"}</option>`).join("");
       qSel.value="2026-Q3";
