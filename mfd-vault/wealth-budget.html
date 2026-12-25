@@ -23,7 +23,7 @@
     </header>
 
     <!-- KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
       <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
         <p class="text-xs text-slate-400">Total Invested (Cost)</p>
         <p id="kpiInv" class="text-xl font-bold text-white mt-1">₹0.00</p>
@@ -44,6 +44,11 @@
         <p class="text-xs text-indigo-300">Realized MF CG (Tax Only)</p>
         <p id="kpiTaxCg" class="text-xl font-bold text-indigo-200 mt-1">₹0.00</p>
         <p id="kpiTaxSplit" class="text-xs text-slate-400 mt-1">STCG • LTCG</p>
+      </div>
+      <div class="bg-slate-900/90 border border-emerald-900/70 rounded-xl p-4">
+        <p class="text-xs text-emerald-300">Creator Income (Net)</p>
+        <p id="kpiCreatorNet" class="text-xl font-bold text-emerald-200 mt-1">₹0.00</p>
+        <p id="kpiCreatorSplit" class="text-xs text-slate-400 mt-1">Gross • TDS</p>
       </div>
     </section>
 
@@ -83,7 +88,7 @@
       </form>
     </section>
 
-    <!-- Table -->
+    <!-- Portfolio Table -->
     <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
       <table class="w-full text-sm text-left">
         <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase border-b border-slate-800">
@@ -100,6 +105,43 @@
         </thead>
         <tbody id="tableBody" class="divide-y divide-slate-800/70"></tbody>
       </table>
+    </section>
+
+    <!-- Side / Creator Income Section -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+        <div>
+          <h2 class="font-semibold text-white">Side / Creator Income (Separate From Portfolio & GST)</h2>
+          <p class="text-xs text-slate-400">Track YouTube AdSense, Sponsorships & Affiliate payouts for personal ITR/AIS check.</p>
+        </div>
+        <span id="creatorCount" class="text-xs text-slate-400">0 entries</span>
+      </div>
+
+      <form id="creatorForm" class="grid grid-cols-2 md:grid-cols-6 gap-2">
+        <input name="date" type="date" value="2026-12-25" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+        <input name="source" type="text" placeholder="Source (e.g. YouTube AdSense)" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+        <input name="channel" type="text" placeholder="Channel (Universal Money Mart)" value="Universal Money Mart" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+        <input name="gross_inr" type="number" step="0.01" placeholder="Gross ₹" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+        <input name="tds_inr" type="number" step="0.01" placeholder="TDS ₹" value="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg px-3 py-2 text-xs font-semibold">+ Add Income</button>
+      </form>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase border-b border-slate-800">
+            <tr>
+              <th class="py-2.5 px-4">Date</th>
+              <th class="py-2.5 px-4">Source</th>
+              <th class="py-2.5 px-4">Channel</th>
+              <th class="py-2.5 px-4 text-right">Gross ₹</th>
+              <th class="py-2.5 px-4 text-right">TDS ₹</th>
+              <th class="py-2.5 px-4 text-right">Net ₹</th>
+              <th class="py-2.5 px-4 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="creatorBody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
     </section>
 
     <!-- Disclaimer -->
@@ -154,7 +196,8 @@
         { date: "2026-12-25", owner: "Vignesh", plat: "MAPS (mStock)", inst: "IN Stocks", inv: 139000.0, with: 72821.0, chg: 1963.03, pnl: 2255.95 },
         { date: "2026-12-25", owner: "Vignesh", plat: "INDmoney", inst: "US Stocks", inv: 29925.0, with: 0, chg: 135.0, pnl: 0 },
         { date: "2026-12-25", owner: "Vignesh", plat: "CAMS/KFintech CAS", inst: "Mutual Funds", inv: 305994.76, with: 0, chg: 0, pnl: 3944.95 }
-      ]
+      ],
+      creator_income: []
     };
 
     const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -165,7 +208,11 @@
         if (!raw) return structuredClone(DEFAULT_DATA);
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed.platforms)) return structuredClone(DEFAULT_DATA);
-        return { meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}) }, platforms: parsed.platforms };
+        return {
+          meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}) },
+          platforms: parsed.platforms,
+          creator_income: Array.isArray(parsed.creator_income) ? parsed.creator_income : []
+        };
       } catch {
         return structuredClone(DEFAULT_DATA);
       }
@@ -207,6 +254,37 @@
       const tm = state.meta?.tax_meta || {};
       document.getElementById("kpiTaxCg").textContent = fmtINR(tm.realized_mf_cg_inr || 0);
       document.getElementById("kpiTaxSplit").textContent = `STCG ${fmtINR(tm.realized_mf_stcg_inr || 0)} • LTCG ${fmtINR(tm.realized_mf_ltcg_inr || 0)}`;
+
+      // Creator Income
+      const cList = state.creator_income || [];
+      const cGross = cList.reduce((s, x) => s + Number(x.gross_inr || 0), 0);
+      const cTds = cList.reduce((s, x) => s + Number(x.tds_inr || 0), 0);
+      const cNet = cGross - cTds;
+
+      document.getElementById("kpiCreatorNet").textContent = fmtINR(cNet);
+      document.getElementById("kpiCreatorSplit").textContent = `Gross ${fmtINR(cGross)} • TDS ${fmtINR(cTds)}`;
+      document.getElementById("creatorCount").textContent = `${cList.length} entries`;
+
+      document.getElementById("creatorBody").innerHTML = cList.map((x, i) => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2.5 px-4 text-slate-300 whitespace-nowrap">${x.date || "-"}</td>
+          <td class="py-2.5 px-4 font-medium text-white">${x.source}</td>
+          <td class="py-2.5 px-4 text-slate-300">${x.channel || "-"}</td>
+          <td class="py-2.5 px-4 text-right font-mono">${fmtINR(x.gross_inr)}</td>
+          <td class="py-2.5 px-4 text-right font-mono text-amber-200">${fmtINR(x.tds_inr)}</td>
+          <td class="py-2.5 px-4 text-right font-mono text-emerald-300">${fmtINR(Number(x.gross_inr || 0) - Number(x.tds_inr || 0))}</td>
+          <td class="py-2.5 px-4 text-center">
+            <button data-cidx="${i}" class="btnDelCreator text-xs text-rose-400 hover:text-rose-300">Remove</button>
+          </td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll(".btnDelCreator").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.creator_income.splice(Number(btn.dataset.cidx), 1);
+          saveAndRender();
+        });
+      });
 
       const tbody = document.getElementById("tableBody");
       tbody.innerHTML = filtered.map((p, idx) => `
@@ -257,6 +335,25 @@
       saveAndRender();
     });
 
+    document.getElementById("creatorForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const gross = Number(fd.get("gross_inr") || 0);
+      const tds = Number(fd.get("tds_inr") || 0);
+      state.creator_income.push({
+        date: fd.get("date"),
+        source: fd.get("source").trim(),
+        channel: fd.get("channel").trim(),
+        gross_inr: gross,
+        tds_inr: tds,
+        net_inr: gross - tds
+      });
+      e.target.reset();
+      e.target.elements.date.value = "2026-12-25";
+      e.target.elements.channel.value = "Universal Money Mart";
+      saveAndRender();
+    });
+
     document.getElementById("btnExport").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
@@ -278,7 +375,11 @@
       try {
         const parsed = JSON.parse(document.getElementById("jsonInput").value);
         if (!Array.isArray(parsed.platforms)) throw new Error("Missing platforms array");
-        state = { meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}) }, platforms: parsed.platforms };
+        state = {
+          meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}) },
+          platforms: parsed.platforms,
+          creator_income: Array.isArray(parsed.creator_income) ? parsed.creator_income : []
+        };
         saveAndRender();
         closeModal();
       } catch (err) {
