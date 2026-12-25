@@ -3,353 +3,295 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Universal Money Mart · Wealth & Budget Vault</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-  <style>
-    :root {
-      --bg:#f1f5f9; --paper:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
-      --navy:#0b1120; --accent:#0f766e; --gold:#d97706; --gold-soft:#fffbeb;
-      --up:#15803d; --down:#b91c1c;
-    }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; background:var(--bg); color:var(--ink); overflow:hidden; }
-
-    #lockScreen { position:fixed; inset:0; z-index:9999; display:grid; place-items:center; background:radial-gradient(circle at top right,#115e59,#0b1120 65%); padding:20px; }
-    .lock-card { width:100%; max-width:380px; background:var(--paper); border-radius:22px; padding:34px 28px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.35); }
-    .lock-card h1 { font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:32px; margin:0; }
-    .pin { width:100%; padding:13px; border:1px solid var(--line); border-radius:12px; font-size:24px; letter-spacing:12px; text-align:center; margin:16px 0 10px; }
-    .btn-gold { background:var(--gold); color:#fff; border:none; border-radius:10px; width:100%; padding:12px; font-size:14px; font-weight:700; cursor:pointer; }
-
-    #appShell { display:none; height:100vh; width:100vw; overflow:hidden; }
-    .sidebar { width:232px; flex-shrink:0; background:var(--navy); color:#e2e8f0; display:flex; flex-direction:column; padding:18px 14px; }
-    .sb-brand { padding:4px 8px 14px; border-bottom:1px solid rgba(255,255,255,0.1); margin-bottom:12px; }
-    .sb-title { font-family:"Instrument Serif",Georgia,serif; font-size:23px; color:#fff; line-height:1; }
-    .sb-sub { font-size:10.5px; color:#94a3b8; margin-top:4px; }
-    .nav-btn { width:100%; text-align:left; background:transparent; color:#cbd5e1; border:none; border-radius:10px; padding:9px 12px; font-size:12.5px; font-weight:600; cursor:pointer; margin-bottom:4px; }
-    .nav-btn:hover { background:rgba(255,255,255,0.08); color:#fff; }
-    .nav-btn.active { background:var(--accent); color:#fff; }
-    .sb-foot { margin-top:auto; padding-top:12px; border-top:1px solid rgba(255,255,255,0.1); font-size:10.5px; color:#94a3b8; }
-
-    .main { flex:1; display:flex; flex-direction:column; height:100vh; overflow:hidden; min-width:0; }
-    .topbar { flex-shrink:0; background:var(--paper); border-bottom:1px solid var(--line); padding:10px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-    .top-title { font-size:15px; font-weight:800; }
-    .controls { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
-    .btn { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:11.5px; font-weight:700; cursor:pointer; }
-    .btn-primary { background:var(--accent); color:#fff; border-color:var(--accent); }
-    .btn-dark { background:var(--navy); color:#fff; border-color:var(--navy); }
-    .btn-sm { padding:4px 8px; font-size:10.5px; }
-    .btn-danger { background:#fef2f2; color:var(--down); border-color:#fecaca; }
-
-    .workspace { flex:1; padding:14px 18px; overflow:hidden; display:flex; flex-direction:column; min-height:0; }
-    .view { display:none; height:100%; flex-direction:column; min-height:0; }
-    .view.active { display:flex; }
-
-    .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; flex-shrink:0; margin-bottom:12px; }
-    .kpi { background:var(--paper); border:1px solid var(--line); border-radius:13px; padding:12px 15px; }
-    .stat-k { font-size:10px; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); font-weight:700; }
-    .stat-v { font-size:20px; font-weight:800; margin-top:3px; }
-    .stat-sub { font-size:11px; color:var(--muted); margin-top:2px; }
-
-    .chart-row { display:grid; grid-template-columns:1.3fr 1fr; gap:12px; flex:1; min-height:0; }
-    .card { background:var(--paper); border:1px solid var(--line); border-radius:13px; padding:12px 15px; display:flex; flex-direction:column; min-height:0; }
-    .chart-fill { position:relative; flex:1; min-height:0; width:100%; }
-
-    .panel { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; height:100%; min-height:0; overflow:hidden; }
-    .panel-hdr { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-    .form-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px; flex-shrink:0; }
-    .field label { display:block; font-size:10.5px; font-weight:700; color:var(--muted); margin-bottom:3px; }
-    input, select { background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:7px 9px; font-size:12px; font-family:inherit; width:100%; }
-    .table-wrap { overflow:auto; flex:1; min-height:0; border:1px solid var(--line); border-radius:10px; margin-top:10px; }
-    table { width:100%; border-collapse:collapse; font-size:12px; }
-    th, td { padding:7px 10px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
-    th { font-size:10px; text-transform:uppercase; color:var(--muted); background:#f8fafc; position:sticky; top:0; z-index:2; }
-    tfoot td { background:#f1f5f9; font-weight:800; position:sticky; bottom:0; z-index:2; border-top:2px solid #cbd5e1; }
-    .pill { display:inline-block; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:700; }
-    .pill-ok { background:#dcfce7; color:var(--up); }
-    .pill-warn { background:#fef3c7; color:#92400e; }
-    .up { color:var(--up); font-weight:700; } .down { color:var(--down); font-weight:700; }
-    .status-bar { flex-shrink:0; background:var(--paper); border-top:1px solid var(--line); padding:6px 20px; font-size:11px; color:var(--muted); display:flex; justify-content:space-between; }
-  </style>
+  <title>Wealth & Budget Tracker — Universal Money Mart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <div id="lockScreen">
-    <form class="lock-card" id="lockForm">
-      <h1>Universal Money Mart</h1>
-      <p style="font-size:12.5px;color:var(--muted);margin:6px 0 0;">Wealth &amp; Budget Vault · Vignesh D</p>
-      <input id="pinInput" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required />
-      <button class="btn-gold" type="submit">Unlock Vault</button>
-      <div id="lockErr" style="color:#b91c1c;font-size:12px;margin-top:8px;"></div>
-    </form>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 py-8 space-y-6">
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-5">
+      <div>
+        <p class="text-xs uppercase tracking-widest text-emerald-400 font-semibold">Universal Money Mart • ARN-288927</p>
+        <h1 class="text-2xl md:text-3xl font-bold text-white mt-1">Consolidated Wealth & Budget Tracker</h1>
+        <p class="text-sm text-slate-400 mt-1">Owner: Vignesh • As of 25-Dec-2026 • Groww excluded • IIFL pending reactivation</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btnExport" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-medium border border-slate-700">Export JSON</button>
+        <button id="btnOpenImport" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-medium text-white">Import JSON</button>
+        <button id="btnReset" class="px-3.5 py-2 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-sm font-medium text-rose-200 border border-rose-800">Reset Default</button>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Total Invested (Cost)</p>
+        <p id="kpiInv" class="text-xl font-bold text-white mt-1">₹0.00</p>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Total Withdrawn</p>
+        <p id="kpiWith" class="text-xl font-bold text-sky-400 mt-1">₹0.00</p>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Charges Logged</p>
+        <p id="kpiChg" class="text-xl font-bold text-amber-300 mt-1">₹0.00</p>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Live Portfolio P&L</p>
+        <p id="kpiPnl" class="text-xl font-bold text-emerald-400 mt-1">₹0.00</p>
+      </div>
+      <div class="bg-slate-900/90 border border-indigo-900/70 rounded-xl p-4">
+        <p class="text-xs text-indigo-300">Realized MF CG (Tax Only)</p>
+        <p id="kpiTaxCg" class="text-xl font-bold text-indigo-200 mt-1">₹0.00</p>
+        <p id="kpiTaxSplit" class="text-xs text-slate-400 mt-1">STCG • LTCG</p>
+      </div>
+    </section>
+
+    <!-- Compliance & Pending Banners -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+      <div class="bg-amber-950/40 border border-amber-800/60 rounded-lg p-3 text-amber-200">
+        <strong>INDmoney KRA:</strong> NOT DONE — complete KYC/KRA before fresh Indian demat trades.
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 text-slate-300">
+        <strong>INDmoney US Stocks:</strong> INR LRS deposit ₹29,925 logged; INR capital gains sync pending.
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 text-slate-300">
+        <strong>Dormant / Excluded:</strong> IIFL pending reactivation; Groww excluded (₹0).
+      </div>
+    </section>
+
+    <!-- Filters & Add Entry -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <select id="filterInst" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm">
+            <option value="ALL">All Instruments</option>
+          </select>
+          <input id="searchPlat" type="text" placeholder="Search platform..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm" />
+        </div>
+        <div class="text-xs text-slate-400">Net Capital Deployed (Inv - With): <span id="netDeployed" class="text-white font-semibold">₹0.00</span></div>
+      </div>
+
+      <form id="addForm" class="grid grid-cols-2 md:grid-cols-7 gap-2 pt-2 border-t border-slate-800">
+        <input name="date" type="date" value="2026-12-25" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+        <input name="plat" type="text" placeholder="Platform (e.g. IIFL)" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+        <input name="inst" type="text" placeholder="Instrument" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+        <input name="inv" type="number" step="0.01" placeholder="Invested ₹" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+        <input name="with" type="number" step="0.01" placeholder="Withdrawn ₹" value="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+        <input name="pnl" type="number" step="0.01" placeholder="P&L ₹" value="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg px-3 py-2 text-xs font-semibold">+ Add Row</button>
+      </form>
+    </section>
+
+    <!-- Table -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-950/70 text-slate-400 text-xs uppercase border-b border-slate-800">
+          <tr>
+            <th class="py-3 px-4">Date</th>
+            <th class="py-3 px-4">Platform</th>
+            <th class="py-3 px-4">Instrument</th>
+            <th class="py-3 px-4 text-right">Invested</th>
+            <th class="py-3 px-4 text-right">Withdrawn</th>
+            <th class="py-3 px-4 text-right">Charges</th>
+            <th class="py-3 px-4 text-right">P&L</th>
+            <th class="py-3 px-4 text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody" class="divide-y divide-slate-800/70"></tbody>
+      </table>
+    </section>
+
+    <!-- Disclaimer -->
+    <footer class="text-xs text-slate-500 border-t border-slate-800 pt-4">
+      Disclaimer: Not financial advice. This tracker is for personal recordkeeping and educational purposes only.
+    </footer>
   </div>
 
-  <div id="appShell">
-    <aside class="sidebar">
-      <div class="sb-brand">
-        <div class="sb-title">Wealth Vault</div>
-        <div class="sb-sub">Vignesh &amp; Ramya · Jan 2027+</div>
+  <!-- Import Modal -->
+  <div id="importModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-2xl w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold">Import wealth-budget.json</h2>
+        <button id="btnCloseImport" class="text-slate-400 hover:text-white text-sm">✕</button>
       </div>
-      <button class="nav-btn active" data-view="overview">Overview</button>
-      <button class="nav-btn" data-view="platforms">Platforms &amp; P&amp;L</button>
-      <button class="nav-btn" data-view="gold">Physical Gold &amp; Silver</button>
-      <button class="nav-btn" data-view="budget">Salary &amp; Expenses</button>
-      <button class="nav-btn" data-view="wedding">Wedding &amp; Family Dues</button>
-      <div class="sb-foot">
-        <div>Local + JSON Backup</div>
-        <div style="margin-top:3px;">INDmoney · MAPS · Gold · Budget</div>
+      <textarea id="jsonInput" rows="12" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-xs font-mono text-emerald-200"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelImport" class="px-3 py-2 rounded-lg bg-slate-800 text-sm">Cancel</button>
+        <button id="btnApplyImport" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold">Apply JSON</button>
       </div>
-    </aside>
-
-    <div class="main">
-      <header class="topbar">
-        <div class="top-title" id="pageTitle">Wealth &amp; Budget Overview</div>
-        <div class="controls">
-          <select id="ownerFilter" style="width:130px;padding:5px 8px;">
-            <option value="ALL">All Owners</option>
-            <option value="Vignesh">Vignesh</option>
-            <option value="Ramya">Ramya</option>
-            <option value="Joint">Joint</option>
-          </select>
-          <button class="btn" id="exportBtn" type="button">Export JSON</button>
-          <label class="btn" style="cursor:pointer;">Import JSON (Dedupe) <input type="file" id="importFile" accept=".json" style="display:none;" /></label>
-          <button class="btn btn-dark" id="lockBtn" type="button">Lock</button>
-        </div>
-      </header>
-
-      <div class="workspace">
-        <!-- OVERVIEW -->
-        <section id="view-overview" class="view active">
-          <div class="kpi-grid">
-            <div class="kpi"><div class="stat-k">Invested (Platforms)</div><div class="stat-v" id="kInv">₹0</div><div class="stat-sub" id="kWith">Withdrawn: ₹0</div></div>
-            <div class="kpi"><div class="stat-k">Realised P&amp;L / Charges</div><div class="stat-v" id="kPnl">₹0</div><div class="stat-sub" id="kChg">Charges: ₹0</div></div>
-            <div class="kpi"><div class="stat-k">Physical Gold / Silver</div><div class="stat-v" id="kGold">₹0</div><div class="stat-sub" id="kGoldGrams">0g tracked</div></div>
-            <div class="kpi"><div class="stat-k">Pending Dues (Family + Vendor)</div><div class="stat-v" id="kDues" style="color:var(--down);">₹0</div><div class="stat-sub" id="kSurplus">Salary surplus: ₹0</div></div>
-          </div>
-          <div class="chart-row">
-            <div class="card"><h3 style="margin:0 0 8px;font-size:13px;">Platform-wise Invested</h3><div class="chart-fill"><canvas id="platChart"></canvas></div></div>
-            <div class="card"><h3 style="margin:0 0 8px;font-size:13px;">Expense Categories</h3><div class="chart-fill"><canvas id="expChart"></canvas></div></div>
-          </div>
-        </section>
-
-        <!-- MULTI-PLATFORM P&L -->
-        <section id="view-platforms" class="view">
-          <div class="panel">
-            <div class="panel-hdr"><h3 style="margin:0;">Multi-Platform Investments &amp; P&amp;L (2023+)</h3><span class="stat-sub">Active: INDmoney &amp; MAPS · Legacy: Zerodha, Groww, IIFL, Stable Money, MMTC-PAMP, CoinDCX</span></div>
-            <div class="form-grid">
-              <div class="field"><label>Date</label><input id="pDate" type="date" /></div>
-              <div class="field"><label>Owner</label><select id="pOwner"><option>Vignesh</option><option>Ramya</option><option>Joint</option></select></div>
-              <div class="field"><label>Platform</label>
-                <select id="pPlat">
-                  <option>INDmoney</option><option>MAPS (mStock)</option><option>IIFL Stocks</option><option>IIFL MF</option>
-                  <option>Zerodha</option><option>Groww</option><option>Stable Money</option><option>MMTC-PAMP</option><option>CoinDCX</option>
-                </select>
-              </div>
-              <div class="field"><label>Instrument</label>
-                <select id="pInst">
-                  <option>IN Stocks</option><option>US Stocks</option><option>MF Direct</option><option>MF Regular</option>
-                  <option>ETF / NFO</option><option>F&amp;O</option><option>Bonds</option><option>Digital Gold/Silver</option><option>Crypto</option>
-                </select>
-              </div>
-              <div class="field"><label>Invested (₹)</label><input id="pInv" type="number" step="0.01" placeholder="0" /></div>
-              <div class="field"><label>Withdrawn (₹)</label><input id="pWith" type="number" step="0.01" placeholder="0" /></div>
-              <div class="field"><label>Charges / Fees (₹)</label><input id="pChg" type="number" step="0.01" placeholder="0" /></div>
-              <div class="field"><label>Realised P&amp;L (₹)</label><input id="pPnl" type="number" step="0.01" placeholder="0" /></div>
-            </div>
-            <div class="controls" style="margin-top:10px;"><button class="btn btn-primary" type="button" id="addPlatBtn">+ Add Platform Entry</button></div>
-            <div class="table-wrap">
-              <table><thead><tr><th>Date</th><th>Owner</th><th>Platform</th><th>Instrument</th><th>Invested</th><th>Withdrawn</th><th>Charges</th><th>P&amp;L</th><th>Del</th></tr></thead>
-              <tbody id="platBody"></tbody><tfoot id="platFoot"></tfoot></table>
-            </div>
-          </div>
-        </section>
-
-        <!-- PHYSICAL GOLD & SILVER -->
-        <section id="view-gold" class="view">
-          <div class="panel">
-            <div class="panel-hdr"><h3 style="margin:0;">Physical Gold &amp; Silver Tracker</h3></div>
-            <div class="form-grid">
-              <div class="field"><label>Date</label><input id="gDate" type="date" /></div>
-              <div class="field"><label>Owner</label><select id="gOwner"><option>Vignesh</option><option>Ramya</option><option>Joint</option></select></div>
-              <div class="field"><label>Metal &amp; Purity</label><select id="gMetal"><option>Gold 22K</option><option>Gold 24K</option><option>Silver 999</option></select></div>
-              <div class="field"><label>Grams</label><input id="gGrams" type="number" step="0.01" placeholder="0" /></div>
-              <div class="field"><label>Metal Cost (₹)</label><input id="gCost" type="number" step="0.01" placeholder="0" /></div>
-              <div class="field"><label>Making Charges (₹)</label><input id="gMaking" type="number" step="0.01" placeholder="0" /></div>
-              <div class="field"><label>Location / Notes</label><input id="gNote" type="text" placeholder="Locker / Polur / Bengaluru" /></div>
-              <div class="field" style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="button" id="addGoldBtn">+ Add Metal</button></div>
-            </div>
-            <div class="table-wrap">
-              <table><thead><tr><th>Date</th><th>Owner</th><th>Metal</th><th>Grams</th><th>Cost</th><th>Making</th><th>Total</th><th>Notes</th><th>Del</th></tr></thead>
-              <tbody id="goldBody"></tbody><tfoot id="goldFoot"></tfoot></table>
-            </div>
-          </div>
-        </section>
-
-        <!-- SALARY & EXPENSES -->
-        <section id="view-budget" class="view">
-          <div class="panel">
-            <div class="panel-hdr"><h3 style="margin:0;">Salary &amp; Monthly Expenses (Jan 2027+)</h3><span class="stat-sub" id="budgetSummary">Salary: ₹0 · Expenses: ₹0</span></div>
-            <div class="form-grid">
-              <div class="field"><label>Month (YYYY-MM)</label><input id="eMonth" type="month" value="2027-01" /></div>
-              <div class="field"><label>Entry Type</label><select id="eType"><option value="expense">Expense</option><option value="salary">Salary / Income</option></select></div>
-              <div class="field"><label>Category</label>
-                <select id="eCat">
-                  <option>House Rent</option><option>BLR EB Bill (BESCOM)</option><option>Water Bill</option><option>Native EB Bill (Polur)</option>
-                  <option>Mobile Bills</option><option>TV / DTH</option><option>Broadband / Wi-Fi</option><option>App Subscriptions</option>
-                  <option>Travel &amp; Tickets</option><option>Petrol / Xpulse</option><option>Groceries &amp; Food</option><option>Wedding Budget</option><option>Other</option>
-                </select>
-              </div>
-              <div class="field"><label>Amount (₹)</label><input id="eAmt" type="number" step="0.01" placeholder="0" /></div>
-            </div>
-            <div class="controls" style="margin-top:10px;"><button class="btn btn-primary" type="button" id="addExpBtn">+ Add Budget Row</button></div>
-            <div class="table-wrap">
-              <table><thead><tr><th>Month</th><th>Type</th><th>Category</th><th>Amount</th><th>Del</th></tr></thead>
-              <tbody id="expBody"></tbody><tfoot id="expFoot"></tfoot></table>
-            </div>
-          </div>
-        </section>
-
-        <!-- WEDDING & FAMILY DUES -->
-        <section id="view-wedding" class="view">
-          <div class="panel">
-            <div class="panel-hdr"><h3 style="margin:0;">Wedding Expenses &amp; Family Balance Ledger</h3><span class="stat-sub">SMS Mahal (07 Feb 2027) · Kunnathur (08 Feb 2027) · Kerala Honeymoon (14–18 Mar 2027)</span></div>
-            <div class="form-grid">
-              <div class="field"><label>Person / Vendor</label>
-                <select id="dPerson">
-                  <option>Amma / Appa</option>
-                  <option>Vinothkumar (Anna)</option>
-                  <option>SMS Mahal / Vendor</option>
-                  <option>Deepak Photographer</option>
-                  <option>Other</option>
-                </select>
-              </div>
-              <div class="field"><label>Purpose</label><input id="dDesc" type="text" placeholder="e.g. Hall balance / Repay installment" /></div>
-              <div class="field"><label>Balance / Payable (₹)</label><input id="dAmt" type="number" step="0.01" placeholder="0" /></div>
-              <div class="field"><label>Status</label><select id="dStatus"><option>Pending</option><option>Settled</option></select></div>
-            </div>
-            <div class="controls" style="margin-top:10px;"><button class="btn btn-primary" type="button" id="addDueBtn">+ Add Balance Entry</button></div>
-            <div class="table-wrap">
-              <table><thead><tr><th>Person / Vendor</th><th>Purpose</th><th>Amount</th><th>Status</th><th>Toggle</th><th>Del</th></tr></thead>
-              <tbody id="dueBody"></tbody><tfoot id="dueFoot"></tfoot></table>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <footer class="status-bar">
-        <div>Saved in browser localStorage · Duplicate-safe JSON Import</div>
-        <div>Universal Money Mart · Vignesh D</div>
-      </footer>
     </div>
   </div>
 
+  <!-- WhatsApp Floating Button -->
+  <a href="https://wa.me/917200752628" target="_blank" rel="noopener"
+     class="fixed bottom-5 right-5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs px-4 py-3 rounded-full shadow-lg">
+    WhatsApp
+  </a>
+
   <script>
-    const PASSCODE="6734", STORAGE_KEY="umm_wealth_budget_v2";
-    const TITLES={overview:"Wealth & Budget Overview",platforms:"Multi-Platform Investments & P&L",gold:"Physical Gold & Silver",budget:"Salary & Monthly Expenses",wedding:"Wedding & Family Dues"};
-    const DEFAULT_DUES = [
-      {person:"Amma / Appa",desc:"Net payable (₹3,53,500 outlay − ₹53,000 Ramya cash)",amt:300500,status:"Pending"},
-      {person:"Vinothkumar (Anna)",desc:"Net payable (₹18,443 paid − ₹628.15 return ticket)",amt:17814.85,status:"Pending"},
-      {person:"Deepak Photographer",desc:"Wedding & Reception photo/video balance",amt:55000,status:"Pending"},
-      {person:"SMS Mahal",desc:"Mandapam + 10 rooms balance (EB extra)",amt:39000,status:"Pending"},
-      {person:"Samayal Labour",desc:"500 Dinner + 300 Breakfast balance",amt:39000,status:"Pending"},
-      {person:"Royale India Tours",desc:"Kerala honeymoon (14–18 Mar 2027) balance",amt:21000,status:"Pending"},
-      {person:"Wedding Melam",desc:"Tavil & Nadaswaram balance",amt:9000,status:"Pending"},
-      {person:"Sakthi DJ",desc:"Reception DJ balance",amt:9000,status:"Pending"},
-      {person:"Divakar Combo",desc:"Icecream, Beeda, Popcorn & Panju Mittai balance",amt:9000,status:"Pending"},
-      {person:"Vazhai Ilai (1,000 Leaves)",desc:"Est. balance (₹3,500–₹4,500 variable)",amt:4000,status:"Pending"},
-      {person:"Living Dreams, Mahabalipuram",desc:"07 Jan 2027 pre-wedding shoot rooms balance",amt:1000,status:"Pending"}
-    ];
-    const state={platforms:[],gold:[],budget:[],dues:DEFAULT_DUES,charts:{}};
-    const inr=(n)=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+    const STORAGE_KEY = "umm_wealth_budget_v1";
+    const DEFAULT_DATA = {
+      meta: {
+        owner: "Vignesh",
+        as_of: "2026-12-25",
+        currency: "INR",
+        excluded_platforms: ["Groww"],
+        pending_platforms: ["IIFL (dormant - reactivation pending)"],
+        tax_meta: {
+          realized_mf_cg_inr: 53608.69,
+          realized_mf_stcg_inr: 5249.65,
+          realized_mf_ltcg_inr: 48359.04,
+          indmoney_us_stocks_inr_cg_synced: false
+        }
+      },
+      platforms: [
+        { date: "2026-10-17", owner: "Vignesh", plat: "MMTC-PAMP", inst: "Digital Gold/Silver", inv: 9100.0, with: 14662.69, chg: 0, pnl: 5562.69 },
+        { date: "2026-10-17", owner: "Vignesh", plat: "MMTC-PAMP", inst: "Digital Gold/Silver", inv: 3600.0, with: 7158.8, chg: 0, pnl: 3558.8 },
+        { date: "2026-05-25", owner: "Vignesh", plat: "Stable Money", inst: "Bonds", inv: 99310.0, with: 102933.0, chg: 158.76, pnl: 3623.0 },
+        { date: "2025-08-25", owner: "Vignesh", plat: "CoinDCX", inst: "Crypto", inv: 990.0, with: 0, chg: 5.85, pnl: -512.54 },
+        { date: "2025-03-31", owner: "Vignesh", plat: "Zerodha", inst: "IN Stocks", inv: 14600.0, with: 15078.13, chg: 38.96, pnl: 566.63 },
+        { date: "2026-12-25", owner: "Vignesh", plat: "MAPS (mStock)", inst: "IN Stocks", inv: 139000.0, with: 72821.0, chg: 1963.03, pnl: 2255.95 },
+        { date: "2026-12-25", owner: "Vignesh", plat: "INDmoney", inst: "US Stocks", inv: 29925.0, with: 0, chg: 135.0, pnl: 0 },
+        { date: "2026-12-25", owner: "Vignesh", plat: "CAMS/KFintech CAS", inst: "Mutual Funds", inv: 305994.76, with: 0, chg: 0, pnl: 3944.95 }
+      ]
+    };
 
-    function dedupeMerge(existing, incoming, keyFn) {
-      const seen = new Set(existing.map(keyFn));
-      const merged = [...existing];
-      let skipped = 0;
-      for (const row of (incoming || [])) {
-        const k = keyFn(row);
-        if (seen.has(k)) { skipped++; continue; }
-        seen.add(k);
-        merged.push(row);
-      }
-      return { merged, skipped };
-    }
+    const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify({platforms:state.platforms,gold:state.gold,budget:state.budget,dues:state.dues}));}
-    function load(){try{const j=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(j){state.platforms=j.platforms||[];state.gold=j.gold||[];state.budget=j.budget||[];state.dues=(j.dues&&j.dues.length)?j.dues:DEFAULT_DUES;}}catch(_){}}
-
-    function unlock(){document.getElementById("lockScreen").style.display="none";document.getElementById("appShell").style.display="flex";load();render();}
-    document.getElementById("pinInput").addEventListener("input",(e)=>{const v=e.target.value.replace(/\D/g,"").slice(0,4);e.target.value=v;if(v.length===4){if(v===PASSCODE)unlock();else document.getElementById("lockErr").textContent="Invalid passcode";}});
-    document.getElementById("lockForm").addEventListener("submit",(e)=>{e.preventDefault();if(document.getElementById("pinInput").value.trim()===PASSCODE)unlock();});
-    document.getElementById("lockBtn").addEventListener("click",()=>{document.getElementById("appShell").style.display="none";document.getElementById("lockScreen").style.display="grid";document.getElementById("pinInput").value="";});
-
-    document.querySelectorAll(".nav-btn").forEach((b)=>b.addEventListener("click",()=>{
-      document.querySelectorAll(".nav-btn").forEach((x)=>x.classList.toggle("active",x===b));
-      document.querySelectorAll(".view").forEach((v)=>v.classList.toggle("active",v.id==="view-"+b.dataset.view));
-      document.getElementById("pageTitle").textContent=TITLES[b.dataset.view]||"Wealth Vault";
-    }));
-
-    window.delRow=(arr,i)=>{state[arr].splice(i,1);save();render();};
-    window.toggleDue=(i)=>{state.dues[i].status=state.dues[i].status==="Settled"?"Pending":"Settled";save();render();};
-
-    function render(){
-      const owner=document.getElementById("ownerFilter").value;
-      const plats=state.platforms.filter((x)=>owner==="ALL"||x.owner===owner);
-      const golds=state.gold.filter((x)=>owner==="ALL"||x.owner===owner);
-
-      const inv=plats.reduce((s,x)=>s+(+x.inv||0),0), wdr=plats.reduce((s,x)=>s+(+x.with||0),0), chg=plats.reduce((s,x)=>s+(+x.chg||0),0), pnl=plats.reduce((s,x)=>s+(+x.pnl||0),0);
-      const gTot=golds.reduce((s,x)=>s+(+x.cost||0)+(+x.making||0),0), gGrams=golds.reduce((s,x)=>s+(+x.grams||0),0);
-      const sal=state.budget.filter((x)=>x.type==="salary").reduce((s,x)=>s+(+x.amt||0),0), exp=state.budget.filter((x)=>x.type==="expense").reduce((s,x)=>s+(+x.amt||0),0);
-      const pendDues=state.dues.filter((x)=>x.status!=="Settled").reduce((s,x)=>s+(+x.amt||0),0);
-
-      document.getElementById("kInv").textContent=inr(inv); document.getElementById("kWith").textContent=`Withdrawn: ${inr(wdr)}`;
-      const pnlEl=document.getElementById("kPnl"); pnlEl.textContent=(pnl>=0?"+":"")+inr(pnl); pnlEl.className="stat-v "+(pnl>=0?"up":"down");
-      document.getElementById("kChg").textContent=`Charges: ${inr(chg)}`;
-      document.getElementById("kGold").textContent=inr(gTot); document.getElementById("kGoldGrams").textContent=`${gGrams.toFixed(2)}g tracked`;
-      document.getElementById("kDues").textContent=inr(pendDues); document.getElementById("kSurplus").textContent=`Salary surplus: ${inr(sal-exp)}`;
-
-      document.getElementById("platBody").innerHTML=plats.map((x,i)=>`<tr><td>${x.date}</td><td>${x.owner}</td><td><strong>${x.plat}</strong></td><td>${x.inst}</td><td>${inr(x.inv)}</td><td>${inr(x.with)}</td><td>${inr(x.chg)}</td><td class="${(+x.pnl||0)>=0?"up":"down"}">${(+x.pnl||0)>=0?"+":""}${inr(x.pnl)}</td><td><button class="btn btn-sm btn-danger" onclick="delRow('platforms',${i})">X</button></td></tr>`).join("");
-      document.getElementById("platFoot").innerHTML=`<tr><td colspan="4">TOTAL</td><td>${inr(inv)}</td><td>${inr(wdr)}</td><td>${inr(chg)}</td><td>${(pnl>=0?"+":"")+inr(pnl)}</td><td></td></tr>`;
-
-      document.getElementById("goldBody").innerHTML=golds.map((x,i)=>`<tr><td>${x.date}</td><td>${x.owner}</td><td>${x.metal}</td><td>${(+x.grams||0).toFixed(2)}g</td><td>${inr(x.cost)}</td><td>${inr(x.making)}</td><td><strong>${inr((+x.cost||0)+(+x.making||0))}</strong></td><td>${x.note||"-"}</td><td><button class="btn btn-sm btn-danger" onclick="delRow('gold',${i})">X</button></td></tr>`).join("");
-      document.getElementById("goldFoot").innerHTML=`<tr><td colspan="3">TOTAL</td><td>${gGrams.toFixed(2)}g</td><td colspan="2">-</td><td>${inr(gTot)}</td><td colspan="2"></td></tr>`;
-
-      document.getElementById("budgetSummary").textContent=`Salary: ${inr(sal)} · Expenses: ${inr(exp)} · Net: ${inr(sal-exp)}`;
-      document.getElementById("expBody").innerHTML=state.budget.map((x,i)=>`<tr><td>${x.month}</td><td>${x.type}</td><td>${x.cat}</td><td><strong>${inr(x.amt)}</strong></td><td><button class="btn btn-sm btn-danger" onclick="delRow('budget',${i})">X</button></td></tr>`).join("");
-      document.getElementById("expFoot").innerHTML=`<tr><td colspan="3">NET (Salary - Expense)</td><td>${inr(sal-exp)}</td><td></td></tr>`;
-
-      document.getElementById("dueBody").innerHTML=state.dues.map((x,i)=>`<tr><td><strong>${x.person}</strong></td><td>${x.desc||"-"}</td><td>${inr(x.amt)}</td><td><span class="pill ${x.status==="Settled"?"pill-ok":"pill-warn"}">${x.status}</span></td><td><button class="btn btn-sm" onclick="toggleDue(${i})">Toggle</button></td><td><button class="btn btn-sm btn-danger" onclick="delRow('dues',${i})">X</button></td></tr>`).join("");
-      document.getElementById("dueFoot").innerHTML=`<tr><td colspan="2">PENDING TOTAL</td><td>${inr(pendDues)}</td><td colspan="3"></td></tr>`;
-
-      if(window.Chart){
-        const pMap=new Map(); for(const x of plats) pMap.set(x.plat,(pMap.get(x.plat)||0)+(+x.inv||0));
-        state.charts.plat?.destroy();
-        state.charts.plat=new Chart(document.getElementById("platChart"),{type:"bar",data:{labels:[...pMap.keys()],datasets:[{data:[...pMap.values()],backgroundColor:"#0f766e",borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
-        const eMap=new Map(); for(const x of state.budget.filter((b)=>b.type==="expense")) eMap.set(x.cat,(eMap.get(x.cat)||0)+(+x.amt||0));
-        state.charts.exp?.destroy();
-        state.charts.exp=new Chart(document.getElementById("expChart"),{type:"doughnut",data:{labels:[...eMap.keys()],datasets:[{data:[...eMap.values()],backgroundColor:["#0b1120","#0f766e","#d97706","#2563eb","#16a34a","#64748b"]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"right",labels:{boxWidth:11,font:{size:10.5}}}}}});
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.platforms)) return structuredClone(DEFAULT_DATA);
+        return { meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}) }, platforms: parsed.platforms };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
       }
     }
 
-    document.getElementById("addPlatBtn").addEventListener("click",()=>{state.platforms.push({date:pDate.value||new Date().toISOString().slice(0,10),owner:pOwner.value,plat:pPlat.value,inst:pInst.value,inv:+pInv.value||0,with:+pWith.value||0,chg:+pChg.value||0,pnl:+pPnl.value||0});save();render();});
-    document.getElementById("addGoldBtn").addEventListener("click",()=>{state.gold.push({date:gDate.value||new Date().toISOString().slice(0,10),owner:gOwner.value,metal:gMetal.value,grams:+gGrams.value||0,cost:+gCost.value||0,making:+gMaking.value||0,note:gNote.value.trim()});save();render();});
-    document.getElementById("addExpBtn").addEventListener("click",()=>{state.budget.push({month:eMonth.value||"2027-01",type:eType.value,cat:eCat.value,amt:+eAmt.value||0});save();render();});
-    document.getElementById("addDueBtn").addEventListener("click",()=>{state.dues.push({person:dPerson.value,desc:dDesc.value.trim(),amt:+dAmt.value||0,status:dStatus.value});save();render();});
-    document.getElementById("ownerFilter").addEventListener("change",render);
-    document.getElementById("exportBtn").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({platforms:state.platforms,gold:state.gold,budget:state.budget,dues:state.dues},null,2)],{type:"application/json"}));a.download="wealth-budget-backup.json";a.click();});
-    document.getElementById("importFile").addEventListener("change",async(e)=>{
-      const f=e.target.files[0]; if(!f) return;
-      const j=JSON.parse(await f.text());
-      const p=dedupeMerge(state.platforms,j.platforms,x=>`${x.date}|${x.owner}|${x.plat}|${x.inst}|${x.inv}|${x.with}|${x.pnl}`);
-      const g=dedupeMerge(state.gold,j.gold,x=>`${x.date}|${x.owner}|${x.metal}|${x.grams}|${x.cost}`);
-      const b=dedupeMerge(state.budget,j.budget,x=>`${x.month}|${x.type}|${x.cat}|${x.amt}`);
-      const d=dedupeMerge(state.dues,j.dues,x=>`${x.person}|${x.desc}|${x.amt}`);
-      state.platforms=p.merged; state.gold=g.merged; state.budget=b.merged; state.dues=d.merged;
-      save(); render();
-      alert(`Import done! Skipped duplicates: Platforms ${p.skipped}, Gold ${g.skipped}, Budget ${b.skipped}, Dues ${d.skipped}`);
-      e.target.value="";
+    let state = loadState();
+
+    function saveAndRender() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function render() {
+      const instFilter = document.getElementById("filterInst").value;
+      const q = document.getElementById("searchPlat").value.trim().toLowerCase();
+
+      const insts = ["ALL", ...new Set(state.platforms.map(p => p.inst))];
+      const sel = document.getElementById("filterInst");
+      sel.innerHTML = insts.map(i => `<option value="${i}" ${i === instFilter ? "selected" : ""}>${i === "ALL" ? "All Instruments" : i}</option>`).join("");
+
+      const filtered = state.platforms.filter(p =>
+        (instFilter === "ALL" || p.inst === instFilter) &&
+        (!q || p.plat.toLowerCase().includes(q) || p.inst.toLowerCase().includes(q))
+      );
+
+      const totInv = state.platforms.reduce((s, p) => s + Number(p.inv || 0), 0);
+      const totWith = state.platforms.reduce((s, p) => s + Number(p.with || 0), 0);
+      const totChg = state.platforms.reduce((s, p) => s + Number(p.chg || 0), 0);
+      const totPnl = state.platforms.reduce((s, p) => s + Number(p.pnl || 0), 0);
+
+      document.getElementById("kpiInv").textContent = fmtINR(totInv);
+      document.getElementById("kpiWith").textContent = fmtINR(totWith);
+      document.getElementById("kpiChg").textContent = fmtINR(totChg);
+      const pnlEl = document.getElementById("kpiPnl");
+      pnlEl.textContent = (totPnl >= 0 ? "+" : "-") + fmtINR(Math.abs(totPnl));
+      pnlEl.className = `text-xl font-bold mt-1 ${totPnl >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+      document.getElementById("netDeployed").textContent = fmtINR(totInv - totWith);
+
+      const tm = state.meta?.tax_meta || {};
+      document.getElementById("kpiTaxCg").textContent = fmtINR(tm.realized_mf_cg_inr || 0);
+      document.getElementById("kpiTaxSplit").textContent = `STCG ${fmtINR(tm.realized_mf_stcg_inr || 0)} • LTCG ${fmtINR(tm.realized_mf_ltcg_inr || 0)}`;
+
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = filtered.map((p, idx) => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-3 px-4 text-slate-300 whitespace-nowrap">${p.date || "-"}</td>
+          <td class="py-3 px-4 font-medium text-white">${p.plat}</td>
+          <td class="py-3 px-4 text-slate-300">${p.inst}</td>
+          <td class="py-3 px-4 text-right font-mono">${fmtINR(p.inv)}</td>
+          <td class="py-3 px-4 text-right font-mono text-sky-300">${fmtINR(p.with)}</td>
+          <td class="py-3 px-4 text-right font-mono text-amber-200">${fmtINR(p.chg)}</td>
+          <td class="py-3 px-4 text-right font-mono ${Number(p.pnl) >= 0 ? "text-emerald-400" : "text-rose-400"}">${Number(p.pnl) >= 0 ? "+" : "-"}${fmtINR(Math.abs(p.pnl))}</td>
+          <td class="py-3 px-4 text-center">
+            <button data-idx="${idx}" class="btnDel text-xs text-rose-400 hover:text-rose-300">Remove</button>
+          </td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll(".btnDel").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = filtered[Number(btn.dataset.idx)];
+          const realIdx = state.platforms.indexOf(target);
+          if (realIdx >= 0) {
+            state.platforms.splice(realIdx, 1);
+            saveAndRender();
+          }
+        });
+      });
+    }
+
+    document.getElementById("filterInst").addEventListener("change", render);
+    document.getElementById("searchPlat").addEventListener("input", render);
+
+    document.getElementById("addForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.platforms.push({
+        date: fd.get("date"),
+        owner: state.meta.owner || "Vignesh",
+        plat: fd.get("plat").trim(),
+        inst: fd.get("inst").trim(),
+        inv: Number(fd.get("inv") || 0),
+        with: Number(fd.get("with") || 0),
+        chg: 0,
+        pnl: Number(fd.get("pnl") || 0)
+      });
+      e.target.reset();
+      e.target.elements.date.value = "2026-12-25";
+      saveAndRender();
     });
+
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "wealth-budget.json";
+      a.click();
+    });
+
+    const modal = document.getElementById("importModal");
+    document.getElementById("btnOpenImport").addEventListener("click", () => {
+      document.getElementById("jsonInput").value = JSON.stringify(state, null, 2);
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    });
+    const closeModal = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); };
+    document.getElementById("btnCloseImport").addEventListener("click", closeModal);
+    document.getElementById("btnCancelImport").addEventListener("click", closeModal);
+    document.getElementById("btnApplyImport").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonInput").value);
+        if (!Array.isArray(parsed.platforms)) throw new Error("Missing platforms array");
+        state = { meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}) }, platforms: parsed.platforms };
+        saveAndRender();
+        closeModal();
+      } catch (err) {
+        alert("Invalid JSON: " + err.message);
+      }
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      state = structuredClone(DEFAULT_DATA);
+      saveAndRender();
+    });
+
+    render();
   </script>
 </body>
 </html>
