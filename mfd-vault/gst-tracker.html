@@ -8,39 +8,40 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
   <style>
     :root {
       --bg: #f1f5f9; --paper: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0;
-      --navy: #0b1120; --sidebar: #0f172a; --accent: #0f766e; --accent-soft: #f0fdfa;
-      --gold: #d97706; --gold-soft: #fffbeb; --up: #15803d; --down: #b91c1c;
+      --navy: #0b1120; --accent: #0f766e; --gold: #d97706; --gold-soft: #fffbeb;
+      --up: #15803d; --down: #b91c1c;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: "Plus Jakarta Sans", system-ui, sans-serif; background: var(--bg); color: var(--ink); overflow: hidden; }
 
-    /* Lock Screen */
     #lockScreen { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: radial-gradient(circle at top right, #115e59, #0b1120 65%); padding: 20px; }
     .lock-card { width: 100%; max-width: 380px; background: var(--paper); border-radius: 22px; padding: 34px 28px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
     .lock-card h1 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 32px; margin: 0; }
     .pin { width: 100%; padding: 13px; border: 1px solid var(--line); border-radius: 12px; font-size: 24px; letter-spacing: 12px; text-align: center; margin: 16px 0 10px; }
     .btn-gold { background: var(--gold); color: #fff; border: none; border-radius: 10px; width: 100%; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
 
-    /* Full View App Shell */
     #appShell { display: none; height: 100vh; width: 100vw; overflow: hidden; }
     .sidebar { width: 228px; flex-shrink: 0; background: var(--navy); color: #e2e8f0; display: flex; flex-direction: column; padding: 18px 14px; }
     .sb-brand { padding: 4px 8px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 14px; }
     .sb-title { font-family: "Instrument Serif", Georgia, serif; font-size: 23px; color: #fff; line-height: 1; }
     .sb-sub { font-size: 10.5px; color: #94a3b8; margin-top: 4px; }
-    .nav-btn { width: 100%; text-align: left; background: transparent; color: #cbd5e1; border: none; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; transition: all 0.15s ease; }
+    .nav-btn { width: 100%; text-align: left; background: transparent; color: #cbd5e1; border: none; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-bottom: 4px; transition: all 0.15s ease; }
     .nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
     .nav-btn.active { background: var(--accent); color: #fff; }
     .sb-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 10.5px; color: #94a3b8; }
 
     .main { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; min-width: 0; }
-    .topbar { flex-shrink: 0; background: var(--paper); border-bottom: 1px solid var(--line); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .topbar { flex-shrink: 0; background: var(--paper); border-bottom: 1px solid var(--line); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .top-title { font-size: 15px; font-weight: 800; }
     .top-alert { font-size: 11.5px; color: #92400e; background: var(--gold-soft); border: 1px solid #fde68a; border-radius: 999px; padding: 4px 12px; font-weight: 600; }
-    .controls { display: flex; align-items: center; gap: 8px; }
-    .btn { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn { background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
     .btn-dark { background: var(--navy); color: #fff; border-color: var(--navy); }
     .btn-sm { padding: 4px 8px; font-size: 10.5px; }
@@ -50,7 +51,6 @@
     .view { display: none; height: 100%; flex-direction: column; min-height: 0; }
     .view.active { display: flex; }
 
-    /* Single-page Zero-scroll Dashboard Grid */
     .dash-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex-shrink: 0; margin-bottom: 12px; }
     .kpi { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; padding: 12px 15px; }
     .stat-k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
@@ -65,12 +65,15 @@
     .dash-bottom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex-shrink: 0; }
     .mini-split { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; }
 
-    /* Inner Scrollable Views */
     .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
+    .panel-hdr { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .table-wrap { overflow: auto; flex: 1; min-height: 0; border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
     th { font-size: 10px; text-transform: uppercase; color: var(--muted); background: #f8fafc; position: sticky; top: 0; z-index: 2; }
+    th.sort-btn { cursor: pointer; user-select: none; }
+    th.sort-btn:hover { color: var(--ink); background: #eef2f6; }
+    tfoot td { background: #f1f5f9; font-weight: 800; position: sticky; bottom: 0; z-index: 2; border-top: 2px solid #cbd5e1; }
     .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
     .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
     input, select { background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 12px; font-family: inherit; width: 100%; }
@@ -120,8 +123,10 @@
         <div class="top-title" id="pageTitle">Business Overview</div>
         <div class="top-alert">Pending: Dec-26 · Q3 GSTR-1: 13 Jan 2027</div>
         <div class="controls">
-          <select id="periodFilter" style="width:130px;padding:5px 8px;"><option value="ALL">All Periods</option></select>
+          <select id="periodFilter" style="width:128px;padding:5px 8px;"><option value="ALL">All Periods</option></select>
           <button class="btn" id="exportBtn" type="button">Export JSON</button>
+          <button class="btn" id="exportExcelBtn" type="button">Export Excel</button>
+          <button class="btn" id="exportPdfBtn" type="button">Export PDF</button>
           <button class="btn btn-dark" id="lockBtn" type="button">Lock</button>
         </div>
       </header>
@@ -166,42 +171,93 @@
         <!-- MFD COMMISSION -->
         <section id="view-mfd" class="view">
           <div class="panel">
-            <h3 style="margin:0;">AMC-wise MFD Commission</h3>
-            <div class="table-wrap"><table><thead><tr><th>AMC</th><th>GSTIN</th><th>State Mode</th><th>Invoices</th><th>Taxable</th><th>GST 18%</th><th>Total</th><th>Avg/Inv</th></tr></thead><tbody id="mfdBody"></tbody></table></div>
+            <div class="panel-hdr"><h3 style="margin:0;">AMC-wise MFD Commission</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>AMC</th><th>GSTIN</th><th>State Mode</th><th>Invoices</th><th>Taxable</th><th>GST 18%</th><th>Total</th><th>Avg/Inv</th></tr></thead>
+                <tbody id="mfdBody"></tbody>
+                <tfoot id="mfdFoot"></tfoot>
+              </table>
+            </div>
           </div>
         </section>
 
         <!-- YOUTUBE -->
         <section id="view-youtube" class="view">
           <div class="panel">
-            <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">YouTube AdSense Payouts &amp; Cycle</h3><span class="pill pill-ok" id="ytCycleBadge">Avg gap: - days</span></div>
+            <div class="panel-hdr"><h3 style="margin:0;">YouTube AdSense Payouts &amp; Cycle</h3><span class="pill pill-ok" id="ytCycleBadge">Avg gap: - days</span></div>
             <div style="height:175px;position:relative;margin-top:8px;flex-shrink:0;"><canvas id="ytLineChart"></canvas></div>
-            <div class="table-wrap"><table><thead><tr><th>Pay Date</th><th>Credited Date</th><th>Payment No.</th><th>USD</th><th>Rate</th><th>Days Gap</th><th>Credited (₹)</th><th>Period</th></tr></thead><tbody id="ytBody"></tbody></table></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Pay Date</th><th>Credited Date</th><th>Payment No.</th><th>USD</th><th>Rate</th><th>Days Gap</th><th>Credited (₹)</th><th>Period</th></tr></thead>
+                <tbody id="ytBody"></tbody>
+                <tfoot id="ytFoot"></tfoot>
+              </table>
+            </div>
           </div>
         </section>
 
         <!-- DIVIDENDS -->
         <section id="view-dividends" class="view">
           <div class="panel">
-            <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">Stock-wise Overall Dividend Summary (NSE Auto-Alias)</h3><span class="stat-sub" id="divTotalLbl">Total: ₹0</span></div>
-            <div class="table-wrap"><table><thead><tr><th>Stock (NSE)</th><th>Payouts</th><th>Overall Dividend (₹)</th><th>Last Date</th></tr></thead><tbody id="divStockBody"></tbody></table></div>
+            <div class="panel-hdr">
+              <h3 style="margin:0;">Stock-wise Overall Dividend Summary (NSE Auto-Alias)</h3>
+              <div class="controls">
+                <select id="divStockFilter" style="width:210px;"><option value="ALL">All Stocks (NSE)</option></select>
+                <span class="stat-sub" id="divTotalLbl">Total: ₹0</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Stock (NSE)</th>
+                    <th>Payouts</th>
+                    <th>Overall Dividend (₹)</th>
+                    <th class="sort-btn" id="divDateSortBtn" title="Click to toggle sort">Last Date <span id="divDateArrow">▼</span></th>
+                  </tr>
+                </thead>
+                <tbody id="divStockBody"></tbody>
+                <tfoot id="divFoot"></tfoot>
+              </table>
+            </div>
           </div>
         </section>
 
         <!-- SALES -->
         <section id="view-sales" class="view">
           <div class="panel">
-            <h3 style="margin:0;">B2B Sales Invoices (29=CGST/SGST 9%+9%, Others=IGST 18%)</h3>
-            <div class="table-wrap"><table><thead><tr><th>Date</th><th>Invoice No.</th><th>AMC</th><th>GSTIN</th><th>Tax Mode</th><th>Taxable</th><th>GST</th><th>Total</th><th>Action</th></tr></thead><tbody id="salesBody"></tbody></table></div>
+            <div class="panel-hdr">
+              <h3 style="margin:0;">B2B Sales Invoices (29=CGST/SGST 9%+9%, Others=IGST 18%)</h3>
+              <select id="salesAmcFilter" style="width:260px;"><option value="ALL">All AMCs / GSTINs</option></select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Invoice No.</th><th>AMC</th><th>GSTIN</th><th>Tax Mode</th><th>Taxable</th><th>GST</th><th>Total</th><th>Action</th></tr></thead>
+                <tbody id="salesBody"></tbody>
+                <tfoot id="salesFoot"></tfoot>
+              </table>
+            </div>
           </div>
         </section>
 
         <!-- PURCHASES -->
         <section id="view-purchases" class="view">
           <div class="panel">
-            <h3 style="margin:0;">Purchases &amp; ITC Check</h3>
-            <div class="stat-sub">Purchase bills have varied rates (5%, 12%, 18%, 28%) — verify exact tax in bill &amp; GSTR-2B before claiming ITC.</div>
-            <div class="table-wrap"><table><thead><tr><th>Date</th><th>Invoice No.</th><th>Vendor</th><th>Item</th><th>Rate %</th><th>ITC Flag</th><th>ITC (₹)</th><th>Total (₹)</th><th>Action</th></tr></thead><tbody id="purchBody"></tbody></table></div>
+            <div class="panel-hdr">
+              <div>
+                <h3 style="margin:0;">Purchases &amp; ITC Check</h3>
+                <div class="stat-sub">Purchase bills have varied rates (5%, 12%, 18%, 28%) — verify exact tax in bill &amp; GSTR-2B before claiming ITC.</div>
+              </div>
+              <select id="purchVendorFilter" style="width:260px;"><option value="ALL">All Vendors</option></select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Invoice No.</th><th>Vendor</th><th>Item</th><th>Rate %</th><th>ITC Flag</th><th>ITC (₹)</th><th>Total (₹)</th><th>Action</th></tr></thead>
+                <tbody id="purchBody"></tbody>
+                <tfoot id="purchFoot"></tfoot>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -238,9 +294,9 @@
         <!-- QUARTERLY FILING -->
         <section id="view-filing" class="view">
           <div class="panel">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="panel-hdr">
               <h3 style="margin:0;">Quarterly GST Filing (Till Sep-26 = Filed)</h3>
-              <select id="qtrSelect" style="width:250px;"></select>
+              <select id="qtrSelect" style="width:260px;"></select>
             </div>
             <div class="dash-kpis" style="margin-top:10px;margin-bottom:6px;">
               <div class="kpi"><div class="stat-k">Qtr Taxable (996211)</div><div class="stat-v" id="qTax">₹0</div></div>
@@ -249,7 +305,13 @@
               <div class="kpi"><div class="stat-k">Inv Range (Table 13)</div><div class="stat-v" id="qRange" style="font-size:13px;">-</div></div>
             </div>
             <div id="qtrChecks"></div>
-            <div class="table-wrap"><table><thead><tr><th>Status</th><th>Date</th><th>Invoice</th><th>AMC</th><th>GSTIN</th><th>Taxable</th><th>GST</th></tr></thead><tbody id="qtrBillsBody"></tbody></table></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tick / Status</th><th>Date</th><th>Invoice</th><th>AMC</th><th>GSTIN</th><th>Taxable</th><th>GST</th></tr></thead>
+                <tbody id="qtrBillsBody"></tbody>
+                <tfoot id="qtrFoot"></tfoot>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -286,7 +348,7 @@
   </div>
 
   <script>
-    const PASSCODE="6734", EXTRA_KEY="umm_gst_extra_v2", QTR_KEY="umm_gst_qtr_v1";
+    const PASSCODE="6734", EXTRA_KEY="umm_gst_extra_v2", QTR_KEY="umm_gst_qtr_v1", INV_CHK_KEY="umm_gst_inv_ticks_v1";
     const NSE_ALIAS={IDFC:"IDFCFIRSTB"};
     const TITLES={dashboard:"Business Overview",mfd:"MFD Commission (AMC)",youtube:"YouTube AdSense Income",dividends:"Dividends (NSE)",sales:"Sales Invoices (GST)",purchases:"Purchases & ITC Check",add:"Add Monthly Entry",filing:"Quarterly Filing",guide:"Self-Filing Verification Guide"};
     const QUARTERS=[
@@ -303,7 +365,7 @@
       {id:"2026-Q3",label:"FY 26-27 Q3 (Oct-Dec · Due Jan)",months:["2026-10","2026-11","2026-12"],filed:false},
       {id:"2026-Q4",label:"FY 26-27 Q4 (Jan-Mar · Due Apr)",months:["2027-01","2027-02","2027-03"],filed:false}
     ];
-    const state={base:{sales:[],purchases:[],youtube:[],dividends:[]},extra:{sales:[],purchases:[],youtube:[],dividends:[]},charts:{}};
+    const state={base:{sales:[],purchases:[],youtube:[],dividends:[]},extra:{sales:[],purchases:[],youtube:[],dividends:[]},charts:{},divDateAsc:false};
     const inr=(n)=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
     const normStock=(s)=>{const u=String(s||"").trim().toUpperCase();return NSE_ALIAS[u]||u;};
     const isBlockedItc=(p)=>{const t=`${p.vendor||""} ${p.item||""}`.toLowerCase();return /bike|xpulse|service|helmet|gift|bed|cooker|umbrella|wall|mirror|watch|perfume|shoe|garment/.test(t);};
@@ -368,6 +430,7 @@
     });
 
     window.deleteExtra=(kind,idx)=>{if(!confirm("Delete this added entry?"))return;state.extra[kind].splice(idx,1);localStorage.setItem(EXTRA_KEY,JSON.stringify(state.extra));render();};
+    window.toggleInvTick=(invKey,checked)=>{const ticks=JSON.parse(localStorage.getItem(INV_CHK_KEY)||"{}");ticks[invKey]=checked;localStorage.setItem(INV_CHK_KEY,JSON.stringify(ticks));render();};
 
     function render(){
       const d=allData(), per=document.getElementById("periodFilter").value;
@@ -396,45 +459,88 @@
       document.getElementById("dMfdTot").textContent=inr(sTot); document.getElementById("dMfdCnt").textContent=`${sales.length} inv`;
       document.getElementById("dYtTot").textContent=inr(ytTot); document.getElementById("dYtCnt").textContent=`${yt.length} payouts`;
 
-      const stockMap=new Map();
-      for(const x of divs){const k=normStock(x.stock), cur=stockMap.get(k)||{stock:k,count:0,total:0,lastDate:x.date};cur.count++;cur.total+=+x.amount||0;if(x.date>cur.lastDate)cur.lastDate=x.date;stockMap.set(k,cur);}
-      const stockList=[...stockMap.values()].sort((a,b)=>b.total-a.total);
-      document.getElementById("dDivTot").textContent=inr(divTot); document.getElementById("dDivCnt").textContent=`${stockList.length} stocks`;
-      document.getElementById("divTotalLbl").textContent=`Total: ${inr(divTot)} (${stockList.length} stocks)`;
-      document.getElementById("divStockBody").innerHTML=stockList.map((s)=>`<tr><td><strong>${s.stock}</strong></td><td>${s.count}</td><td><strong>${inr(s.total)}</strong></td><td>${s.lastDate}</td></tr>`).join("");
-
+      // AMC Commission + Total Row
       const amcMap=new Map();
       for(const s of sales){const a=amcMap.get(s.amc)||{amc:s.amc,gstin:s.gstin||"-",cnt:0,tax:0,gst:0,tot:0};a.cnt++;a.tax+=+s.taxable||0;a.gst+=(+s.igst||0)+(+s.cgst||0)+(+s.sgst||0);a.tot+=+s.total||0;amcMap.set(s.amc,a);}
       const amcList=[...amcMap.values()].sort((a,b)=>b.tot-a.tot);
       document.getElementById("mfdBody").innerHTML=amcList.map((a)=>`<tr><td><strong>${a.amc}</strong></td><td>${a.gstin}</td><td><span class="pill ${isKA(a.gstin)?"pill-warn":"pill-info"}">${isKA(a.gstin)?"CGST/SGST":"IGST 18%"}</span></td><td>${a.cnt}</td><td>${inr(a.tax)}</td><td>${inr(a.gst)}</td><td><strong>${inr(a.tot)}</strong></td><td>${inr(a.tot/a.cnt)}</td></tr>`).join("");
+      const mfdCnt=amcList.reduce((s,a)=>s+a.cnt,0), mfdTax=amcList.reduce((s,a)=>s+a.tax,0), mfdGst=amcList.reduce((s,a)=>s+a.gst,0), mfdTot=amcList.reduce((s,a)=>s+a.tot,0);
+      document.getElementById("mfdFoot").innerHTML=`<tr><td colspan="3">TOTAL</td><td>${mfdCnt}</td><td>${inr(mfdTax)}</td><td>${inr(mfdGst)}</td><td>${inr(mfdTot)}</td><td>${mfdCnt?inr(mfdTot/mfdCnt):"-"}</td></tr>`;
 
+      // YouTube + Total Row
       const gaps=yt.map((y)=>Number(y.days||0)).filter((n)=>n>0);
       document.getElementById("ytCycleBadge").textContent=`Avg gap: ${gaps.length?(gaps.reduce((a,b)=>a+b,0)/gaps.length).toFixed(0):"-"} days`;
       document.getElementById("ytBody").innerHTML=[...yt].reverse().map((y)=>`<tr><td>${y.date}</td><td>${y.creditedDate||"-"}</td><td>${y.paymentNo||"-"}</td><td>$${Number(y.usd||0).toFixed(2)}</td><td>₹${Number(y.rate||0).toFixed(2)}</td><td>${y.days||"-"}d</td><td><strong>${inr(y.credited||y.totalAmount)}</strong></td><td>${y.period||"-"}</td></tr>`).join("");
+      const ytUsd=yt.reduce((s,y)=>s+(+y.usd||0),0);
+      document.getElementById("ytFoot").innerHTML=`<tr><td colspan="3">TOTAL</td><td>$${ytUsd.toFixed(2)}</td><td colspan="2">-</td><td>${inr(ytTot)}</td><td>${yt.length} payouts</td></tr>`;
+
+      // Dividends Filter + Sort + Total Row
+      const stockMap=new Map();
+      for(const x of divs){const k=normStock(x.stock), cur=stockMap.get(k)||{stock:k,count:0,total:0,lastDate:x.date};cur.count++;cur.total+=+x.amount||0;if(x.date>cur.lastDate)cur.lastDate=x.date;stockMap.set(k,cur);}
+      const allStocks=[...stockMap.values()];
+      const divSel=document.getElementById("divStockFilter"), prevDivF=divSel.value||"ALL";
+      const stockNames=[...new Set(allStocks.map((s)=>s.stock))].sort();
+      divSel.innerHTML='<option value="ALL">All Stocks (NSE)</option>'+stockNames.map((n)=>`<option value="${n}">${n}</option>`).join("");
+      divSel.value=stockNames.includes(prevDivF)?prevDivF:"ALL";
+
+      const stockList=allStocks
+        .filter((s)=>divSel.value==="ALL"||s.stock===divSel.value)
+        .sort((a,b)=>state.divDateAsc?String(a.lastDate).localeCompare(String(b.lastDate)):String(b.lastDate).localeCompare(String(a.lastDate)));
+      document.getElementById("divDateArrow").textContent=state.divDateAsc?"▲":"▼";
+
+      const divFilteredTot=stockList.reduce((s,x)=>s+x.total,0), divFilteredCnt=stockList.reduce((s,x)=>s+x.count,0);
+      document.getElementById("dDivTot").textContent=inr(divTot); document.getElementById("dDivCnt").textContent=`${allStocks.length} stocks`;
+      document.getElementById("divTotalLbl").textContent=`Filtered Total: ${inr(divFilteredTot)} (${stockList.length} stocks)`;
+      document.getElementById("divStockBody").innerHTML=stockList.map((s)=>`<tr><td><strong>${s.stock}</strong></td><td>${s.count}</td><td><strong>${inr(s.total)}</strong></td><td>${s.lastDate}</td></tr>`).join("");
+      document.getElementById("divFoot").innerHTML=`<tr><td>TOTAL</td><td>${divFilteredCnt}</td><td>${inr(divFilteredTot)}</td><td>-</td></tr>`;
+
+      // Sales Filter + Total Row
+      const salesSel=document.getElementById("salesAmcFilter"), prevSalesF=salesSel.value||"ALL";
+      const salesParties=[...new Set(sales.map((s)=>`${s.amc} | ${s.gstin||"-"}`))].sort();
+      salesSel.innerHTML='<option value="ALL">All AMCs / GSTINs</option>'+salesParties.map((p)=>`<option value="${p}">${p}</option>`).join("");
+      salesSel.value=salesParties.includes(prevSalesF)?prevSalesF:"ALL";
+      const salesFiltered=sales.filter((s)=>salesSel.value==="ALL"||`${s.amc} | ${s.gstin||"-"}`===salesSel.value);
 
       const baseSalesLen=state.base.sales.length;
-      document.getElementById("salesBody").innerHTML=[...sales].reverse().slice(0,250).map((s,i)=>{
-        const realIdx=sales.length-1-i, isExtra=realIdx>=baseSalesLen, g=(+s.igst||0)+(+s.cgst||0)+(+s.sgst||0);
+      document.getElementById("salesBody").innerHTML=[...salesFiltered].reverse().slice(0,300).map((s,i)=>{
+        const realIdx=salesFiltered.length-1-i, isExtra=realIdx>=baseSalesLen, g=(+s.igst||0)+(+s.cgst||0)+(+s.sgst||0);
         return `<tr><td>${s.date}</td><td>${s.invoiceNo}</td><td>${s.amc}</td><td>${s.gstin}</td><td><span class="pill ${isKA(s.gstin)?"pill-warn":"pill-info"}">${isKA(s.gstin)?"9%+9%":"IGST 18%"}</span></td><td>${inr(s.taxable)}</td><td>${inr(g)}</td><td><strong>${inr(s.total)}</strong></td><td>${isExtra?`<button class="btn btn-sm btn-danger" onclick="deleteExtra('sales',${realIdx-baseSalesLen})">Delete</button>`:"Base"}</td></tr>`;
       }).join("");
+      const sfTax=salesFiltered.reduce((s,x)=>s+(+x.taxable||0),0), sfGst=salesFiltered.reduce((s,x)=>s+(+x.igst||0)+(+x.cgst||0)+(+x.sgst||0),0), sfTot=salesFiltered.reduce((s,x)=>s+(+x.total||0),0);
+      document.getElementById("salesFoot").innerHTML=`<tr><td colspan="5">TOTAL (${salesFiltered.length} bills)</td><td>${inr(sfTax)}</td><td>${inr(sfGst)}</td><td>${inr(sfTot)}</td><td>-</td></tr>`;
+
+      // Purchases Vendor Filter + Total Row
+      const purchSel=document.getElementById("purchVendorFilter"), prevPurchF=purchSel.value||"ALL";
+      const vendors=[...new Set(purchases.map((p)=>p.vendor||"Unknown"))].sort();
+      purchSel.innerHTML='<option value="ALL">All Vendors</option>'+vendors.map((v)=>`<option value="${v}">${v}</option>`).join("");
+      purchSel.value=vendors.includes(prevPurchF)?prevPurchF:"ALL";
+      const purchFiltered=purchases.filter((p)=>purchSel.value==="ALL"||(p.vendor||"Unknown")===purchSel.value);
 
       const basePurchLen=state.base.purchases.length;
-      document.getElementById("purchBody").innerHTML=[...purchases].reverse().slice(0,250).map((p,i)=>{
-        const realIdx=purchases.length-1-i, isExtra=realIdx>=basePurchLen, blocked=isBlockedItc(p);
+      document.getElementById("purchBody").innerHTML=[...purchFiltered].reverse().slice(0,300).map((p,i)=>{
+        const realIdx=purchFiltered.length-1-i, isExtra=realIdx>=basePurchLen, blocked=isBlockedItc(p);
         const itc=(+p.cgst||0)+(+p.sgst||0)+(+p.igst||0), rate=p.taxable>0?((itc/p.taxable)*100).toFixed(1)+"%":"-";
         return `<tr><td>${p.date}</td><td>${p.invoiceNo}</td><td>${p.vendor}</td><td>${p.item||"-"}</td><td>${rate}</td><td><span class="pill ${blocked?"pill-warn":"pill-ok"}">${blocked?"Check 17(5)":"Verify 2B"}</span></td><td>${inr(itc)}</td><td><strong>${inr(p.total)}</strong></td><td>${isExtra?`<button class="btn btn-sm btn-danger" onclick="deleteExtra('purchases',${realIdx-basePurchLen})">Delete</button>`:"Base"}</td></tr>`;
       }).join("");
+      const pfItc=purchFiltered.reduce((s,p)=>s+(+p.cgst||0)+(+p.sgst||0)+(+p.igst||0),0), pfTot=purchFiltered.reduce((s,p)=>s+(+p.total||0),0);
+      document.getElementById("purchFoot").innerHTML=`<tr><td colspan="6">TOTAL (${purchFiltered.length} bills)</td><td>${inr(pfItc)}</td><td>${inr(pfTot)}</td><td>-</td></tr>`;
 
+      // Quarterly Filing with Per-Invoice Tick Boxes
       const qObj=QUARTERS.find((q)=>q.id===document.getElementById("qtrSelect").value)||QUARTERS[10];
       const qBills=d.sales.filter((s)=>qObj.months.some((m)=>String(s.date||"").startsWith(m)));
-      document.getElementById("qTax").textContent=inr(qBills.reduce((s,x)=>s+(+x.taxable||0),0));
-      document.getElementById("qIgst").textContent=inr(qBills.reduce((s,x)=>s+(+x.igst||0)+(+x.cgst||0)+(+x.sgst||0),0));
-      document.getElementById("qCnt").textContent=String(qBills.length);
+      const qTax=qBills.reduce((s,x)=>s+(+x.taxable||0),0), qGst=qBills.reduce((s,x)=>s+(+x.igst||0)+(+x.cgst||0)+(+x.sgst||0),0);
+      document.getElementById("qTax").textContent=inr(qTax); document.getElementById("qIgst").textContent=inr(qGst); document.getElementById("qCnt").textContent=String(qBills.length);
       document.getElementById("qRange").textContent=qBills.length?`${qBills[0].invoiceNo} → ${qBills[qBills.length-1].invoiceNo}`:"-";
       const qState=JSON.parse(localStorage.getItem(QTR_KEY)||"{}"), isFiled=qObj.filed||!!qState[qObj.id];
-      document.getElementById("qtrChecks").innerHTML=`<label class="chk-row"><input type="checkbox" id="qtrFiledChk" ${isFiled?"checked":""} /><strong>Mark ${qObj.label} as Filed (GSTR-1 &amp; GSTR-3B)</strong></label>`;
-      document.getElementById("qtrFiledChk").onchange=(e)=>{qState[qObj.id]=e.target.checked;localStorage.setItem(QTR_KEY,JSON.stringify(qState));};
-      document.getElementById("qtrBillsBody").innerHTML=qBills.map((s)=>`<tr><td>${isFiled?"Filed":"Pending"}</td><td>${s.date}</td><td>${s.invoiceNo}</td><td>${s.amc}</td><td>${s.gstin}</td><td>${inr(s.taxable)}</td><td>${inr((+s.igst||0)+(+s.cgst||0)+(+s.sgst||0))}</td></tr>`).join("")||`<tr><td colspan="7" style="color:var(--muted);text-align:center;">No bills in ${qObj.label} yet</td></tr>`;
+      const invTicks=JSON.parse(localStorage.getItem(INV_CHK_KEY)||"{}");
+      document.getElementById("qtrChecks").innerHTML=`<label class="chk-row"><input type="checkbox" id="qtrFiledChk" ${isFiled?"checked":""} /><strong>Mark entire ${qObj.label} as Filed (GSTR-1 &amp; GSTR-3B)</strong></label>`;
+      document.getElementById("qtrFiledChk").onchange=(e)=>{qState[qObj.id]=e.target.checked;localStorage.setItem(QTR_KEY,JSON.stringify(qState));render();};
+      document.getElementById("qtrBillsBody").innerHTML=qBills.map((s)=>{
+        const k=`${qObj.id}_${s.invoiceNo}_${s.date}`;
+        const done=isFiled||!!invTicks[k];
+        return `<tr><td><input type="checkbox" style="width:auto;cursor:pointer;" ${done?"checked":""} onchange="toggleInvTick('${k.replace(/'/g,"")}',this.checked)" /> <span class="pill ${done?"pill-ok":"pill-warn"}">${done?"Filed":"Pending"}</span></td><td>${s.date}</td><td>${s.invoiceNo}</td><td>${s.amc}</td><td>${s.gstin}</td><td>${inr(s.taxable)}</td><td>${inr((+s.igst||0)+(+s.cgst||0)+(+s.sgst||0))}</td></tr>`;
+      }).join("")||`<tr><td colspan="7" style="color:var(--muted);text-align:center;">No bills in ${qObj.label} yet</td></tr>`;
+      document.getElementById("qtrFoot").innerHTML=`<tr><td colspan="5">TOTAL (${qBills.length} bills)</td><td>${inr(qTax)}</td><td>${inr(qGst)}</td></tr>`;
 
       if(window.Chart){
         const mKeys=[...new Set([...d.sales,...d.purchases].map((x)=>String(x.date||"").slice(0,7)).filter(Boolean))].sort().slice(-8);
@@ -469,8 +575,30 @@
       const blob=new Blob([JSON.stringify(allData(),null,2)],{type:"application/json"});
       const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="gst-data-updated.json";a.click();
     });
-    document.getElementById("periodFilter").addEventListener("change",render);
-    document.getElementById("qtrSelect").addEventListener("change",render);
+    document.getElementById("exportExcelBtn").addEventListener("click",()=>{
+      if(!window.XLSX) return alert("Excel library still loading, try again.");
+      const d=allData(), wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d.sales),"Sales_GST");
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d.purchases),"Purchases_ITC");
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d.youtube),"YouTube");
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d.dividends),"Dividends");
+      XLSX.writeFile(wb,`UMM-Business-Hub-${new Date().toISOString().slice(0,10)}.xlsx`);
+    });
+    document.getElementById("exportPdfBtn").addEventListener("click",()=>{
+      const jsPdfCtor=window.jspdf&&window.jspdf.jsPDF;
+      if(!jsPdfCtor) return alert("PDF library still loading, try again.");
+      const d=allData(), doc=new jsPdfCtor({orientation:"landscape",unit:"mm",format:"a4"});
+      doc.setFontSize(14); doc.text("Universal Money Mart · GST & Business Summary (29BWRPV6671C1ZQ)",14,14);
+      doc.autoTable({
+        startY:20,
+        head:[["Date","Invoice No.","AMC","GSTIN","Taxable","GST","Total"]],
+        body:d.sales.map((s)=>[s.date,s.invoiceNo,s.amc,s.gstin,s.taxable,(+s.igst||0)+(+s.cgst||0)+(+s.sgst||0),s.total])
+      });
+      doc.save(`UMM-GST-Summary-${new Date().toISOString().slice(0,10)}.pdf`);
+    });
+
+    document.getElementById("divDateSortBtn").addEventListener("click",()=>{state.divDateAsc=!state.divDateAsc;render();});
+    ["periodFilter","qtrSelect","divStockFilter","salesAmcFilter","purchVendorFilter"].forEach((id)=>document.getElementById(id).addEventListener("change",render));
   </script>
 </body>
 </html>
