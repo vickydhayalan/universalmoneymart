@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "owner": "Vignesh",
+    "as_of": "2026-12-25",
+    "currency": "INR",
+    "excluded_platforms": ["Groww"],
+    "pending_platforms": ["IIFL (dormant - reactivation pending)"],
+    "tax_meta": {
+      "realized_mf_cg_inr": 53608.69,
+      "realized_mf_stcg_inr": 5249.65,
+      "realized_mf_ltcg_inr": 48359.04,
+      "indmoney_us_stocks_inr_cg_synced": false
+    }
+  },
+  "platforms": [
+    {
+      "date": "2026-10-17",
+      "owner": "Vignesh",
+      "plat": "MMTC-PAMP",
+      "inst": "Digital Gold/Silver",
+      "inv": 9100.0,
+      "with": 14662.69,
+      "chg": 0,
+      "pnl": 5562.69
+    },
+    {
+      "date": "2026-10-17",
+      "owner": "Vignesh",
+      "plat": "MMTC-PAMP",
+      "inst": "Digital Gold/Silver",
+      "inv": 3600.0,
+      "with": 7158.8,
+      "chg": 0,
+      "pnl": 3558.8
+    },
+    {
+      "date": "2026-05-25",
+      "owner": "Vignesh",
+      "plat": "Stable Money",
+      "inst": "Bonds",
+      "inv": 99310.0,
+      "with": 102933.0,
+      "chg": 158.76,
+      "pnl": 3623.0
+    },
+    {
+      "date": "2025-08-25",
+      "owner": "Vignesh",
+      "plat": "CoinDCX",
+      "inst": "Crypto",
+      "inv": 990.0,
+      "with": 0,
+      "chg": 5.85,
+      "pnl": -512.54
+    },
+    {
+      "date": "2025-03-31",
+      "owner": "Vignesh",
+      "plat": "Zerodha",
+      "inst": "IN Stocks",
+      "inv": 14600.0,
+      "with": 15078.13,
+      "chg": 38.96,
+      "pnl": 566.63
+    },
+    {
+      "date": "2026-12-25",
+      "owner": "Vignesh",
+      "plat": "MAPS (mStock)",
+      "inst": "IN Stocks",
+      "inv": 139000.0,
+      "with": 72821.0,
+      "chg": 1963.03,
+      "pnl": 2255.95
+    },
+    {
+      "date": "2026-12-25",
+      "owner": "Vignesh",
+      "plat": "INDmoney",
+      "inst": "US Stocks",
+      "inv": 29925.0,
+      "with": 0,
+      "chg": 135.0,
+      "pnl": 0
+    },
+    {
+      "date": "2026-12-25",
+      "owner": "Vignesh",
+      "plat": "CAMS/KFintech CAS",
+      "inst": "Mutual Funds",
+      "inv": 305994.76,
+      "with": 0,
+      "chg": 0,
+      "pnl": 3944.95
+    }
+  ]
+}
