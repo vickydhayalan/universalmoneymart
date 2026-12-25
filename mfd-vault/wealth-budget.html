@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Money Mart · Wealth & Budget Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg:#f1f5f9; --paper:#fff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+      --navy:#0b1120; --accent:#0f766e; --gold:#d97706; --gold-soft:#fffbeb;
+      --up:#15803d; --down:#b91c1c;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Plus Jakarta Sans",system-ui,sans-serif; background:var(--bg); color:var(--ink); overflow:hidden; }
+
+    #lockScreen { position:fixed; inset:0; z-index:9999; display:grid; place-items:center; background:radial-gradient(circle at top right,#115e59,#0b1120 65%); padding:20px; }
+    .lock-card { width:100%; max-width:380px; background:var(--paper); border-radius:22px; padding:34px 28px; text-align:center; box-shadow:0 24px 60px rgba(0,0,0,0.35); }
+    .lock-card h1 { font-family:"Instrument Serif",Georgia,serif; font-weight:400; font-size:32px; margin:0; }
+    .pin { width:100%; padding:13px; border:1px solid var(--line); border-radius:12px; font-size:24px; letter-spacing:12px; text-align:center; margin:16px 0 10px; }
+    .btn-gold { background:var(--gold); color:#fff; border:none; border-radius:10px; width:100%; padding:12px; font-size:14px; font-weight:700; cursor:pointer; }
+
+    #appShell { display:none; height:100vh; width:100vw; overflow:hidden; }
+    .sidebar { width:232px; flex-shrink:0; background:var(--navy); color:#e2e8f0; display:flex; flex-direction:column; padding:18px 14px; }
+    .sb-brand { padding:4px 8px 14px; border-bottom:1px solid rgba(255,255,255,0.1); margin-bottom:12px; }
+    .sb-title { font-family:"Instrument Serif",Georgia,serif; font-size:23px; color:#fff; line-height:1; }
+    .sb-sub { font-size:10.5px; color:#94a3b8; margin-top:4px; }
+    .nav-btn { width:100%; text-align:left; background:transparent; color:#cbd5e1; border:none; border-radius:10px; padding:9px 12px; font-size:12.5px; font-weight:600; cursor:pointer; margin-bottom:4px; }
+    .nav-btn:hover { background:rgba(255,255,255,0.08); color:#fff; }
+    .nav-btn.active { background:var(--accent); color:#fff; }
+    .sb-foot { margin-top:auto; padding-top:12px; border-top:1px solid rgba(255,255,255,0.1); font-size:10.5px; color:#94a3b8; }
+
+    .main { flex:1; display:flex; flex-direction:column; height:100vh; overflow:hidden; min-width:0; }
+    .topbar { flex-shrink:0; background:var(--paper); border-bottom:1px solid var(--line); padding:10px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .top-title { font-size:15px; font-weight:800; }
+    .controls { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+    .btn { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:11.5px; font-weight:700; cursor:pointer; }
+    .btn-primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .btn-dark { background:var(--navy); color:#fff; border-color:var(--navy); }
+    .btn-sm { padding:4px 8px; font-size:10.5px; }
+    .btn-danger { background:#fef2f2; color:var(--down); border-color:#fecaca; }
+
+    .workspace { flex:1; padding:14px 18px; overflow:hidden; display:flex; flex-direction:column; min-height:0; }
+    .view { display:none; height:100%; flex-direction:column; min-height:0; }
+    .view.active { display:flex; }
+
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; flex-shrink:0; margin-bottom:12px; }
+    .kpi { background:var(--paper); border:1px solid var(--line); border-radius:13px; padding:12px 15px; }
+    .stat-k { font-size:10px; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); font-weight:700; }
+    .stat-v { font-size:20px; font-weight:800; margin-top:3px; }
+    .stat-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+
+    .chart-row { display:grid; grid-template-columns:1.3fr 1fr; gap:12px; flex:1; min-height:0; }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:13px; padding:12px 15px; display:flex; flex-direction:column; min-height:0; }
+    .chart-fill { position:relative; flex:1; min-height:0; width:100%; }
+
+    .panel { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; height:100%; min-height:0; overflow:hidden; }
+    .panel-hdr { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .form-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px; flex-shrink:0; }
+    .field label { display:block; font-size:10.5px; font-weight:700; color:var(--muted); margin-bottom:3px; }
+    input, select { background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:7px 9px; font-size:12px; font-family:inherit; width:100%; }
+    .table-wrap { overflow:auto; flex:1; min-height:0; border:1px solid var(--line); border-radius:10px; margin-top:10px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th, td { padding:7px 10px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+    th { font-size:10px; text-transform:uppercase; color:var(--muted); background:#f8fafc; position:sticky; top:0; z-index:2; }
+    tfoot td { background:#f1f5f9; font-weight:800; position:sticky; bottom:0; z-index:2; border-top:2px solid #cbd5e1; }
+    .pill { display:inline-block; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:700; }
+    .pill-ok { background:#dcfce7; color:var(--up); }
+    .pill-warn { background:#fef3c7; color:#92400e; }
+    .up { color:var(--up); font-weight:700; } .down { color:var(--down); font-weight:700; }
+    .status-bar { flex-shrink:0; background:var(--paper); border-top:1px solid var(--line); padding:6px 20px; font-size:11px; color:var(--muted); display:flex; justify-content:space-between; }
+  </style>
+</head>
+<body>
+  <div id="lockScreen">
+    <form class="lock-card" id="lockForm">
+      <h1>Universal Money Mart</h1>
+      <p style="font-size:12.5px;color:var(--muted);margin:6px 0 0;">Wealth &amp; Budget Vault · Vignesh D</p>
+      <input id="pinInput" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required />
+      <button class="btn-gold" type="submit">Unlock Vault</button>
+      <div id="lockErr" style="color:#b91c1c;font-size:12px;margin-top:8px;"></div>
+    </form>
+  </div>
+
+  <div id="appShell">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-title">Wealth Vault</div>
+        <div class="sb-sub">Vignesh &amp; Ramya · Jan 2027+</div>
+      </div>
+      <button class="nav-btn active" data-view="overview">Overview</button>
+      <button class="nav-btn" data-view="platforms">Platforms &amp; P&amp;L</button>
+      <button class="nav-btn" data-view="gold">Physical Gold &amp; Silver</button>
+      <button class="nav-btn" data-view="budget">Salary &amp; Expenses</button>
+      <button class="nav-btn" data-view="wedding">Wedding &amp; Family Dues</button>
+      <div class="sb-foot">
+        <div>Local + JSON Backup</div>
+        <div style="margin-top:3px;">INDmoney · MAPS · Gold · Budget</div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="top-title" id="pageTitle">Wealth &amp; Budget Overview</div>
+        <div class="controls">
+          <select id="ownerFilter" style="width:130px;padding:5px 8px;">
+            <option value="ALL">All Owners</option>
+            <option value="Vignesh">Vignesh</option>
+            <option value="Ramya">Ramya</option>
+            <option value="Joint">Joint</option>
+          </select>
+          <button class="btn" id="exportBtn" type="button">Export JSON</button>
+          <label class="btn" style="cursor:pointer;">Import JSON <input type="file" id="importFile" accept=".json" style="display:none;" /></label>
+          <button class="btn btn-dark" id="lockBtn" type="button">Lock</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <!-- OVERVIEW -->
+        <section id="view-overview" class="view active">
+          <div class="kpi-grid">
+            <div class="kpi"><div class="stat-k">Invested (Platforms)</div><div class="stat-v" id="kInv">₹0</div><div class="stat-sub" id="kWith">Withdrawn: ₹0</div></div>
+            <div class="kpi"><div class="stat-k">Realised P&amp;L / Charges</div><div class="stat-v" id="kPnl">₹0</div><div class="stat-sub" id="kChg">Charges: ₹0</div></div>
+            <div class="kpi"><div class="stat-k">Physical Gold / Silver</div><div class="stat-v" id="kGold">₹0</div><div class="stat-sub" id="kGoldGrams">0g tracked</div></div>
+            <div class="kpi"><div class="stat-k">Pending Family Dues</div><div class="stat-v" id="kDues" style="color:var(--down);">₹0</div><div class="stat-sub" id="kSurplus">Salary surplus: ₹0</div></div>
+          </div>
+          <div class="chart-row">
+            <div class="card"><h3 style="margin:0 0 8px;font-size:13px;">Platform-wise Invested vs P&amp;L</h3><div class="chart-fill"><canvas id="platChart"></canvas></div></div>
+            <div class="card"><h3 style="margin:0 0 8px;font-size:13px;">Expense Categories</h3><div class="chart-fill"><canvas id="expChart"></canvas></div></div>
+          </div>
+        </section>
+
+        <!-- MULTI-PLATFORM P&L -->
+        <section id="view-platforms" class="view">
+          <div class="panel">
+            <div class="panel-hdr"><h3 style="margin:0;">Multi-Platform Investments &amp; P&amp;L (2023+)</h3><span class="stat-sub">Active: INDmoney &amp; MAPS · Legacy: Zerodha, Groww, IIFL, Stable Money, MMTC-PAMP, CoinDCX</span></div>
+            <div class="form-grid">
+              <div class="field"><label>Date</label><input id="pDate" type="date" /></div>
+              <div class="field"><label>Owner</label><select id="pOwner"><option>Vignesh</option><option>Ramya</option><option>Joint</option></select></div>
+              <div class="field"><label>Platform</label>
+                <select id="pPlat">
+                  <option>INDmoney</option><option>MAPS (mStock)</option><option>IIFL Stocks</option><option>IIFL MF</option>
+                  <option>Zerodha</option><option>Groww</option><option>Stable Money</option><option>MMTC-PAMP</option><option>CoinDCX</option>
+                </select>
+              </div>
+              <div class="field"><label>Instrument</label>
+                <select id="pInst">
+                  <option>IN Stocks</option><option>US Stocks</option><option>MF Direct</option><option>MF Regular</option>
+                  <option>ETF / NFO</option><option>F&amp;O</option><option>Bonds</option><option>Digital Gold/Silver</option><option>Crypto</option>
+                </select>
+              </div>
+              <div class="field"><label>Invested (₹)</label><input id="pInv" type="number" step="0.01" placeholder="0" /></div>
+              <div class="field"><label>Withdrawn (₹)</label><input id="pWith" type="number" step="0.01" placeholder="0" /></div>
+              <div class="field"><label>Charges / Fees (₹)</label><input id="pChg" type="number" step="0.01" placeholder="0" /></div>
+              <div class="field"><label>Realised P&amp;L (₹)</label><input id="pPnl" type="number" step="0.01" placeholder="0" /></div>
+            </div>
+            <div class="controls" style="margin-top:10px;"><button class="btn btn-primary" type="button" id="addPlatBtn">+ Add Platform Entry</button></div>
+            <div class="table-wrap">
+              <table><thead><tr><th>Date</th><th>Owner</th><th>Platform</th><th>Instrument</th><th>Invested</th><th>Withdrawn</th><th>Charges</th><th>P&amp;L</th><th>Del</th></tr></thead>
+              <tbody id="platBody"></tbody><tfoot id="platFoot"></tfoot></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PHYSICAL GOLD & SILVER -->
+        <section id="view-gold" class="view">
+          <div class="panel">
+            <div class="panel-hdr"><h3 style="margin:0;">Physical Gold &amp; Silver Tracker</h3></div>
+            <div class="form-grid">
+              <div class="field"><label>Date</label><input id="gDate" type="date" /></div>
+              <div class="field"><label>Owner</label><select id="gOwner"><option>Vignesh</option><option>Ramya</option><option>Joint</option></select></div>
+              <div class="field"><label>Metal &amp; Purity</label><select id="gMetal"><option>Gold 22K</option><option>Gold 24K</option><option>Silver 999</option></select></div>
+              <div class="field"><label>Grams</label><input id="gGrams" type="number" step="0.01" placeholder="0" /></div>
+              <div class="field"><label>Metal Cost (₹)</label><input id="gCost" type="number" step="0.01" placeholder="0" /></div>
+              <div class="field"><label>Making Charges (₹)</label><input id="gMaking" type="number" step="0.01" placeholder="0" /></div>
+              <div class="field"><label>Location / Notes</label><input id="gNote" type="text" placeholder="Locker / Polur / Bengaluru" /></div>
+              <div class="field" style="display:flex;align-items:flex-end;"><button class="btn btn-primary" type="button" id="addGoldBtn">+ Add Metal</button></div>
+            </div>
+            <div class="table-wrap">
+              <table><thead><tr><th>Date</th><th>Owner</th><th>Metal</th><th>Grams</th><th>Cost</th><th>Making</th><th>Total</th><th>Notes</th><th>Del</th></tr></thead>
+              <tbody id="goldBody"></tbody><tfoot id="goldFoot"></tfoot></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SALARY & EXPENSES -->
+        <section id="view-budget" class="view">
+          <div class="panel">
+            <div class="panel-hdr"><h3 style="margin:0;">Salary &amp; Monthly Expenses (Jan 2027+)</h3><span class="stat-sub" id="budgetSummary">Salary: ₹0 · Expenses: ₹0</span></div>
+            <div class="form-grid">
+              <div class="field"><label>Month (YYYY-MM)</label><input id="eMonth" type="month" value="2027-01" /></div>
+              <div class="field"><label>Entry Type</label><select id="eType"><option value="expense">Expense</option><option value="salary">Salary / Income</option></select></div>
+              <div class="field"><label>Category</label>
+                <select id="eCat">
+                  <option>House Rent</option><option>BLR EB Bill (BESCOM)</option><option>Water Bill</option><option>Native EB Bill (Polur)</option>
+                  <option>Mobile Bills</option><option>TV / DTH</option><option>Broadband / Wi-Fi</option><option>App Subscriptions</option>
+                  <option>Travel &amp; Tickets</option><option>Petrol / Xpulse</option><option>Groceries &amp; Food</option><option>Wedding Budget</option><option>Other</option>
+                </select>
+              </div>
+              <div class="field"><label>Amount (₹)</label><input id="eAmt" type="number" step="0.01" placeholder="0" /></div>
+            </div>
+            <div class="controls" style="margin-top:10px;"><button class="btn btn-primary" type="button" id="addExpBtn">+ Add Budget Row</button></div>
+            <div class="table-wrap">
+              <table><thead><tr><th>Month</th><th>Type</th><th>Category</th><th>Amount</th><th>Del</th></tr></thead>
+              <tbody id="expBody"></tbody><tfoot id="expFoot"></tfoot></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- WEDDING & FAMILY DUES -->
+        <section id="view-wedding" class="view">
+          <div class="panel">
+            <div class="panel-hdr"><h3 style="margin:0;">Wedding Expenses &amp; Family Balance Ledger</h3><span class="stat-sub">SMS Mahal (07 Feb 2027) · Kunnathur (08 Feb 2027)</span></div>
+            <div class="form-grid">
+              <div class="field"><label>Person / Head</label>
+                <select id="dPerson">
+                  <option>Vinothkumar (Anna)</option>
+                  <option>K. Dhayalan (Appa)</option>
+                  <option>D Malar (Amma)</option>
+                  <option>SMS Mahal / Vendor</option>
+                </select>
+              </div>
+              <div class="field"><label>Purpose</label><input id="dDesc" type="text" placeholder="e.g. Hall advance / Jewellery / Catering" /></div>
+              <div class="field"><label>Balance / Payable (₹)</label><input id="dAmt" type="number" step="0.01" placeholder="0" /></div>
+              <div class="field"><label>Status</label><select id="dStatus"><option>Pending</option><option>Settled</option></select></div>
+            </div>
+            <div class="controls" style="margin-top:10px;"><button class="btn btn-primary" type="button" id="addDueBtn">+ Add Balance Entry</button></div>
+            <div class="table-wrap">
+              <table><thead><tr><th>Person</th><th>Purpose</th><th>Amount</th><th>Status</th><th>Toggle</th><th>Del</th></tr></thead>
+              <tbody id="dueBody"></tbody><tfoot id="dueFoot"></tfoot></table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="status-bar">
+        <div>Saved in browser localStorage · Export JSON for backup</div>
+        <div>Universal Money Mart · Vignesh D</div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const PASSCODE="6734", STORAGE_KEY="umm_wealth_budget_v1";
+    const TITLES={overview:"Wealth & Budget Overview",platforms:"Multi-Platform Investments & P&L",gold:"Physical Gold & Silver",budget:"Salary & Monthly Expenses",wedding:"Wedding & Family Dues"};
+    const state={platforms:[],gold:[],budget:[],dues:[
+      {person:"Vinothkumar (Anna)",desc:"Wedding & logistics balance",amt:0,status:"Pending"},
+      {person:"K. Dhayalan (Appa)",desc:"Wedding & farm coordination balance",amt:0,status:"Pending"},
+      {person:"D Malar (Amma)",desc:"Wedding & family prep balance",amt:0,status:"Pending"}
+    ],charts:{}};
+    const inr=(n)=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:0});
+
+    function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify({platforms:state.platforms,gold:state.gold,budget:state.budget,dues:state.dues}));}
+    function load(){try{const j=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(j){state.platforms=j.platforms||[];state.gold=j.gold||[];state.budget=j.budget||[];state.dues=j.dues||state.dues;}}catch(_){}}
+
+    function unlock(){document.getElementById("lockScreen").style.display="none";document.getElementById("appShell").style.display="flex";load();render();}
+    document.getElementById("pinInput").addEventListener("input",(e)=>{const v=e.target.value.replace(/\D/g,"").slice(0,4);e.target.value=v;if(v.length===4){if(v===PASSCODE)unlock();else document.getElementById("lockErr").textContent="Invalid passcode";}});
+    document.getElementById("lockForm").addEventListener("submit",(e)=>{e.preventDefault();if(document.getElementById("pinInput").value.trim()===PASSCODE)unlock();});
+    document.getElementById("lockBtn").addEventListener("click",()=>{document.getElementById("appShell").style.display="none";document.getElementById("lockScreen").style.display="grid";document.getElementById("pinInput").value="";});
+
+    document.querySelectorAll(".nav-btn").forEach((b)=>b.addEventListener("click",()=>{
+      document.querySelectorAll(".nav-btn").forEach((x)=>x.classList.toggle("active",x===b));
+      document.querySelectorAll(".view").forEach((v)=>v.classList.toggle("active",v.id==="view-"+b.dataset.view));
+      document.getElementById("pageTitle").textContent=TITLES[b.dataset.view]||"Wealth Vault";
+    }));
+
+    window.delRow=(arr,i)=>{state[arr].splice(i,1);save();render();};
+    window.toggleDue=(i)=>{state.dues[i].status=state.dues[i].status==="Settled"?"Pending":"Settled";save();render();};
+
+    function render(){
+      const owner=document.getElementById("ownerFilter").value;
+      const plats=state.platforms.filter((x)=>owner==="ALL"||x.owner===owner);
+      const golds=state.gold.filter((x)=>owner==="ALL"||x.owner===owner);
+
+      const inv=plats.reduce((s,x)=>s+(+x.inv||0),0), wdr=plats.reduce((s,x)=>s+(+x.with||0),0), chg=plats.reduce((s,x)=>s+(+x.chg||0),0), pnl=plats.reduce((s,x)=>s+(+x.pnl||0),0);
+      const gTot=golds.reduce((s,x)=>s+(+x.cost||0)+(+x.making||0),0), gGrams=golds.reduce((s,x)=>s+(+x.grams||0),0);
+      const sal=state.budget.filter((x)=>x.type==="salary").reduce((s,x)=>s+(+x.amt||0),0), exp=state.budget.filter((x)=>x.type==="expense").reduce((s,x)=>s+(+x.amt||0),0);
+      const pendDues=state.dues.filter((x)=>x.status!=="Settled").reduce((s,x)=>s+(+x.amt||0),0);
+
+      document.getElementById("kInv").textContent=inr(inv); document.getElementById("kWith").textContent=`Withdrawn: ${inr(wdr)}`;
+      const pnlEl=document.getElementById("kPnl"); pnlEl.textContent=(pnl>=0?"+":"")+inr(pnl); pnlEl.className="stat-v "+(pnl>=0?"up":"down");
+      document.getElementById("kChg").textContent=`Charges: ${inr(chg)}`;
+      document.getElementById("kGold").textContent=inr(gTot); document.getElementById("kGoldGrams").textContent=`${gGrams.toFixed(2)}g tracked`;
+      document.getElementById("kDues").textContent=inr(pendDues); document.getElementById("kSurplus").textContent=`Salary surplus: ${inr(sal-exp)}`;
+
+      document.getElementById("platBody").innerHTML=plats.map((x,i)=>`<tr><td>${x.date}</td><td>${x.owner}</td><td><strong>${x.plat}</strong></td><td>${x.inst}</td><td>${inr(x.inv)}</td><td>${inr(x.with)}</td><td>${inr(x.chg)}</td><td class="${(+x.pnl||0)>=0?"up":"down"}">${(+x.pnl||0)>=0?"+":""}${inr(x.pnl)}</td><td><button class="btn btn-sm btn-danger" onclick="delRow('platforms',${i})">X</button></td></tr>`).join("");
+      document.getElementById("platFoot").innerHTML=`<tr><td colspan="4">TOTAL</td><td>${inr(inv)}</td><td>${inr(wdr)}</td><td>${inr(chg)}</td><td>${(pnl>=0?"+":"")+inr(pnl)}</td><td></td></tr>`;
+
+      document.getElementById("goldBody").innerHTML=golds.map((x,i)=>`<tr><td>${x.date}</td><td>${x.owner}</td><td>${x.metal}</td><td>${(+x.grams||0).toFixed(2)}g</td><td>${inr(x.cost)}</td><td>${inr(x.making)}</td><td><strong>${inr((+x.cost||0)+(+x.making||0))}</strong></td><td>${x.note||"-"}</td><td><button class="btn btn-sm btn-danger" onclick="delRow('gold',${i})">X</button></td></tr>`).join("");
+      document.getElementById("goldFoot").innerHTML=`<tr><td colspan="3">TOTAL</td><td>${gGrams.toFixed(2)}g</td><td colspan="2">-</td><td>${inr(gTot)}</td><td colspan="2"></td></tr>`;
+
+      document.getElementById("budgetSummary").textContent=`Salary: ${inr(sal)} · Expenses: ${inr(exp)} · Net: ${inr(sal-exp)}`;
+      document.getElementById("expBody").innerHTML=state.budget.map((x,i)=>`<tr><td>${x.month}</td><td>${x.type}</td><td>${x.cat}</td><td><strong>${inr(x.amt)}</strong></td><td><button class="btn btn-sm btn-danger" onclick="delRow('budget',${i})">X</button></td></tr>`).join("");
+      document.getElementById("expFoot").innerHTML=`<tr><td colspan="3">NET (Salary - Expense)</td><td>${inr(sal-exp)}</td><td></td></tr>`;
+
+      document.getElementById("dueBody").innerHTML=state.dues.map((x,i)=>`<tr><td><strong>${x.person}</strong></td><td>${x.desc||"-"}</td><td>${inr(x.amt)}</td><td><span class="pill ${x.status==="Settled"?"pill-ok":"pill-warn"}">${x.status}</span></td><td><button class="btn btn-sm" onclick="toggleDue(${i})">Toggle</button></td><td><button class="btn btn-sm btn-danger" onclick="delRow('dues',${i})">X</button></td></tr>`).join("");
+      document.getElementById("dueFoot").innerHTML=`<tr><td colspan="2">PENDING TOTAL</td><td>${inr(pendDues)}</td><td colspan="3"></td></tr>`;
+
+      if(window.Chart){
+        const pMap=new Map(); for(const x of plats) pMap.set(x.plat,(pMap.get(x.plat)||0)+(+x.inv||0));
+        state.charts.plat?.destroy();
+        state.charts.plat=new Chart(document.getElementById("platChart"),{type:"bar",data:{labels:[...pMap.keys()],datasets:[{data:[...pMap.values()],backgroundColor:"#0f766e",borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+        const eMap=new Map(); for(const x of state.budget.filter((b)=>b.type==="expense")) eMap.set(x.cat,(eMap.get(x.cat)||0)+(+x.amt||0));
+        state.charts.exp?.destroy();
+        state.charts.exp=new Chart(document.getElementById("expChart"),{type:"doughnut",data:{labels:[...eMap.keys()],datasets:[{data:[...eMap.values()],backgroundColor:["#0b1120","#0f766e","#d97706","#2563eb","#16a34a","#64748b"]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"right",labels:{boxWidth:11,font:{size:10.5}}}}}});
+      }
+    }
+
+    document.getElementById("addPlatBtn").addEventListener("click",()=>{state.platforms.push({date:pDate.value||new Date().toISOString().slice(0,10),owner:pOwner.value,plat:pPlat.value,inst:pInst.value,inv:+pInv.value||0,with:+pWith.value||0,chg:+pChg.value||0,pnl:+pPnl.value||0});save();render();});
+    document.getElementById("addGoldBtn").addEventListener("click",()=>{state.gold.push({date:gDate.value||new Date().toISOString().slice(0,10),owner:gOwner.value,metal:gMetal.value,grams:+gGrams.value||0,cost:+gCost.value||0,making:+gMaking.value||0,note:gNote.value.trim()});save();render();});
+    document.getElementById("addExpBtn").addEventListener("click",()=>{state.budget.push({month:eMonth.value||"2027-01",type:eType.value,cat:eCat.value,amt:+eAmt.value||0});save();render();});
+    document.getElementById("addDueBtn").addEventListener("click",()=>{state.dues.push({person:dPerson.value,desc:dDesc.value.trim(),amt:+dAmt.value||0,status:dStatus.value});save();render();});
+    document.getElementById("ownerFilter").addEventListener("change",render);
+    document.getElementById("exportBtn").addEventListener("click",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({platforms:state.platforms,gold:state.gold,budget:state.budget,dues:state.dues},null,2)],{type:"application/json"}));a.download="wealth-budget-backup.json";a.click();});
+    document.getElementById("importFile").addEventListener("change",async(e)=>{const f=e.target.files[0];if(!f)return;const j=JSON.parse(await f.text());state.platforms=j.platforms||[];state.gold=j.gold||[];state.budget=j.budget||[];state.dues=j.dues||state.dues;save();render();});
+  </script>
+</body>
+</html>
