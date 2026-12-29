@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wealth & Budget Tracker — Universal Money Mart</title>
+  <title>Universal Money Mart · Wealth &amp; Portfolio Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
-  <div class="max-w-7xl mx-auto px-4 py-7 space-y-5">
+  <div class="max-w-7xl mx-auto px-4 py-7 space-y-6">
     <!-- Header -->
     <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-4">
       <div>
-        <p class="text-[11px] uppercase tracking-widest text-emerald-400 font-semibold">Universal Money Mart • ARN-288927</p>
-        <h1 class="text-2xl md:text-3xl font-bold text-white mt-0.5">Consolidated Wealth & Budget Tracker</h1>
-        <p class="text-xs text-slate-400 mt-1">Owner: Vignesh • As of 25-Dec-2026 • Groww excluded • IIFL pending reactivation</p>
+        <p class="text-[11px] uppercase tracking-widest text-emerald-400 font-semibold">Universal Money Mart • ARN-288927 • Vignesh Dhayalan</p>
+        <h1 class="text-2xl md:text-3xl font-bold text-white mt-0.5">Consolidated Wealth &amp; Tax Dashboard</h1>
+        <p class="text-xs text-slate-400 mt-1">As of 29-Dec-2026 • Category-wise, Platform-wise, Yearly CG &amp; Creator Income</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button id="btnExport" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold border border-slate-700">Export JSON</button>
@@ -22,137 +23,154 @@
       </div>
     </header>
 
-    <!-- KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+    <!-- Overall KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-6 gap-3">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-[11px] text-slate-400 uppercase tracking-wide">Invested (Cost)</p>
-        <p id="kpiInv" class="text-xl font-bold text-white mt-1 font-mono">₹0.00</p>
+        <p class="text-[11px] text-slate-400 uppercase">Total Invested</p>
+        <p id="kpiInv" class="text-lg font-bold text-white mt-1 font-mono">₹0</p>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-[11px] text-slate-400 uppercase tracking-wide">Withdrawn</p>
-        <p id="kpiWith" class="text-xl font-bold text-sky-400 mt-1 font-mono">₹0.00</p>
+        <p class="text-[11px] text-slate-400 uppercase">Withdrawn</p>
+        <p id="kpiWith" class="text-lg font-bold text-sky-400 mt-1 font-mono">₹0</p>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-[11px] text-slate-400 uppercase tracking-wide">Charges Logged</p>
-        <p id="kpiChg" class="text-xl font-bold text-amber-300 mt-1 font-mono">₹0.00</p>
+        <p class="text-[11px] text-slate-400 uppercase">Charges</p>
+        <p id="kpiChg" class="text-lg font-bold text-amber-300 mt-1 font-mono">₹0</p>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-[11px] text-slate-400 uppercase tracking-wide">Live Portfolio P&L</p>
-        <p id="kpiPnl" class="text-xl font-bold text-emerald-400 mt-1 font-mono">₹0.00</p>
+        <p class="text-[11px] text-slate-400 uppercase">Portfolio P&amp;L</p>
+        <p id="kpiPnl" class="text-lg font-bold text-emerald-400 mt-1 font-mono">₹0</p>
       </div>
       <div class="bg-slate-900 border border-indigo-900/70 rounded-xl p-4">
-        <p class="text-[11px] text-indigo-300 uppercase tracking-wide">Realized MF CG (Tax)</p>
-        <p id="kpiTaxCg" class="text-xl font-bold text-indigo-200 mt-1 font-mono">₹0.00</p>
-        <p id="kpiTaxSplit" class="text-[11px] text-slate-400 mt-1">STCG • LTCG</p>
+        <p class="text-[11px] text-indigo-300 uppercase">CAS MF CG (Tax)</p>
+        <p id="kpiCg" class="text-lg font-bold text-indigo-200 mt-1 font-mono">₹0</p>
+        <p id="kpiCgSplit" class="text-[10px] text-slate-400 mt-1">STCG • LTCG</p>
       </div>
       <div class="bg-slate-900 border border-emerald-900/70 rounded-xl p-4">
-        <p class="text-[11px] text-emerald-300 uppercase tracking-wide">Creator Income (Net)</p>
-        <p id="kpiCreatorNet" class="text-xl font-bold text-emerald-200 mt-1 font-mono">₹0.00</p>
-        <p id="kpiCreatorSplit" class="text-[11px] text-slate-400 mt-1">Gross • TDS</p>
+        <p class="text-[11px] text-emerald-300 uppercase">YouTube Net</p>
+        <p id="kpiYt" class="text-lg font-bold text-emerald-200 mt-1 font-mono">₹0</p>
+        <p id="kpiDiv" class="text-[10px] text-slate-400 mt-1">Div Ref: ₹0</p>
       </div>
     </section>
 
-    <!-- Tax Meta & Audit Strip -->
-    <section class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
-      <div class="bg-slate-900/80 border border-slate-800 rounded-lg px-3.5 py-2.5 flex items-center justify-between">
-        <span class="text-slate-400">Dividends (25–27)</span>
-        <span id="metaDiv" class="font-mono font-semibold text-emerald-300">₹0.00</span>
+    <!-- Category-wise Summary + Charts -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 lg:col-span-2">
+        <h2 class="text-sm font-semibold text-white mb-3">Category-wise Breakdown (Stocks, Mutual Funds, Gold/Silver, Bonds, Crypto)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-950 text-slate-400 uppercase border-b border-slate-800">
+              <tr>
+                <th class="py-2.5 px-3">Category</th>
+                <th class="py-2.5 px-3 text-right">Invested</th>
+                <th class="py-2.5 px-3 text-right">Withdrawn</th>
+                <th class="py-2.5 px-3 text-right">Charges</th>
+                <th class="py-2.5 px-3 text-right">P&amp;L</th>
+              </tr>
+            </thead>
+            <tbody id="catBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
       </div>
-      <div class="bg-amber-950/35 border border-amber-800/60 rounded-lg px-3.5 py-2.5 text-amber-200">
-        <strong>INDmoney KRA:</strong> NOT DONE
-      </div>
-      <div class="bg-slate-900/80 border border-slate-800 rounded-lg px-3.5 py-2.5 text-slate-300">
-        <strong>US Stocks CG:</strong> INR sync pending
-      </div>
-      <div class="bg-slate-900/80 border border-slate-800 rounded-lg px-3.5 py-2.5 text-slate-300">
-        <strong>CAS MF Withdrawn:</strong> ₹0 (summary only)
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <h2 class="text-sm font-semibold text-white mb-2">Invested Allocation</h2>
+        <div class="h-52 relative"><canvas id="catChart"></canvas></div>
       </div>
     </section>
 
-    <!-- Filters & Add Entry -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3.5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+      <button data-tab="platforms" class="tabBtn px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white">Platform-wise Report</button>
+      <button data-tab="yearly" class="tabBtn px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">Yearly CG Report (FY 23–27)</button>
+      <button data-tab="creator" class="tabBtn px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700">Creator / YouTube Income</button>
+    </div>
+
+    <!-- Tab 1: Platform-wise Report -->
+    <section id="tab-platforms" class="tabPane space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap gap-2">
-          <select id="filterInst" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs">
-            <option value="ALL">All Instruments</option>
+          <select id="filterCat" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs">
+            <option value="ALL">All Categories</option>
           </select>
-          <input id="searchPlat" type="text" placeholder="Search platform or instrument..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs w-60" />
+          <input id="searchPlat" type="text" placeholder="Search platform / instrument..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs w-60" />
         </div>
-        <div class="text-xs text-slate-400">
-          Net Deployed (Inv − With): <span id="netDeployed" class="text-white font-mono font-semibold">₹0.00</span>
-        </div>
+        <span class="text-xs text-slate-400">IIFL 93875676 included as settled (₹0 ledger) • Groww excluded</span>
       </div>
 
-      <form id="addForm" class="grid grid-cols-2 md:grid-cols-7 gap-2 pt-3 border-t border-slate-800">
-        <input name="date" type="date" value="2026-12-25" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
-        <input name="plat" type="text" placeholder="Platform (e.g. IIFL)" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
-        <input name="inst" type="text" placeholder="Instrument" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
-        <input name="inv" type="number" step="0.01" placeholder="Invested ₹" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
-        <input name="with" type="number" step="0.01" placeholder="Withdrawn ₹" value="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
-        <input name="pnl" type="number" step="0.01" placeholder="P&L ₹" value="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
-        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg px-3 py-2 text-xs font-semibold">+ Add Row</button>
-      </form>
-    </section>
-
-    <!-- Portfolio Table -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
-      <table class="w-full text-sm text-left">
-        <thead class="bg-slate-950 text-slate-400 text-[11px] uppercase border-b border-slate-800">
-          <tr>
-            <th class="py-3 px-4">Date</th>
-            <th class="py-3 px-4">Platform</th>
-            <th class="py-3 px-4">Instrument</th>
-            <th class="py-3 px-4 text-right">Invested</th>
-            <th class="py-3 px-4 text-right">Withdrawn</th>
-            <th class="py-3 px-4 text-right">Charges</th>
-            <th class="py-3 px-4 text-right">P&L</th>
-            <th class="py-3 px-4 text-center">Action</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody" class="divide-y divide-slate-800/80"></tbody>
-        <tfoot id="tableFoot" class="bg-slate-950/90 border-t-2 border-slate-700 text-xs font-semibold"></tfoot>
-      </table>
-    </section>
-
-    <!-- Side / Creator Income Section -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3.5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
-        <div>
-          <h2 class="font-semibold text-white text-sm">Side / Creator Income (Separate From Portfolio & GST)</h2>
-          <p class="text-xs text-slate-400">YouTube AdSense, sponsorships & affiliate payouts for personal ITR/AIS tracking.</p>
-        </div>
-        <span id="creatorCount" class="text-xs text-slate-400">0 entries</span>
-      </div>
-
-      <form id="creatorForm" class="grid grid-cols-2 md:grid-cols-6 gap-2">
-        <input name="date" type="date" value="2026-12-25" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
-        <input name="source" type="text" placeholder="Source (e.g. YouTube AdSense)" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
-        <input name="channel" type="text" value="Universal Money Mart" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
-        <input name="gross_inr" type="number" step="0.01" placeholder="Gross ₹" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
-        <input name="tds_inr" type="number" step="0.01" placeholder="TDS ₹" value="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
-        <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg px-3 py-2 text-xs font-semibold">+ Add Income</button>
-      </form>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-slate-950 text-slate-400 text-[11px] uppercase border-b border-slate-800">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-950 text-slate-400 uppercase border-b border-slate-800">
             <tr>
-              <th class="py-2.5 px-4">Date</th>
-              <th class="py-2.5 px-4">Source</th>
-              <th class="py-2.5 px-4">Channel</th>
-              <th class="py-2.5 px-4 text-right">Gross ₹</th>
-              <th class="py-2.5 px-4 text-right">TDS ₹</th>
-              <th class="py-2.5 px-4 text-right">Net ₹</th>
-              <th class="py-2.5 px-4 text-center">Action</th>
+              <th class="py-3 px-3">Date</th>
+              <th class="py-3 px-3">Platform</th>
+              <th class="py-3 px-3">Category</th>
+              <th class="py-3 px-3">Instrument</th>
+              <th class="py-3 px-3 text-right">Invested</th>
+              <th class="py-3 px-3 text-right">Withdrawn</th>
+              <th class="py-3 px-3 text-right">Charges</th>
+              <th class="py-3 px-3 text-right">STCG</th>
+              <th class="py-3 px-3 text-right">LTCG</th>
+              <th class="py-3 px-3 text-right">P&amp;L</th>
+              <th class="py-3 px-3">Status</th>
             </tr>
           </thead>
-          <tbody id="creatorBody" class="divide-y divide-slate-800/80"></tbody>
+          <tbody id="platBody" class="divide-y divide-slate-800/70"></tbody>
+          <tfoot id="platFoot" class="bg-slate-950 border-t-2 border-slate-700 font-semibold"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 2: Yearly Report -->
+    <section id="tab-yearly" class="tabPane hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-950 text-slate-400 uppercase border-b border-slate-800">
+            <tr>
+              <th class="py-3 px-4">Financial Year</th>
+              <th class="py-3 px-4 text-right">STCG (₹)</th>
+              <th class="py-3 px-4 text-right">LTCG (₹)</th>
+              <th class="py-3 px-4 text-right">Total Realized CG (₹)</th>
+              <th class="py-3 px-4">Source / Note</th>
+            </tr>
+          </thead>
+          <tbody id="yearBody" class="divide-y divide-slate-800/70"></tbody>
+          <tfoot id="yearFoot" class="bg-slate-950 border-t-2 border-slate-700 font-semibold"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 3: Creator / YouTube Income -->
+    <section id="tab-creator" class="tabPane hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <form id="creatorForm" class="grid grid-cols-2 md:grid-cols-6 gap-2">
+          <input name="date" type="date" value="2026-12-29" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+          <input name="source" type="text" value="YouTube AdSense" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+          <input name="channel" type="text" value="Universal Money Mart" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+          <input name="gross_inr" type="number" step="0.01" placeholder="Gross ₹" required class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+          <input name="tds_inr" type="number" step="0.01" placeholder="TDS ₹" value="0" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs" />
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg px-3 py-2 text-xs font-semibold">+ Add Payout</button>
+        </form>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-950 text-slate-400 uppercase border-b border-slate-800">
+            <tr>
+              <th class="py-3 px-4">Date</th>
+              <th class="py-3 px-4">Source</th>
+              <th class="py-3 px-4">Channel</th>
+              <th class="py-3 px-4 text-right">Gross ₹</th>
+              <th class="py-3 px-4 text-right">TDS ₹</th>
+              <th class="py-3 px-4 text-right">Net ₹</th>
+              <th class="py-3 px-4 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="creatorBody" class="divide-y divide-slate-800/70"></tbody>
         </table>
       </div>
     </section>
 
     <footer class="text-xs text-slate-500 border-t border-slate-800 pt-3">
-      Disclaimer: Not financial advice. Educational recordkeeping only.
+      Disclaimer: Not financial advice. Personal recordkeeping &amp; tax reconciliation reference only.
     </footer>
   </div>
 
@@ -171,206 +189,230 @@
     </div>
   </div>
 
-  <a href="https://wa.me/917200752628" target="_blank" rel="noopener"
-     class="fixed bottom-5 right-5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs px-4 py-3 rounded-full shadow-lg">
-    WhatsApp
-  </a>
-
   <script>
-    const STORAGE_KEY = "umm_wealth_budget_v2";
+    const STORAGE_KEY = "umm_wealth_budget_v3";
+    let catChartObj = null;
     const DEFAULT_DATA = {
       meta: {
-        owner: "Vignesh",
-        as_of: "2026-12-25",
-        currency: "INR",
-        excluded_platforms: ["Groww"],
-        pending_platforms: ["IIFL (dormant - reactivation pending)"],
+        owner: "Vignesh Dhayalan", as_of: "2026-12-29", currency: "INR",
         tax_meta: {
-          realized_mf_cg_inr: 53608.69,
-          realized_mf_stcg_inr: 5249.65,
-          realized_mf_ltcg_inr: 48359.04,
-          dividends_inr_25_27: 227.92,
-          indmoney_in_stocks_holdings_inr: 0,
-          indmoney_us_stocks_inr_cg_synced: false
+          realized_mf_cg_inr: 53608.69, realized_mf_stcg_inr: 5249.65, realized_mf_ltcg_inr: 48359.04,
+          iifl_mf_realized_cg_inr: 550.81, iifl_equity_realized_pnl_inr: 2076.58,
+          dividends_total_inr: 3262.71, youtube_total_credited_inr: 75339.00
         }
       },
       platforms: [
-        { date: "2026-10-17", owner: "Vignesh", plat: "MMTC-PAMP", inst: "Digital Gold", inv: 9100.0, with: 14662.69, chg: 0, pnl: 5562.69 },
-        { date: "2026-10-17", owner: "Vignesh", plat: "MMTC-PAMP", inst: "Digital Silver", inv: 3600.0, with: 7158.8, chg: 0, pnl: 3558.8 },
-        { date: "2026-05-25", owner: "Vignesh", plat: "Stable Money", inst: "Bonds", inv: 99310.0, with: 102933.0, chg: 158.76, pnl: 3623.0 },
-        { date: "2025-08-25", owner: "Vignesh", plat: "CoinDCX", inst: "Crypto", inv: 990.0, with: 0, chg: 5.85, pnl: -512.54 },
-        { date: "2025-03-31", owner: "Vignesh", plat: "Zerodha", inst: "IN Stocks", inv: 14600.0, with: 15078.13, chg: 38.96, pnl: 566.63 },
-        { date: "2026-12-25", owner: "Vignesh", plat: "MAPS (mStock)", inst: "IN Stocks", inv: 139000.0, with: 72821.0, chg: 1963.03, pnl: 2255.95 },
-        { date: "2026-12-25", owner: "Vignesh", plat: "INDmoney", inst: "US Stocks", inv: 29925.0, with: 0, chg: 135.0, pnl: 0 },
-        { date: "2026-12-25", owner: "Vignesh", plat: "CAMS/KFintech CAS", inst: "Mutual Funds", inv: 305994.76, with: 0, chg: 0, pnl: 3944.95 }
+        { date: "2026-10-17", plat: "MMTC-PAMP", cat: "Gold/Silver", inst: "Digital Gold", inv: 9100.0, with: 14662.69, chg: 0, pnl: 5562.69, stcg: 0, ltcg: 0, status: "Closed" },
+        { date: "2026-10-17", plat: "MMTC-PAMP", cat: "Gold/Silver", inst: "Digital Silver", inv: 3600.0, with: 7158.8, chg: 0, pnl: 3558.8, stcg: 0, ltcg: 0, status: "Closed" },
+        { date: "2026-05-25", plat: "Stable Money", cat: "Bonds", inst: "Bonds", inv: 99310.0, with: 102933.0, chg: 158.76, pnl: 3623.0, stcg: 0, ltcg: 0, status: "Matured" },
+        { date: "2025-08-25", plat: "CoinDCX", cat: "Crypto", inst: "Crypto", inv: 990.0, with: 0, chg: 5.85, pnl: -512.54, stcg: 0, ltcg: 0, status: "Active" },
+        { date: "2025-03-31", plat: "Zerodha", cat: "Stocks", inst: "IN Stocks", inv: 14600.0, with: 15078.13, chg: 38.96, pnl: 566.63, stcg: 0, ltcg: 0, status: "Active" },
+        { date: "2026-12-25", plat: "MAPS (mStock)", cat: "Stocks", inst: "IN Stocks", inv: 139000.0, with: 72821.0, chg: 1963.03, pnl: 2255.95, stcg: 0, ltcg: 0, status: "Active" },
+        { date: "2026-12-29", plat: "IIFL (93875676)", cat: "Stocks", inst: "IN Stocks", inv: 67286.49, with: 69363.13, chg: 373.15, pnl: 2076.58, stcg: 1572.84, ltcg: 503.74, status: "Settled" },
+        { date: "2026-12-29", plat: "IIFL (93875676)", cat: "Mutual Funds", inst: "Mutual Funds", inv: 8999.72, with: 9550.53, chg: 0, pnl: 550.81, stcg: 550.81, ltcg: 0, status: "Settled" },
+        { date: "2026-12-25", plat: "INDmoney", cat: "Stocks", inst: "US Stocks", inv: 29925.0, with: 0, chg: 135.0, pnl: 0, stcg: 0, ltcg: 0, status: "CG Sync Pending" },
+        { date: "2026-12-25", plat: "CAMS/KFintech CAS", cat: "Mutual Funds", inst: "Mutual Funds", inv: 305994.76, with: 0, chg: 0, pnl: 3944.95, stcg: 0, ltcg: 0, status: "Active (CAS)" }
       ],
-      creator_income: []
+      yearly_reports: [
+        { fy: "FY 2023-24", mf_stcg: 431.89, mf_ltcg: 8930.67, mf_total_cg: 9362.56, note: "CAS Equity" },
+        { fy: "FY 2024-25", mf_stcg: 2977.21, mf_ltcg: 35256.63, mf_total_cg: 38233.84, note: "CAS Equity" },
+        { fy: "FY 2025-26", mf_stcg: 1243.79, mf_ltcg: 0, mf_total_cg: 1243.79, note: "CAS Non-Equity (Debt/Liquid)" },
+        { fy: "FY 2026-27 (YTD)", mf_stcg: 596.76, mf_ltcg: 4171.74, mf_total_cg: 4768.50, note: "CAS Equity (to 25-Dec-2026)" }
+      ],
+      creator_income: [
+        { date: "2025-03-25", source: "YouTube AdSense", channel: "Universal Money Mart", gross_inr: 9247.36, tds_inr: 151.36, net_inr: 9096.0 },
+        { date: "2025-08-25", source: "YouTube AdSense", channel: "Universal Money Mart", gross_inr: 9813.27, tds_inr: 200.27, net_inr: 9613.0 },
+        { date: "2025-11-25", source: "YouTube AdSense", channel: "Universal Money Mart", gross_inr: 11817.44, tds_inr: 45.44, net_inr: 11772.0 },
+        { date: "2026-01-23", source: "YouTube AdSense", channel: "Universal Money Mart", gross_inr: 9440.24, tds_inr: 45.24, net_inr: 9395.0 },
+        { date: "2026-04-23", source: "YouTube AdSense", channel: "Universal Money Mart", gross_inr: 11226.18, tds_inr: 45.18, net_inr: 11181.0 },
+        { date: "2026-07-23", source: "YouTube AdSense", channel: "Universal Money Mart", gross_inr: 11829.52, tds_inr: 44.52, net_inr: 11785.0 },
+        { date: "2026-10-23", source: "YouTube AdSense", channel: "Universal Money Mart", gross_inr: 12718.80, tds_inr: 221.80, net_inr: 12497.0 }
+      ]
     };
 
-    const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-    function loadState() {
+    const fmt = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const getState = () => {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(DEFAULT_DATA);
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.platforms)) return structuredClone(DEFAULT_DATA);
-        return {
-          meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}), tax_meta: { ...DEFAULT_DATA.meta.tax_meta, ...(parsed.meta?.tax_meta || {}) } },
-          platforms: parsed.platforms,
-          creator_income: Array.isArray(parsed.creator_income) ? parsed.creator_income : []
-        };
-      } catch {
-        return structuredClone(DEFAULT_DATA);
-      }
-    }
+        const p = JSON.parse(raw);
+        if (!Array.isArray(p.platforms)) return structuredClone(DEFAULT_DATA);
+        return p;
+      } catch { return structuredClone(DEFAULT_DATA); }
+    };
+    let state = getState();
+    const save = () => { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); render(); };
 
-    let state = loadState();
-
-    function saveAndRender() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      render();
-    }
+    // Tabs
+    document.querySelectorAll(".tabBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tabBtn").forEach(b => b.className = "tabBtn px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700");
+        btn.className = "tabBtn px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white";
+        document.querySelectorAll(".tabPane").forEach(p => p.classList.add("hidden"));
+        document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
+      });
+    });
 
     function render() {
-      const instFilter = document.getElementById("filterInst").value;
-      const q = document.getElementById("searchPlat").value.trim().toLowerCase();
-
-      const insts = ["ALL", ...new Set(state.platforms.map(p => p.inst))];
-      const sel = document.getElementById("filterInst");
-      sel.innerHTML = insts.map(i => `<option value="${i}" ${i === instFilter ? "selected" : ""}>${i === "ALL" ? "All Instruments" : i}</option>`).join("");
-
-      const filtered = state.platforms.filter(p =>
-        (instFilter === "ALL" || p.inst === instFilter) &&
-        (!q || p.plat.toLowerCase().includes(q) || p.inst.toLowerCase().includes(q))
-      );
-
-      const totInv = state.platforms.reduce((s, p) => s + Number(p.inv || 0), 0);
-      const totWith = state.platforms.reduce((s, p) => s + Number(p.with || 0), 0);
-      const totChg = state.platforms.reduce((s, p) => s + Number(p.chg || 0), 0);
-      const totPnl = state.platforms.reduce((s, p) => s + Number(p.pnl || 0), 0);
-
-      document.getElementById("kpiInv").textContent = fmtINR(totInv);
-      document.getElementById("kpiWith").textContent = fmtINR(totWith);
-      document.getElementById("kpiChg").textContent = fmtINR(totChg);
-      const pnlEl = document.getElementById("kpiPnl");
-      pnlEl.textContent = (totPnl >= 0 ? "+" : "-") + fmtINR(Math.abs(totPnl));
-      pnlEl.className = `text-xl font-bold mt-1 font-mono ${totPnl >= 0 ? "text-emerald-400" : "text-rose-400"}`;
-      document.getElementById("netDeployed").textContent = fmtINR(totInv - totWith);
-
+      const pList = state.platforms || [];
+      const totInv = pList.reduce((s, p) => s + (+p.inv || 0), 0);
+      const totWith = pList.reduce((s, p) => s + (+p.with || 0), 0);
+      const totChg = pList.reduce((s, p) => s + (+p.chg || 0), 0);
+      const totPnl = pList.reduce((s, p) => s + (+p.pnl || 0), 0);
       const tm = state.meta?.tax_meta || {};
-      document.getElementById("kpiTaxCg").textContent = fmtINR(tm.realized_mf_cg_inr || 0);
-      document.getElementById("kpiTaxSplit").textContent = `STCG ${fmtINR(tm.realized_mf_stcg_inr || 0)} • LTCG ${fmtINR(tm.realized_mf_ltcg_inr || 0)}`;
-      document.getElementById("metaDiv").textContent = fmtINR(tm.dividends_inr_25_27 || 0);
+      const ytNet = (state.creator_income || []).reduce((s, c) => s + (+c.net_inr || 0), 0);
 
-      const cList = state.creator_income || [];
-      const cGross = cList.reduce((s, x) => s + Number(x.gross_inr || 0), 0);
-      const cTds = cList.reduce((s, x) => s + Number(x.tds_inr || 0), 0);
-      document.getElementById("kpiCreatorNet").textContent = fmtINR(cGross - cTds);
-      document.getElementById("kpiCreatorSplit").textContent = `Gross ${fmtINR(cGross)} • TDS ${fmtINR(cTds)}`;
-      document.getElementById("creatorCount").textContent = `${cList.length} entries`;
+      document.getElementById("kpiInv").textContent = fmt(totInv);
+      document.getElementById("kpiWith").textContent = fmt(totWith);
+      document.getElementById("kpiChg").textContent = fmt(totChg);
+      const pEl = document.getElementById("kpiPnl");
+      pEl.textContent = (totPnl >= 0 ? "+" : "-") + fmt(Math.abs(totPnl));
+      pEl.className = `text-lg font-bold mt-1 font-mono ${totPnl >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+      document.getElementById("kpiCg").textContent = fmt(tm.realized_mf_cg_inr || 0);
+      document.getElementById("kpiCgSplit").textContent = `STCG ${fmt(tm.realized_mf_stcg_inr || 0)} • LTCG ${fmt(tm.realized_mf_ltcg_inr || 0)}`;
+      document.getElementById("kpiYt").textContent = fmt(ytNet);
+      document.getElementById("kpiDiv").textContent = `Div Ref: ${fmt(tm.dividends_total_inr || 0)}`;
 
-      document.getElementById("creatorBody").innerHTML = cList.length ? cList.map((x, i) => `
-        <tr class="hover:bg-slate-800/40">
-          <td class="py-2.5 px-4 text-slate-300 whitespace-nowrap">${x.date || "-"}</td>
-          <td class="py-2.5 px-4 font-medium text-white">${x.source}</td>
-          <td class="py-2.5 px-4 text-slate-300">${x.channel || "-"}</td>
-          <td class="py-2.5 px-4 text-right font-mono">${fmtINR(x.gross_inr)}</td>
-          <td class="py-2.5 px-4 text-right font-mono text-amber-200">${fmtINR(x.tds_inr)}</td>
-          <td class="py-2.5 px-4 text-right font-mono text-emerald-300">${fmtINR(Number(x.gross_inr || 0) - Number(x.tds_inr || 0))}</td>
-          <td class="py-2.5 px-4 text-center"><button data-cidx="${i}" class="btnDelCreator text-xs text-rose-400 hover:text-rose-300">Remove</button></td>
-        </tr>
-      `).join("") : `<tr><td colspan="7" class="py-4 px-4 text-center text-xs text-slate-500">No creator payouts logged yet.</td></tr>`;
-
-      document.querySelectorAll(".btnDelCreator").forEach(btn => {
-        btn.addEventListener("click", () => { state.creator_income.splice(Number(btn.dataset.cidx), 1); saveAndRender(); });
+      // Category aggregation
+      const catMap = {};
+      pList.forEach(p => {
+        const c = p.cat || p.inst || "Other";
+        if (!catMap[c]) catMap[c] = { cat: c, inv: 0, with: 0, chg: 0, pnl: 0 };
+        catMap[c].inv += +p.inv || 0;
+        catMap[c].with += +p.with || 0;
+        catMap[c].chg += +p.chg || 0;
+        catMap[c].pnl += +p.pnl || 0;
       });
-
-      document.getElementById("tableBody").innerHTML = filtered.map((p, idx) => `
+      const cats = Object.values(catMap).sort((a, b) => b.inv - a.inv);
+      document.getElementById("catBody").innerHTML = cats.map(c => `
         <tr class="hover:bg-slate-800/40">
-          <td class="py-3 px-4 text-slate-300 whitespace-nowrap">${p.date || "-"}</td>
-          <td class="py-3 px-4 font-medium text-white">${p.plat}</td>
-          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-xs">${p.inst}</span></td>
-          <td class="py-3 px-4 text-right font-mono">${fmtINR(p.inv)}</td>
-          <td class="py-3 px-4 text-right font-mono text-sky-300">${fmtINR(p.with)}</td>
-          <td class="py-3 px-4 text-right font-mono text-amber-200">${fmtINR(p.chg)}</td>
-          <td class="py-3 px-4 text-right font-mono ${Number(p.pnl) >= 0 ? "text-emerald-400" : "text-rose-400"}">${Number(p.pnl) >= 0 ? "+" : "-"}${fmtINR(Math.abs(p.pnl))}</td>
-          <td class="py-3 px-4 text-center"><button data-idx="${idx}" class="btnDel text-xs text-rose-400 hover:text-rose-300">Remove</button></td>
+          <td class="py-2.5 px-3 font-medium text-white">${c.cat}</td>
+          <td class="py-2.5 px-3 text-right font-mono">${fmt(c.inv)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-sky-300">${fmt(c.with)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-amber-200">${fmt(c.chg)}</td>
+          <td class="py-2.5 px-3 text-right font-mono ${c.pnl >= 0 ? "text-emerald-400" : "text-rose-400"}">${c.pnl >= 0 ? "+" : "-"}${fmt(Math.abs(c.pnl))}</td>
         </tr>
       `).join("");
 
-      const fInv = filtered.reduce((s, p) => s + Number(p.inv || 0), 0);
-      const fWith = filtered.reduce((s, p) => s + Number(p.with || 0), 0);
-      const fChg = filtered.reduce((s, p) => s + Number(p.chg || 0), 0);
-      const fPnl = filtered.reduce((s, p) => s + Number(p.pnl || 0), 0);
-      document.getElementById("tableFoot").innerHTML = `
+      if (window.Chart) {
+        catChartObj?.destroy();
+        catChartObj = new Chart(document.getElementById("catChart"), {
+          type: "doughnut",
+          data: {
+            labels: cats.map(c => c.cat),
+            datasets: [{ data: cats.map(c => Math.round(c.inv)), backgroundColor: ["#10b981", "#6366f1", "#f59e0b", "#38bdf8", "#f43f5e"], borderWidth: 0 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { color: "#cbd5e1", font: { size: 11 } } } } }
+        });
+      }
+
+      // Platform filters & table
+      const selCat = document.getElementById("filterCat");
+      const curCat = selCat.value || "ALL";
+      const allCats = ["ALL", ...cats.map(c => c.cat)];
+      selCat.innerHTML = allCats.map(c => `<option value="${c}" ${c === curCat ? "selected" : ""}>${c === "ALL" ? "All Categories" : c}</option>`).join("");
+      const q = document.getElementById("searchPlat").value.trim().toLowerCase();
+      const filtered = pList.filter(p => (curCat === "ALL" || (p.cat || p.inst) === curCat) && (!q || p.plat.toLowerCase().includes(q) || p.inst.toLowerCase().includes(q)));
+
+      document.getElementById("platBody").innerHTML = filtered.map(p => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2.5 px-3 text-slate-300 whitespace-nowrap">${p.date || "-"}</td>
+          <td class="py-2.5 px-3 font-medium text-white">${p.plat}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200">${p.cat || p.inst}</span></td>
+          <td class="py-2.5 px-3 text-slate-300">${p.inst}</td>
+          <td class="py-2.5 px-3 text-right font-mono">${fmt(p.inv)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-sky-300">${fmt(p.with)}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-amber-200">${fmt(p.chg)}</td>
+          <td class="py-2.5 px-3 text-right font-mono">${fmt(p.stcg || 0)}</td>
+          <td class="py-2.5 px-3 text-right font-mono">${fmt(p.ltcg || 0)}</td>
+          <td class="py-2.5 px-3 text-right font-mono ${(+p.pnl || 0) >= 0 ? "text-emerald-400" : "text-rose-400"}">${(+p.pnl || 0) >= 0 ? "+" : "-"}${fmt(Math.abs(p.pnl || 0))}</td>
+          <td class="py-2.5 px-3 text-slate-400">${p.status || "-"}</td>
+        </tr>
+      `).join("");
+      document.getElementById("platFoot").innerHTML = `
         <tr>
-          <td colspan="3" class="py-3 px-4 text-slate-300">TOTAL (${filtered.length} rows)</td>
-          <td class="py-3 px-4 text-right font-mono text-white">${fmtINR(fInv)}</td>
-          <td class="py-3 px-4 text-right font-mono text-sky-300">${fmtINR(fWith)}</td>
-          <td class="py-3 px-4 text-right font-mono text-amber-200">${fmtINR(fChg)}</td>
-          <td class="py-3 px-4 text-right font-mono ${fPnl >= 0 ? "text-emerald-400" : "text-rose-400"}">${fPnl >= 0 ? "+" : "-"}${fmtINR(Math.abs(fPnl))}</td>
+          <td colspan="4" class="py-2.5 px-3 text-slate-300">TOTAL (${filtered.length} rows)</td>
+          <td class="py-2.5 px-3 text-right font-mono text-white">${fmt(filtered.reduce((s, p) => s + (+p.inv || 0), 0))}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-sky-300">${fmt(filtered.reduce((s, p) => s + (+p.with || 0), 0))}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-amber-200">${fmt(filtered.reduce((s, p) => s + (+p.chg || 0), 0))}</td>
+          <td class="py-2.5 px-3 text-right font-mono">${fmt(filtered.reduce((s, p) => s + (+p.stcg || 0), 0))}</td>
+          <td class="py-2.5 px-3 text-right font-mono">${fmt(filtered.reduce((s, p) => s + (+p.ltcg || 0), 0))}</td>
+          <td class="py-2.5 px-3 text-right font-mono text-emerald-400">${fmt(filtered.reduce((s, p) => s + (+p.pnl || 0), 0))}</td>
           <td></td>
         </tr>
       `;
 
-      document.querySelectorAll(".btnDel").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const target = filtered[Number(btn.dataset.idx)];
-          const realIdx = state.platforms.indexOf(target);
-          if (realIdx >= 0) { state.platforms.splice(realIdx, 1); saveAndRender(); }
-        });
-      });
+      // Yearly Report
+      const yrs = state.yearly_reports || [];
+      document.getElementById("yearBody").innerHTML = yrs.map(y => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-3 px-4 font-semibold text-white">${y.fy}</td>
+          <td class="py-3 px-4 text-right font-mono">${fmt(y.mf_stcg)}</td>
+          <td class="py-3 px-4 text-right font-mono">${fmt(y.mf_ltcg)}</td>
+          <td class="py-3 px-4 text-right font-mono text-indigo-300 font-semibold">${fmt(y.mf_total_cg)}</td>
+          <td class="py-3 px-4 text-slate-400">${y.note || "-"}</td>
+        </tr>
+      `).join("");
+      document.getElementById("yearFoot").innerHTML = `
+        <tr>
+          <td class="py-3 px-4 text-slate-200">TOTAL (4 Periods)</td>
+          <td class="py-3 px-4 text-right font-mono">${fmt(yrs.reduce((s, y) => s + (+y.mf_stcg || 0), 0))}</td>
+          <td class="py-3 px-4 text-right font-mono">${fmt(yrs.reduce((s, y) => s + (+y.mf_ltcg || 0), 0))}</td>
+          <td class="py-3 px-4 text-right font-mono text-indigo-300">${fmt(yrs.reduce((s, y) => s + (+y.mf_total_cg || 0), 0))}</td>
+          <td></td>
+        </tr>
+      `;
+
+      // Creator Income
+      const cList = state.creator_income || [];
+      document.getElementById("creatorBody").innerHTML = cList.map((x, i) => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2.5 px-4 text-slate-300 whitespace-nowrap">${x.date}</td>
+          <td class="py-2.5 px-4 text-white font-medium">${x.source}</td>
+          <td class="py-2.5 px-4 text-slate-300">${x.channel}</td>
+          <td class="py-2.5 px-4 text-right font-mono">${fmt(x.gross_inr)}</td>
+          <td class="py-2.5 px-4 text-right font-mono text-amber-200">${fmt(x.tds_inr)}</td>
+          <td class="py-2.5 px-4 text-right font-mono text-emerald-300">${fmt(x.net_inr)}</td>
+          <td class="py-2.5 px-4 text-center"><button onclick="delCreator(${i})" class="text-rose-400 hover:text-rose-300">Remove</button></td>
+        </tr>
+      `).join("");
     }
 
-    document.getElementById("filterInst").addEventListener("change", render);
+    window.delCreator = (i) => { state.creator_income.splice(i, 1); save(); };
+    document.getElementById("filterCat").addEventListener("change", render);
     document.getElementById("searchPlat").addEventListener("input", render);
-
-    document.getElementById("addForm").addEventListener("submit", (e) => {
+    document.getElementById("creatorForm").addEventListener("submit", e => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      state.platforms.push({
-        date: fd.get("date"), owner: state.meta.owner || "Vignesh",
-        plat: fd.get("plat").trim(), inst: fd.get("inst").trim(),
-        inv: Number(fd.get("inv") || 0), with: Number(fd.get("with") || 0),
-        chg: 0, pnl: Number(fd.get("pnl") || 0)
-      });
-      e.target.reset(); e.target.elements.date.value = "2026-12-25";
-      saveAndRender();
-    });
-
-    document.getElementById("creatorForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const gross = Number(fd.get("gross_inr") || 0), tds = Number(fd.get("tds_inr") || 0);
-      state.creator_income.push({ date: fd.get("date"), source: fd.get("source").trim(), channel: fd.get("channel").trim(), gross_inr: gross, tds_inr: tds, net_inr: gross - tds });
-      e.target.reset(); e.target.elements.date.value = "2026-12-25"; e.target.elements.channel.value = "Universal Money Mart";
-      saveAndRender();
+      const g = +fd.get("gross_inr") || 0, t = +fd.get("tds_inr") || 0;
+      state.creator_income.push({ date: fd.get("date"), source: fd.get("source"), channel: fd.get("channel"), gross_inr: g, tds_inr: t, net_inr: g - t });
+      e.target.reset();
+      save();
     });
 
     document.getElementById("btnExport").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "wealth-budget.json"; a.click();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "wealth-budget.json";
+      a.click();
     });
-
     const modal = document.getElementById("importModal");
     document.getElementById("btnOpenImport").addEventListener("click", () => {
       document.getElementById("jsonInput").value = JSON.stringify(state, null, 2);
       modal.classList.remove("hidden"); modal.classList.add("flex");
     });
-    const closeModal = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); };
-    document.getElementById("btnCloseImport").addEventListener("click", closeModal);
-    document.getElementById("btnCancelImport").addEventListener("click", closeModal);
+    const closeM = () => { modal.classList.add("hidden"); modal.classList.remove("flex"); };
+    document.getElementById("btnCloseImport").addEventListener("click", closeM);
+    document.getElementById("btnCancelImport").addEventListener("click", closeM);
     document.getElementById("btnApplyImport").addEventListener("click", () => {
       try {
         const parsed = JSON.parse(document.getElementById("jsonInput").value);
         if (!Array.isArray(parsed.platforms)) throw new Error("Missing platforms array");
-        state = { meta: { ...DEFAULT_DATA.meta, ...(parsed.meta || {}), tax_meta: { ...DEFAULT_DATA.meta.tax_meta, ...(parsed.meta?.tax_meta || {}) } }, platforms: parsed.platforms, creator_income: Array.isArray(parsed.creator_income) ? parsed.creator_income : [] };
-        saveAndRender(); closeModal();
+        state = parsed; save(); closeM();
       } catch (err) { alert("Invalid JSON: " + err.message); }
     });
+    document.getElementById("btnReset").addEventListener("click", () => { state = structuredClone(DEFAULT_DATA); save(); });
 
-    document.getElementById("btnReset").addEventListener("click", () => { state = structuredClone(DEFAULT_DATA); saveAndRender(); });
     render();
   </script>
 </body>
