@@ -1,15 +1,24 @@
 {
   "meta": {
-    "owner": "Vignesh",
-    "as_of": "2026-12-25",
+    "owner": "Vignesh Dhayalan",
+    "as_of": "2026-12-29",
     "currency": "INR",
-    "excluded_platforms": ["Groww"],
-    "pending_platforms": ["IIFL (dormant - reactivation pending)"],
+    "excluded_platforms": [
+      "Groww (\u20b90)"
+    ],
+    "settled_platforms": [
+      "IIFL 93875676 (\u20b90 ledger balance - fully settled)"
+    ],
     "tax_meta": {
       "realized_mf_cg_inr": 53608.69,
       "realized_mf_stcg_inr": 5249.65,
       "realized_mf_ltcg_inr": 48359.04,
-      "dividends_inr_25_27": 227.92,
+      "iifl_mf_realized_cg_inr": 550.81,
+      "iifl_equity_realized_pnl_inr": 2076.58,
+      "iifl_equity_stcg_inr": 1572.84,
+      "iifl_equity_ltcg_inr": 503.74,
+      "dividends_total_inr": 3262.71,
+      "youtube_total_credited_inr": 75339.0,
       "indmoney_in_stocks_holdings_inr": 0,
       "indmoney_us_stocks_inr_cg_synced": false
     }
@@ -20,81 +29,228 @@
       "owner": "Vignesh",
       "plat": "MMTC-PAMP",
       "inst": "Digital Gold",
+      "cat": "Gold/Silver",
       "inv": 9100.0,
       "with": 14662.69,
-      "chg": 0,
-      "pnl": 5562.69
+      "chg": 0.0,
+      "pnl": 5562.69,
+      "stcg": 0.0,
+      "ltcg": 0.0,
+      "status": "Closed / Redeemed"
     },
     {
       "date": "2026-10-17",
       "owner": "Vignesh",
       "plat": "MMTC-PAMP",
       "inst": "Digital Silver",
+      "cat": "Gold/Silver",
       "inv": 3600.0,
       "with": 7158.8,
-      "chg": 0,
-      "pnl": 3558.8
+      "chg": 0.0,
+      "pnl": 3558.8,
+      "stcg": 0.0,
+      "ltcg": 0.0,
+      "status": "Closed / Redeemed"
     },
     {
       "date": "2026-05-25",
       "owner": "Vignesh",
       "plat": "Stable Money",
       "inst": "Bonds",
+      "cat": "Bonds",
       "inv": 99310.0,
       "with": 102933.0,
       "chg": 158.76,
-      "pnl": 3623.0
+      "pnl": 3623.0,
+      "stcg": 0.0,
+      "ltcg": 0.0,
+      "status": "Matured / Settled"
     },
     {
       "date": "2025-08-25",
       "owner": "Vignesh",
       "plat": "CoinDCX",
       "inst": "Crypto",
+      "cat": "Crypto",
       "inv": 990.0,
-      "with": 0,
+      "with": 0.0,
       "chg": 5.85,
-      "pnl": -512.54
+      "pnl": -512.54,
+      "stcg": 0.0,
+      "ltcg": 0.0,
+      "status": "Active (Unrealized)"
     },
     {
       "date": "2025-03-31",
       "owner": "Vignesh",
       "plat": "Zerodha",
       "inst": "IN Stocks",
+      "cat": "Stocks",
       "inv": 14600.0,
       "with": 15078.13,
       "chg": 38.96,
-      "pnl": 566.63
+      "pnl": 566.63,
+      "stcg": 0.0,
+      "ltcg": 0.0,
+      "status": "Active / Realized"
     },
     {
       "date": "2026-12-25",
       "owner": "Vignesh",
       "plat": "MAPS (mStock)",
       "inst": "IN Stocks",
+      "cat": "Stocks",
       "inv": 139000.0,
       "with": 72821.0,
       "chg": 1963.03,
-      "pnl": 2255.95
+      "pnl": 2255.95,
+      "stcg": 0.0,
+      "ltcg": 0.0,
+      "status": "Active"
+    },
+    {
+      "date": "2026-12-29",
+      "owner": "Vignesh",
+      "plat": "IIFL (93875676)",
+      "inst": "IN Stocks",
+      "cat": "Stocks",
+      "inv": 67286.49,
+      "with": 69363.13,
+      "chg": 373.15,
+      "pnl": 2076.58,
+      "stcg": 1572.84,
+      "ltcg": 503.74,
+      "status": "Settled (\u20b90 Ledger)"
+    },
+    {
+      "date": "2026-12-29",
+      "owner": "Vignesh",
+      "plat": "IIFL (93875676)",
+      "inst": "Mutual Funds",
+      "cat": "Mutual Funds",
+      "inv": 8999.72,
+      "with": 9550.53,
+      "chg": 0.0,
+      "pnl": 550.81,
+      "stcg": 550.81,
+      "ltcg": 0.0,
+      "status": "Settled (\u20b90 Ledger)"
     },
     {
       "date": "2026-12-25",
       "owner": "Vignesh",
       "plat": "INDmoney",
       "inst": "US Stocks",
+      "cat": "Stocks",
       "inv": 29925.0,
-      "with": 0,
+      "with": 0.0,
       "chg": 135.0,
-      "pnl": 0
+      "pnl": 0.0,
+      "stcg": 0.0,
+      "ltcg": 0.0,
+      "status": "Active (CG Sync Pending)"
     },
     {
       "date": "2026-12-25",
       "owner": "Vignesh",
       "plat": "CAMS/KFintech CAS",
       "inst": "Mutual Funds",
+      "cat": "Mutual Funds",
       "inv": 305994.76,
-      "with": 0,
-      "chg": 0,
-      "pnl": 3944.95
+      "with": 0.0,
+      "chg": 0.0,
+      "pnl": 3944.95,
+      "stcg": 0.0,
+      "ltcg": 0.0,
+      "status": "Active (CAS Summary)"
     }
   ],
-  "creator_income": []
+  "yearly_reports": [
+    {
+      "fy": "FY 2023-24",
+      "mf_stcg": 431.89,
+      "mf_ltcg": 8930.67,
+      "mf_total_cg": 9362.56,
+      "note": "CAMS/KFintech CAS Equity"
+    },
+    {
+      "fy": "FY 2024-25",
+      "mf_stcg": 2977.21,
+      "mf_ltcg": 35256.63,
+      "mf_total_cg": 38233.84,
+      "note": "CAMS/KFintech CAS Equity"
+    },
+    {
+      "fy": "FY 2025-26",
+      "mf_stcg": 1243.79,
+      "mf_ltcg": 0.0,
+      "mf_total_cg": 1243.79,
+      "note": "CAMS/KFintech CAS Non-Equity (Debt/Liquid)"
+    },
+    {
+      "fy": "FY 2026-27 (YTD)",
+      "mf_stcg": 596.76,
+      "mf_ltcg": 4171.74,
+      "mf_total_cg": 4768.5,
+      "note": "CAMS/KFintech CAS Equity (up to 25-Dec-2026)"
+    }
+  ],
+  "creator_income": [
+    {
+      "date": "2025-03-25",
+      "source": "YouTube AdSense",
+      "channel": "Universal Money Mart",
+      "gross_inr": 9247.36,
+      "tds_inr": 151.36,
+      "net_inr": 9096.0
+    },
+    {
+      "date": "2025-08-25",
+      "source": "YouTube AdSense",
+      "channel": "Universal Money Mart",
+      "gross_inr": 9813.27,
+      "tds_inr": 200.27,
+      "net_inr": 9613.0
+    },
+    {
+      "date": "2025-11-25",
+      "source": "YouTube AdSense",
+      "channel": "Universal Money Mart",
+      "gross_inr": 11817.44,
+      "tds_inr": 45.44,
+      "net_inr": 11772.0
+    },
+    {
+      "date": "2026-01-23",
+      "source": "YouTube AdSense",
+      "channel": "Universal Money Mart",
+      "gross_inr": 9440.24,
+      "tds_inr": 45.24,
+      "net_inr": 9395.0
+    },
+    {
+      "date": "2026-04-23",
+      "source": "YouTube AdSense",
+      "channel": "Universal Money Mart",
+      "gross_inr": 11226.18,
+      "tds_inr": 45.18,
+      "net_inr": 11181.0
+    },
+    {
+      "date": "2026-07-23",
+      "source": "YouTube AdSense",
+      "channel": "Universal Money Mart",
+      "gross_inr": 11829.52,
+      "tds_inr": 44.52,
+      "net_inr": 11785.0
+    },
+    {
+      "date": "2026-10-23",
+      "source": "YouTube AdSense",
+      "channel": "Universal Money Mart",
+      "gross_inr": 12718.8,
+      "tds_inr": 221.8,
+      "net_inr": 12497.0
+    }
+  ]
 }
