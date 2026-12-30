@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>NISM Series V-A Mock Test (12 Chapters) | Universal Money Mart</title>
+  <title>NISM Series V-A Mock Test (120 Questions) | Universal Money Mart</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
@@ -23,7 +23,6 @@
     button{font-family:var(--fb);cursor:pointer;border:none;background:none;color:inherit}
     .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
 
-    /* Header */
     .hdr{position:sticky;top:0;z-index:300;background:rgba(7,12,24,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
     .hdr-in{max-width:1180px;margin:0 auto;padding:0 18px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px}
     .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15.5px}
@@ -35,7 +34,6 @@
     .wa-pill{background:var(--wa);color:#05140c;font-size:12.5px;font-weight:800;padding:8px 15px;border-radius:999px;white-space:nowrap}
     @media(max-width:820px){.nav{display:none}}
 
-    /* Hero + Tabs */
     .hero{padding:28px 0 20px;border-bottom:1px solid var(--line)}
     .eyebrow{font-family:var(--fm);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--gold2);font-weight:700}
     h1{font-family:var(--fh);font-size:clamp(2.1rem,4.4vw,3.3rem);font-weight:400;line-height:1.05;margin:6px 0 8px}
@@ -48,7 +46,6 @@
     .tab strong{font-size:13.5px;font-weight:800}
     .tab.active{border-color:var(--gold2);background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(245,166,35,.15))}
 
-    /* Workspace */
     .main{padding:24px 0 54px}
     .pane{display:none}.pane.active{display:block}
     .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;backdrop-filter:blur(12px)}
@@ -60,7 +57,6 @@
     .ch-btn{padding:13px;border-radius:13px;background:var(--card2);border:1px solid var(--line);text-align:left;transition:.18s}
     .ch-btn:hover,.ch-btn.sel{border-color:var(--em2);box-shadow:0 0 0 1px rgba(52,211,153,.35)}
 
-    /* Single-View Exam Stage */
     .top-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
     .timer{font-family:var(--fm);font-size:14px;font-weight:700;padding:7px 13px;border-radius:10px;background:rgba(16,185,129,.15);color:var(--em2);border:1px solid rgba(16,185,129,.35)}
     .timer.warn{background:rgba(245,166,35,.16);color:var(--gold2);border-color:rgba(245,166,35,.4)}
@@ -91,7 +87,6 @@
     .pal button.cur{border-color:var(--gold2);background:rgba(245,166,35,.22);color:var(--gold2)}
     .pal button.ans{border-color:var(--em2);background:rgba(16,185,129,.18);color:var(--em2)}
 
-    /* Footer */
     footer{background:#040710;border-top:1px solid var(--line);padding:34px 0 26px;color:var(--muted);font-size:13px}
     .ft-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
     .ft-links{display:flex;gap:16px;flex-wrap:wrap}
@@ -117,9 +112,9 @@
 
   <section class="hero">
     <div class="wrap">
-      <div class="eyebrow">ARN-288927 · 12 Chapters · English + Tanglish Explanations</div>
+      <div class="eyebrow">ARN-288927 · 12 Chapters (120 Qs) · English + Tanglish Explanations</div>
       <h1>NISM Series V-A <em>Mock Test</em></h1>
-      <p class="sub">Single-stage mock workspace with Full Mock, Quick Sprint, and dedicated 12-Chapter tabs. Select an option to see instant English and Tanglish explanations.</p>
+      <p class="sub">Single-stage mock workspace with Full Mock (100 Qs), Quick Sprint (25 Qs), and 12-Chapter tabs (10 Qs each). Select an option for instant English and Tanglish explanations.</p>
       <div class="tabs">
         <button type="button" class="tab active" data-pane="pane-home" onclick="switchPane('pane-home',this)"><small>Mode 01</small><strong>Mock Overview</strong></button>
         <button type="button" class="tab" data-pane="pane-chapters" onclick="switchPane('pane-chapters',this)"><small>Mode 02</small><strong>12 Chapters</strong></button>
@@ -131,13 +126,12 @@
 
   <main class="main">
     <div class="wrap">
-      <!-- Mode 01: Overview -->
       <section id="pane-home" class="pane active">
         <div class="grid-3">
           <div class="card">
             <div class="eyebrow">Full Simulation</div>
             <h2 style="font-family:var(--fh);font-size:28px;font-weight:400;margin:6px 0;">100-Q Mock Exam</h2>
-            <p style="color:var(--ink2);font-size:13.5px;margin-bottom:14px;">120-minute timed test with live question palette, 50% pass benchmark, and instant explanations.</p>
+            <p style="color:var(--ink2);font-size:13.5px;margin-bottom:14px;">120-minute timed test sampled from all 120 questions across 12 chapters.</p>
             <button type="button" class="btn btn-p" onclick="startSession('full')">Start Full Mock →</button>
           </div>
           <div class="card">
@@ -148,20 +142,19 @@
           </div>
           <div class="card">
             <div class="eyebrow">Syllabus Tab</div>
-            <h2 style="font-family:var(--fh);font-size:28px;font-weight:400;margin:6px 0;">12 Chapters Practice</h2>
-            <p style="color:var(--ink2);font-size:13.5px;margin-bottom:14px;">Practice one NISM chapter at a time across taxation, SEBI rules, ratios, and compliance.</p>
+            <h2 style="font-family:var(--fh);font-size:28px;font-weight:400;margin:6px 0;">12 Chapters (10Q Each)</h2>
+            <p style="color:var(--ink2);font-size:13.5px;margin-bottom:14px;">Practice all 10 questions in any single NISM syllabus chapter.</p>
             <button type="button" class="btn" onclick="openChapterTab()">Open 12 Chapters →</button>
           </div>
         </div>
       </section>
 
-      <!-- Mode 02: 12 Chapters -->
       <section id="pane-chapters" class="pane">
         <div class="card">
           <div class="top-bar">
             <div>
               <div class="eyebrow">Syllabus Selector</div>
-              <h2 style="font-family:var(--fh);font-size:30px;font-weight:400;">12 Chapters Practice</h2>
+              <h2 style="font-family:var(--fh);font-size:30px;font-weight:400;">12 Chapters Practice (10 Qs Each)</h2>
             </div>
             <button type="button" class="btn btn-p" id="launchChapterBtn" onclick="startChapterSession()" disabled>Start Selected Chapter →</button>
           </div>
@@ -169,7 +162,6 @@
         </div>
       </section>
 
-      <!-- Mode 03: Single-View Active Test -->
       <section id="pane-exam" class="pane">
         <div class="card">
           <div class="top-bar">
@@ -209,7 +201,6 @@
         </div>
       </section>
 
-      <!-- Mode 04: Score & Review -->
       <section id="pane-review" class="pane">
         <div class="card" id="summaryHost" style="margin-bottom:14px;">
           <div class="eyebrow">Attempt Summary</div>
@@ -258,21 +249,163 @@
       { id: "C12", name: "Updates & Operations", focus: "Digital execution, hygiene" }
     ];
 
-    const BANK = [
-      { id: 1, ch: "C01", q: "Which risk CANNOT be eliminated by diversifying across multiple stocks?", opts: ["Company-specific risk", "Systematic / market risk", "Sector concentration risk", "Single-stock liquidity risk"], ans: 1, en: "Systematic (market) risk affects the entire market and cannot be removed by diversification.", ta: "Full market-ai affect panra systematic risk-ah diversification-ala remove panna mudiyadhu." },
-      { id: 2, ch: "C02", q: "What is the primary role of an Asset Management Company (AMC)?", opts: ["Audit scheme books", "Manage scheme portfolios under trustee oversight", "Issue ARN cards", "Collect income tax"], ans: 1, en: "The AMC manages scheme investments according to the SID and trustee oversight.", ta: "Trustee supervision-la scheme portfolio-ah manage panradhu thaan AMC-oda main work." },
-      { id: 3, ch: "C03", q: "Which documents together form the core offer document set of a mutual fund?", opts: ["CAS & Fact sheet", "SID & SAI (summarized in KIM)", "Tax receipt & PAN", "KYC form & cheque"], ans: 1, en: "SID and SAI form the offer document; KIM summarizes key features for investors.", ta: "SID + SAI serndhadhu thaan offer document; short summary KIM-la irukkum." },
-      { id: 4, ch: "C04", q: "Why are rolling returns often preferred over a single point-to-point return?", opts: ["They hide volatility", "They measure consistency across multiple entry/exit windows", "They remove expense ratio", "They guarantee future NAV"], ans: 1, en: "Rolling returns reduce start/end-date bias and highlight consistency.", ta: "Single date return-ah vida, pala periods-la rolling returns paatha fund consistency theriyum." },
-      { id: 5, ch: "C05", q: "For equity mutual funds (12+ months holding), LTCG applies on annual gains exceeding:", opts: ["₹50,000", "₹1,00,000", "₹1,25,000", "No exemption limit"], ans: 2, en: "Equity LTCG (12.5%) applies on gains exceeding ₹1.25 lakh per financial year (verify current Finance Act rules).", ta: "Equity MF LTCG-la ₹1.25 lakh-ku mela irukkura gains-ku thaan tax (latest Finance Act check pannikko)." },
-      { id: 6, ch: "C05", q: "Short-term capital gains on equity mutual funds held under 12 months are taxed at:", opts: ["10%", "15%", "20%", "30%"], ans: 2, en: "Equity STCG (<12 months) is taxed at 20% under current provisions.", ta: "12 months-ku kulla sell panra equity MF gains-ku STCG rate 20%." },
-      { id: 7, ch: "C06", q: "How is each transfer in a Systematic Transfer Plan (STP) treated for tax/exit load?", opts: ["Tax-free internal move", "Redemption from source + purchase in target scheme", "Only taxed at retirement", "Exempt from exit load"], ans: 1, en: "Each STP leg redeems units from the source scheme and buys units in the target scheme.", ta: "STP-la ovvoru transfer-um source fund-la redemption + target fund-la new purchase." },
-      { id: 8, ch: "C07", q: "When a goal is only 1–2 years away, which action best protects accumulated wealth?", opts: ["Shift 100% to small-cap", "Gradually de-risk into debt/liquid funds", "Add margin trading", "Ignore asset allocation"], ans: 1, en: "Gradually moving near-term goals to debt/liquid reduces drawdown risk.", ta: "Goal 1–2 years-la varudhunaa, market dip-la corpus safe-aa irukka debt/liquid-ku shift panradhu best." },
-      { id: 9, ch: "C08", q: "Which portal is SEBI's official complaint redress system for investors?", opts: ["AMFI ARN", "SCORES", "DigiLocker", "e-Filing"], ans: 1, en: "SCORES is SEBI's centralized grievance redressal platform.", ta: "SEBI-registered entities mela complaint track panna SCORES portal use aagum." },
-      { id: 10, ch: "C09", q: "What does SEBI's Risk-o-Meter communicate to investors?", opts: ["Guaranteed return slab", "Scheme-level risk category from low to very high", "Brokerage commission rate", "Tax audit date"], ans: 1, en: "Risk-o-Meter visually indicates the risk tier of a scheme based on its portfolio.", ta: "Portfolio risk level-ah low to very high nu visually kaatradhu thaan Risk-o-Meter." },
-      { id: 11, ch: "C10", q: "What is the standard validity period of an AMFI ARN registration before renewal?", opts: ["1 year", "2 years", "3 years", "5 years"], ans: 2, en: "ARN registration is valid for 3 years subject to renewal and compliance.", ta: "ARN validity 3 years; time-ku renewal & compliance mudichaa thaan continue aagum." },
-      { id: 12, ch: "C11", q: "Which statement aligns with AMFI/SEBI distributor code of conduct?", opts: ["Promise assured NAV growth", "Disclose scheme risks & match suitability", "Hide regular vs direct differences", "Encourage panic switching"], ans: 1, en: "Distributors must present balanced risk disclosures and suitable schemes.", ta: "Risk-ah clear-aa solli, client goal-ku suit aagura scheme recommend panradhu thaan code of conduct." },
-      { id: 13, ch: "C12", q: "Under SEBI base TER rules, what is the cap for equity schemes on the first ₹500 crore AUM?", opts: ["1.75%", "2.00%", "2.25%", "2.50%"], ans: 2, en: "Base TER cap for equity schemes starts at 2.25% on the first ₹500 crore AUM.", ta: "Equity MF-ku first ₹500 crore AUM varaikkum SEBI base TER cap 2.25%." }
-    ];
+    const RAW_BY_CH = {
+      C01: [
+        ["Which risk CANNOT be eliminated by diversifying across multiple stocks?", ["Company-specific risk", "Systematic / market risk", "Sector concentration risk", "Single-stock liquidity risk"], 1, "Systematic risk affects the whole market and cannot be diversified away.", "Full market-ai affect panra systematic risk-ah diversification-ala remove panna mudiyadhu."],
+        ["What is the main purpose of an emergency fund before starting equity SIPs?", ["Maximize tax deduction", "Cover 3–6 months of core expenses", "Replace health insurance", "Beat Nifty 50 every year"], 1, "Emergency reserves prevent forced redemption during market dips.", "Market down aagumbodhu loss-la redeem pannaama irukka 3–6 months expense reserve venum."],
+        ["What does real return measure compared to nominal return?", ["Brokerage fees", "Inflation-adjusted purchasing power", "Exit load slab", "Stamp duty"], 1, "Real return accounts for inflation erosion on nominal gains.", "Inflation-ah adjust pannina real return thaan unmaiyaana purchasing power growth."],
+        ["Holding only one sector fund exposes an investor mainly to:", ["Zero market risk", "Concentration risk", "Fixed deposit lock-in", "Tax-free compounding"], 1, "Narrow exposure increases drawdown sensitivity if that sector lags.", "Oru sector-la mattum irundhaa antha sector down aanaa concentration risk perusa irukkum."],
+        ["Which asset class typically offers inflation protection over long horizons?", ["Idle cash", "Equity & gold (as diversifiers)", "Zero-coupon short bills", "Current account balance"], 1, "Equities and gold help preserve purchasing power over long periods.", "Long term-la inflation-ah beat panna equity + gold diversifier-aa help pannum."],
+        ["Liquidity in an investment refers to:", ["Guaranteed 15% return", "Ease of converting to cash near fair value", "Mandatory 5-year lock-in", "SEBI ARN renewal"], 1, "Liquidity reflects speed and cost of exit without distress pricing.", "Low cost & fast-aa cash-aa convert panna mudiyura capacity thaan liquidity."],
+        ["Sequence-of-returns risk matters most when an investor is:", ["Starting SIP at age 22", "Near retirement or starting SWP", "Holding cash in vault", "Filing Nil GST"], 1, "Early drawdowns during retirement can deplete a portfolio faster.", "SWP/retirement start panra time-la market crash vandhaa sequence risk perusa irukkum."],
+        ["Which statement about risk appetite vs risk tolerance is accurate?", ["They are identical", "Capacity is financial; tolerance is behavioral", "Only age decides both", "Debt has no risk"], 1, "Financial capacity and emotional comfort both shape suitability.", "Financial capacity-um emotional comfort-um rendume serndhu thaan right risk level."],
+        ["Debt instruments are primarily exposed to:", ["Interest-rate & credit risk", "Zero volatility", "Unlimited upside", "Equity dilution"], 0, "Yield shifts and issuer credit quality drive bond/debt prices.", "Debt-la interest rate changes & issuer credit quality thaan main risks."],
+        ["Why should investors avoid chasing last year's top-performing category blindly?", ["Mean reversion & cycle shifts", "SEBI bans top funds", "NAV resets to zero", "Tax disappears"], 0, "Leadership rotates across market cycles; suitability comes first.", "Market cycles maari kitte irukkum; past topper-ah mattum paathu jump pannaadhe."]
+      ],
+      C02: [
+        ["What is the primary role of an Asset Management Company (AMC)?", ["Audit scheme books", "Manage portfolios under trustee oversight", "Issue ARN cards", "Collect income tax"], 1, "AMCs invest pooled funds according to SID and trustee supervision.", "Trustee supervision-la scheme portfolio-ah manage panradhu thaan AMC-oda main work."],
+        ["Under SEBI base TER rules, equity schemes on the first ₹500 crore AUM are capped at:", ["1.75%", "2.00%", "2.25%", "2.50%"], 2, "SEBI base TER for equity schemes starts at 2.25% on the first ₹500 crore AUM.", "Equity MF-ku first ₹500 crore AUM varaikkum SEBI base TER cap 2.25%."],
+        ["How does an Index Fund primarily manage its portfolio?", ["Active stock-picking", "Passively tracking its benchmark index", "100% sovereign T-bills", "Quarterly cash calls"], 1, "Index funds replicate benchmark weights with lower cost.", "Benchmark index weights-ah passive-aa follow panradhu thaan index fund."],
+        ["In the Growth option of a mutual fund scheme:", ["Dividends are paid monthly", "Profits stay invested and reflect in NAV", "NAV is fixed at ₹10", "Exit load is zero always"], 1, "Retained earnings compound within the scheme NAV.", "Growth option-la payout varaadhu; profit NAV-la compound aagum."],
+        ["Close-ended mutual fund units are primarily subscribed during:", ["Any business day", "NFO window", "Daily cut-off", "AGM record date"], 1, "Close-ended schemes open for fresh units mainly during NFO.", "Close-ended funds-ku main entry NFO period-la dhaan."],
+        ["Exchange-Traded Funds (ETFs) trade on exchanges using:", ["End-of-day NAV only", "Real-time market prices near iNAV", "Paper folios only", "Fixed RBI repo rate"], 1, "ETFs trade intraday on stock exchanges around indicative NAV.", "Exchange-la live market price-la ETF buy/sell pannalam."],
+        ["Fund of Funds (FoF) primarily invests in:", ["Direct corporate FDs", "Units of other mutual fund schemes", "Physical real estate", "Currency futures"], 1, "FoFs allocate across underlying mutual fund schemes.", "Vera mutual fund schemes-oda units-la invest panradhu thaan FoF."],
+        ["Arbitrage funds derive returns mainly from:", ["Price gaps between cash & derivatives", "Small-cap IPO flips", "Unrated NCDs", "Gold mining"], 0, "Arbitrage funds capture cash-futures spreads with low equity volatility.", "Cash & futures price spread-ah capture panni low-volatility return tharum."],
+        ["Which scheme type has a statutory 3-year lock-in with Section 80C eligibility?", ["Liquid Fund", "ELSS (Tax Saver)", "Overnight Fund", "Arbitrage Fund"], 1, "ELSS carries a 3-year lock-in under eligible tax provisions.", "3-year lock-in irukkura tax-saver scheme ELSS."],
+        ["IDCW (Income Distribution cum Capital Withdrawal) payouts:", ["Are guaranteed profits", "Reduce NAV by distributed amount", "Never affect taxability", "Replace redemption"], 1, "Distributions come from distributable surplus and lower NAV ex-date.", "IDCW payout kuduthaa ex-date-la NAV antha amount kura yum."]
+      ],
+      C03: [
+        ["Which documents together form the core offer document set of a mutual fund?", ["CAS & factsheet", "SID & SAI (summarized in KIM)", "Tax receipt & PAN", "Mandate & cheque"], 1, "SID and SAI form the offer document; KIM gives a concise summary.", "SID + SAI serndhadhu offer document; short summary KIM-la irukkum."],
+        ["Who maintains the ARN registry for mutual fund distributors?", ["RBI", "AMFI", "SEBI SCORES", "IRDAI"], 1, "AMFI administers ARN registration under SEBI rules.", "ARN registration & tracking AMFI under-la nadakkum."],
+        ["Who holds a mutual fund's securities in safe custody?", ["AMC", "Custodian", "Distributor", "RTA"], 1, "The Custodian safeguards scheme securities separately from the AMC.", "Scheme securities-ah safe-aa custody panradhu Custodian."],
+        ["What is the standard validity cycle of an AMFI ARN registration?", ["1 year", "2 years", "3 years", "5 years"], 2, "ARN registration is valid for 3 years subject to renewal.", "ARN validity 3 years; time-ku renewal pannanum."],
+        ["SEBI (Mutual Funds) Regulations were originally notified in:", ["1992", "1993", "1996", "2004"], 2, "SEBI (Mutual Funds) Regulations, 1996 govern MF operations.", "SEBI MF Regulations 1996-la notify pannappattadhu."],
+        ["Minimum investors required in a scheme (general SEBI rule) is:", ["5", "10", "20", "100"], 2, "Schemes must maintain minimum investor/concentration norms per SEBI.", "SEBI norms padi scheme-la minimum 20 investors count venum."],
+        ["Trustees in a mutual fund structure act primarily to:", ["Execute brokerage trades", "Protect unit-holder interests & oversee AMC", "Set income tax rates", "Publish daily Sensex"], 1, "Trustees provide fiduciary oversight over AMC compliance.", "Unit holders interest-ah protect panni AMC-ah oversee panradhu Trustees."],
+        ["A Direct Plan differs from a Regular Plan primarily because it:", ["Has a different fund manager", "Excludes distributor trail commission in TER", "Has no market risk", "Cannot use SIP"], 1, "Direct plans omit distributor commission from the expense ratio.", "Direct plan-la distributor commission irukkaadhu, so TER low-aa irukkum."],
+        ["NFO subscription window for an open-ended scheme can stay open up to:", ["7 days", "15 days", "45 days", "90 days"], 1, "Open-ended NFOs have a maximum subscription window of 15 days.", "Open-ended NFO max 15 days varaikkum open-la irukkum."],
+        ["Why must distributors check SEBI/AMFI circulars regularly?", ["To change PAN numbers", "Rules, classifications & disclosures update periodically", "To skip KYC", "To avoid CAS"], 1, "Regulatory updates affect labeling, commissions, and reporting.", "SEBI/AMFI circulars regularly update aagum; compliance-ku check pannanum."]
+      ],
+      C04: [
+        ["Why are rolling returns often preferred over point-to-point returns?", ["They hide crashes", "They test consistency across multiple windows", "They remove TER", "They guarantee NAV"], 1, "Rolling returns reduce start/end-date bias.", "Single date return-ah vida, pala periods-la rolling returns consistency kaattum."],
+        ["Sharpe Ratio measures:", ["Gross AUM", "Risk-adjusted return per unit of total volatility", "Dividend yield", "Exit load"], 1, "Sharpe compares excess return over risk-free rate to standard deviation.", "Edutha total risk-ku ethana extra return vandhirukku nu kaatradhu Sharpe Ratio."],
+        ["A Beta greater than 1 generally indicates:", ["Lower swings than index", "Higher sensitivity to benchmark swings", "Zero credit risk", "Guaranteed alpha"], 1, "Beta > 1 implies larger expected moves relative to the benchmark.", "Beta 1-ku mela irundhaa benchmark-ah vida konjam speed-aa move aagum."],
+        ["Maximum Drawdown measures:", ["Average annual return", "Largest peak-to-trough fall before recovery", "Expense ratio", "SIP step-up"], 1, "Drawdown captures worst historical peak-to-trough decline.", "High-la irundhu low varaikkum vizhundha max fall dhaan drawdown."],
+        ["Jensen's Alpha evaluates:", ["Fund return vs benchmark adjusted for beta", "Stamp duty paid", "Folio count", "TDS deducted"], 0, "Positive alpha indicates outperformance beyond beta-adjusted expectation.", "Beta risk-ku apram benchmark-ah beat panra extra return thaan alpha."],
+        ["Standard Deviation in a fund factsheet represents:", ["Tax slab", "Dispersion / volatility of returns", "Minimum SIP", "Lock-in years"], 1, "Higher standard deviation indicates wider return fluctuations.", "Return fluctuation / volatility-ah measure panradhu standard deviation."],
+        ["Tracking Error is most relevant for evaluating:", ["Liquid funds", "Index funds & ETFs", "ELSS lock-in", "NFO brochures"], 1, "Tracking error measures how closely a passive fund follows its index.", "Index/ETF benchmark-oda deviation-ah measure panradhu tracking error."],
+        ["Which metric best suits irregular SIP cash flows?", ["Simple average", "XIRR", "Face value", "P/E ratio"], 1, "XIRR accounts for exact dates and amounts of multiple inflows/outflows.", "Multiple dates/amounts SIP-ku exact return calculate panna XIRR best."],
+        ["CAGR is appropriate for comparing:", ["Lumpsum growth over multi-year periods", "Daily intraday trades", "Unpaid GST", "Bank IFSC"], 0, "CAGR smooths multi-year lumpsum compounding into an annual rate.", "Multi-year lumpsum growth-ah annual rate-aa kaatta CAGR use pannuvom."],
+        ["Comparing a small-cap fund strictly against a Nifty 50 TRI is:", ["Ideal for all checks", "Misaligned vs a dedicated small-cap benchmark", "Required by law", "Impossible"], 1, "Benchmarking should match the scheme's investable universe.", "Small-cap-ah small-cap benchmark-oda compare panradhu thaan fair."]
+      ],
+      C05: [
+        ["For equity mutual funds (12+ months), LTCG applies on gains above:", ["₹50,000", "₹1,00,000", "₹1,25,000", "No limit"], 2, "Equity LTCG (12.5%) applies above ₹1.25 lakh/year (verify latest Finance Act).", "Equity MF LTCG-la ₹1.25 lakh-ku mela irukkura gains-ku thaan tax."],
+        ["Equity mutual fund STCG (<12 months) is taxed at:", ["10%", "15%", "20%", "30%"], 2, "Equity STCG (<12 months) is taxed at 20% under current provisions.", "12 months-ku kulla sell panra equity MF gains-ku STCG rate 20%."],
+        ["TDS on MF IDCW payouts (where applicable) triggers above:", ["₹2,500", "₹5,000", "₹10,000", "₹25,000"], 1, "Threshold is ₹5,000 per financial year per AMC (subject to rules).", "AMC-ku ₹5,000 limit cross aanaa IDCW TDS rules apply aagum."],
+        ["Switching from Regular to Direct within the same scheme is:", ["Tax-free transfer", "Redemption + fresh purchase", "Bonus issue", "Nomination update"], 1, "Plan switches trigger redemption and fresh purchase consequences.", "Regular to Direct switch-um redemption + new purchase dhaan."],
+        ["Which FIFO rule applies to mutual fund redemptions for CG?", ["LIFO", "FIFO (First-In, First-Out)", "Highest-cost first", "Random units"], 1, "Units are generally matched on a FIFO basis for capital gains.", "CG calculation-ku FIFO (munnaadi vaangina units munnaadi) follow aagum."],
+        ["Short-term capital loss can be set off against:", ["Only STCG", "Both STCG and LTCG", "Salary income", "GST liability"], 1, "STCL can offset both STCG and LTCG under tax set-off rules.", "STCL-ah STCG and LTCG rendukkum set-off pannalam."],
+        ["Long-term capital loss can generally be set off against:", ["Salary", "Only LTCG", "Bank interest", "IDCW only"], 1, "LTCL is restricted to LTCG offset (carry-forward rules apply).", "LTCL-ah LTCG-ku mattum dhaan set-off panna mudiyum."],
+        ["Debt mutual fund gains (post-amendment rules) are largely taxed:", ["At 10% flat", "As per investor slab / applicable rules", "With indexation", "Zero tax always"], 1, "Check scheme classification & applicable Finance Act slab rules.", "Debt MF taxability scheme category & latest slab rules-ah poruthu varum."],
+        ["Does an investor need to track overseas/US stock CG separately for ITR?", ["No", "Yes, with FX conversion & Schedule FA/CG", "Only if >₹100", "Only in GST"], 1, "Foreign assets and gains require proper INR conversion and disclosure.", "US stocks/foreign assets-ku INR conversion & proper ITR disclosure venum."],
+        ["MFD commission invoices under GST are typically:", ["Exempt always", "B2B taxable supply (check threshold/QRMP)", "Non-GST like dividends", "TCS only"], 1, "Registered distributors track B2B AMC invoices and ITC separately from personal CG.", "MFD commission GST invoices-ah personal CG-oda mix pannaama separate-aa track pannanum."]
+      ],
+      C06: [
+        ["How is each leg of a Systematic Transfer Plan (STP) treated?", ["Tax-free internal move", "Redemption + purchase", "Only retirement tax", "No exit load ever"], 1, "STP redeems from source and purchases in target scheme.", "STP-la ovvoru transfer-um source redemption + target purchase."],
+        ["What does EUIN identify on a mutual fund application?", ["Bank IFSC", "Employee/advisor handling the order", "ISIN code", "Tax slab"], 1, "EUIN identifies the individual employee or distributor representative.", "Order-ah handle panra person-oda code thaan EUIN."],
+        ["Standard cut-off time for equity MF same-day NAV (subject to funds) is:", ["1:30 PM", "3:00 PM", "5:00 PM", "11:59 PM"], 1, "Equity funds use 3:00 PM cut-off; liquid/overnight funds differ.", "Equity MF-ku 3:00 PM cut-off (funds realization mukkiyam)."],
+        ["Which mechanism staggers lumpsum from liquid to equity?", ["SWP", "STP", "KYC", "NFO"], 1, "STP transfers fixed tranches periodically between funds.", "Liquid-la irundhu equity-ku gradual-aa move panna STP use aagum."],
+        ["SWP (Systematic Withdrawal Plan) is mainly used for:", ["Higher IPO allotment", "Periodic cash flows from corpus", "Skipping PAN", "Zeroing TER"], 1, "SWP provides structured periodic redemptions.", "Corpus-la irundhu regular monthly cash flow-ku SWP help pannum."],
+        ["CKYC (Central KYC) primarily aims to:", ["Eliminate PAN", "Reuse verified KYC across institutions", "Guarantee returns", "Replace bank mandates"], 1, "Centralized KYC reduces repeated documentation across entities.", "Verified KYC-ah multiple financial institutions-la reuse panna CKYC."],
+        ["SIP step-up / top-up helps investors by:", ["Lowering NAV", "Scaling contributions with income growth", "Removing exit load", "Avoiding ITR"], 1, "Step-up SIP raises investing discipline as earnings rise.", "Income koodumbodhu SIP-ah step-up panradhu wealth growth-ku best."],
+        ["e-Mandate / NACH registration enables:", ["Automated SIP debits", "Direct equity margin", "Free ARN renewal", "GST filing"], 0, "Bank mandates authorize recurring SIP collections.", "Recurring SIP auto-debit-ku e-Mandate / NACH venum."],
+        ["A minor's mutual fund folio requires:", ["Minor's sole signature", "Guardian details & compliance docs", "No bank link", "ARN number"], 1, "Guardian operates the minor folio until majority.", "Minor folio-ku guardian details & proper compliance venum."],
+        ["Before submitting a redemption request, check:", ["Exit load & holding period", "Only gold rate", "GST ARN", "UPI PIN"], 0, "Exit load and tax buckets depend on holding duration.", "Redeem panra munnaadi exit load & holding period check pannikko."]
+      ],
+      C07: [
+        ["When a goal is 1–2 years away, best risk move is:", ["100% small-cap", "Gradually de-risk to debt/liquid", "Add leverage", "Ignore allocation"], 1, "De-risking protects near-term goals from equity swings.", "Goal 1–2 years-la varudhunaa, dip-la safe-aa irukka debt/liquid-ku shift pannu."],
+        ["Portfolio rebalancing is primarily done to:", ["Chase last topper", "Restore target asset allocation", "Skip KYC", "Raise exit load"], 1, "Rebalancing controls drift after market moves.", "Drift aana piragu target asset allocation-ku thirumba kondu varradhu rebalancing."],
+        ["Which bucket fits a 3-month emergency buffer?", ["Small-cap fund", "Liquid / overnight fund", "ELSS", "Sectoral equity"], 1, "Short buffers need low volatility and instant liquidity.", "Short-term emergency money-ku liquid/overnight thaan safe."],
+        ["Goal-based planning starts by defining:", ["Only past CAGR", "Amount, timeline & risk capacity", "Brokerage offers", "Social media tips"], 1, "Clear horizons and cash needs anchor asset mix.", "Goal amount, timeline & risk capacity clear-aa irundhaa plan strong-aa irukkum."],
+        ["Rupee cost averaging in SIP works best when:", ["Investor stops in dips", "SIP continues across cycles", "Switching weekly", "Ignoring emergency fund"], 1, "Consistency across up and down markets averages unit cost.", "Up & down cycles-la SIP stop pannaama continue panradhu thaan advantage."],
+        ["Asset allocation drives the majority of:", ["Portfolio risk & return profile", "GST HSN codes", "ARN validity", "Stamp duty"], 0, "Broad mix across equity, debt, and gold shapes outcomes.", "Equity/debt/gold mix thaan portfolio-oda main risk & return driver."],
+        ["Overlapping 8–10 similar funds usually:", ["Guarantees alpha", "Clutters tracking without real diversification", "Eliminates equity risk", "Reduces tax"], 1, "Too many similar schemes create index-like overlap.", "Ore category-la romba funds vachukkuradhu overlap mattum dhaan kootum."],
+        ["Dynamic asset allocation / BAF funds adjust:", ["Equity-debt mix per valuation/rules", "Only PAN numbers", "Bank holidays", "Exit load laws"], 0, "Hybrid models modulate equity exposure based on framework rules.", "Valuation/rules padi equity-debt mix adjust panradhu BAF/dynamic funds."],
+        ["Insurance and investment should generally be:", ["Bundled blindly", "Separated based on protection & goal needs", "Ignored for SIPs", "Replaced by crypto"], 1, "Term cover handles protection; MF/other assets handle goals.", "Protection-ku insurance, wealth goal-ku investments — separate-aa plan pannu."],
+        ["Reviewing a portfolio once or twice a year helps:", ["Day-trade NAV", "Check goal progress, overlap & hygiene", "Avoid taxes illegally", "Reset CAGR"], 1, "Periodic reviews keep plans aligned without over-trading.", "Year-ku 1–2 times review panni overlap & goal alignment check pannikko."]
+      ],
+      C08: [
+        ["Consolidated Account Statement (CAS) shows:", ["One AMC only", "Holdings across AMCs under a PAN", "GST challans", "Broker bills"], 1, "CAS consolidates mutual fund holdings linked to a PAN.", "Single PAN-la irukkura MF holdings-ah ore statement-la paakka CAS."],
+        ["Who processes folios & statements on behalf of AMCs?", ["RTAs (CAMS / KFintech)", "Exchanges only", "Auditors", "Custodians only"], 0, "RTAs maintain investor records and transaction servicing.", "Folio & servicing-ku CAMS, KFintech maadhiri RTAs irukku."],
+        ["Which portal is SEBI's official grievance redress system?", ["AMFI ARN", "SCORES", "DigiLocker", "e-Filing"], 1, "SCORES tracks investor complaints against regulated entities.", "SEBI-registered entities mela complaint track panna SCORES."],
+        ["Updating nomination & bank details helps ensure:", ["Higher NAV", "Smooth transmission & payouts", "Lower TER", "Zero tax"], 1, "Accurate records prevent claim delays and payout failures.", "Nomination & bank update irundhaa transmission/payout smooth-aa irukkum."],
+        ["Transmission of units occurs upon:", ["SIP pause", "Death of a unitholder", "NAV rise", "Dividend credit"], 1, "Transmission transfers ownership to nominee/legal heir.", "Unitholder demise appo nominee/heir-ku transfer aaguradhu transmission."],
+        ["Account statement discrepancies should be reported to:", ["RTA / AMC promptly", "Random forums", "Ignore forever", "Local police only"], 0, "Prompt reconciliation resolves folio or bank mismatches.", "Statement mismatch irundhaa immediate-aa RTA/AMC-kitta verify pannu."],
+        ["KRA / KYC status checks prevent:", ["Market rallies", "Transaction rejections on folios", "Dividend declaration", "CAGR calculation"], 1, "Active KYC validation keeps purchases and redemptions moving.", "KYC status valid-aa irundhaa transactions block aagaadhu."],
+        ["Statement of Account (SoA) vs Demat holding:", ["SoA requires broker demat", "SoA is held with RTA; Demat is in DP", "Both forbid SIP", "Same as FD"], 1, "Investors can hold units via RTA SoA or depository Demat.", "RTA-la SoA-vaavum, DP-la Demat-aavum units hold pannalam."],
+        ["Unclaimed dividends/redemptions are periodically highlighted by:", ["AMCs & disclosure portals", "GST council", "Traffic police", "RBI repo"], 0, "AMCs publish unclaimed-amount disclosures and tracking steps.", "Unclaimed payout irundhaa AMC portal-la check panni update pannalam."],
+        ["Before changing contact details across folios, verify:", ["PAN mapping & OTP/KRAs", "Only PIN code", "Stock ticker", "FD rate"], 0, "Contact updates follow KRA and security verification.", "Mobile/email change panrapo KRA/OTP verification complete pannikko."]
+      ],
+      C09: [
+        ["SEBI's Risk-o-Meter communicates:", ["Guaranteed return", "Scheme risk tier from low to very high", "Brokerage %", "Audit date"], 1, "Risk-o-Meter indicates relative portfolio risk.", "Portfolio risk level-ah low to very high nu kaatradhu Risk-o-Meter."],
+        ["Which document gives a quick snapshot of loads & risks?", ["SAI", "KIM", "Trust deed", "Tax audit"], 1, "KIM summarizes key scheme details for applicants.", "Scheme-oda short & quick summary KIM-la kidaikkum."],
+        ["Monthly factsheets typically report:", ["Personal PAN", "Holdings, AUM, ratios & benchmark", "Bank PIN", "GST ARN"], 1, "Factsheets disclose portfolio composition and performance metrics.", "Monthly holdings, AUM, ratios & benchmark details factsheet-la varum."],
+        ["SAI (Statement of Additional Information) covers:", ["Daily NAV", "AMC/sponsor/trustee statutory details", "Client SIP date", "Invoice GST"], 1, "SAI holds general institutional disclosures across schemes.", "AMC, sponsor, trustee statutory info SAI-la irukkum."],
+        ["SID (Scheme Information Document) focuses on:", ["Specific scheme rules & risks", "Personal ITR", "GST 2B", "Bank passbook"], 0, "SID details a particular scheme's objective, strategy, and risks.", "Particular scheme-oda objective, strategy & risks SID-la irukkum."],
+        ["PRC (Potential Risk Class) matrix is used for:", ["Debt schemes", "ELSS only", "Gold ETFs", "IPO bids"], 0, "Debt schemes disclose interest-rate and credit risk via PRC.", "Debt funds-oda credit & interest-rate risk matrix thaan PRC."],
+        ["Past performance disclosures must clarify:", ["Guaranteed future profit", "No assurance of future returns", "Zero volatility", "Tax exemption"], 1, "Past returns do not guarantee future outcomes.", "Past return future-la guarantee illa nu clear-aa disclose pannanum."],
+        ["Portfolio turnover ratio indicates:", ["How actively holdings are traded", "Number of ARN holders", "TDS rate", "KYC validity"], 0, "Higher turnover can raise transaction costs and tax events.", "Portfolio-la stocks ethana seekiram rotate aagudhu nu turnover kaattum."],
+        ["Scheme category labels (Large, Mid, Small, Flexi) help:", ["Compare peer universes", "Skip risk checks", "Fix NAV at ₹100", "Avoid ARN"], 0, "Standardized categories allow apples-to-apples peer review.", "Peer funds-ah fair-aa compare panna SEBI categories help pannum."],
+        ["Where should investors verify official scheme updates?", ["Unverified Telegram tips", "AMC / SEBI / AMFI disclosures", "Rumored forwards", "Random edits"], 1, "Official filings and notices are the authoritative source.", "Official AMC/SEBI/AMFI disclosures dhaan always verify pannanum."]
+      ],
+      C10: [
+        ["Trail commission is typically calculated on:", ["Initial cheque only", "Ongoing AUM / valuation", "Exit load", "STT"], 1, "Trail commission accrues on continuing assets per scheme terms.", "Ongoing AUM-oda percentage-aa thaan trail commission calculate aagum."],
+        ["Before recommending a scheme, verify:", ["Highest commission", "Risk profile, horizon & suitability", "Social media hype", "1-day spike"], 1, "Suitability to investor goals and risk comes first.", "Commission vida client goal, horizon & risk fit-ah paakkuradhu right."],
+        ["Switching clients into Direct plans is done by:", ["Distributor via ARN", "Investor directly (or per platform flow)", "RTA via SMS only", "GST officer"], 1, "Direct plans bypass distributor commission arrangements.", "Direct plan-ku distributor commission irukkaadhu; investor choice mukkiyam."],
+        ["Upfront commission norms in Indian MF distribution are:", ["Uncapped", "Strictly restricted / regulated", "Mandatory 5%", "Paid in gold"], 1, "Distribution remuneration follows SEBI/AMFI trail structures.", "SEBI/AMFI rules padi trail-based structure dhaan standard."],
+        ["A distributor's role in goal execution includes:", ["Guaranteeing alpha", "Onboarding, review & behavioral coaching", "Insider trading", "Tax evasion"], 1, "Good distribution focuses on discipline, hygiene, and reviews.", "Onboarding, periodic review & panic-control coaching thaan main value."],
+        ["Documenting client risk discussions helps:", ["Avoid all market drops", "Maintain audit trail & suitability clarity", "Increase TER", "Bypass KYC"], 1, "Clear notes support transparent advisory boundaries.", "Client discussion & suitability notes vachukkuradhu safe practice."],
+        ["When a client asks for tax advice on complex cases:", ["Guess slab rules", "Recommend consulting a CA / tax professional", "Promise zero tax", "Alter invoices"], 1, "Distributors should stay within permitted scope and refer tax specialists.", "Complex tax/ITR cases-ku CA/tax advisor kitta confirm panradhu best."],
+        ["B-30 / T-30 market classifications relate to:", ["City-tier distribution reach", "NAV decimals", "TDS slabs", "Folio digits"], 0, "Distribution incentives/tracking have historically watched city penetration.", "City-tier reach & penetration-ah categorize panra terms."],
+        ["Recording client consent before transactions is:", ["Optional", "Essential compliance hygiene", "Only for NRI", "Only for debt"], 1, "Verifiable consent protects both investor and distributor.", "Transaction-ku munnaadi client consent record panradhu must."],
+        ["Explaining expense ratio impact over 10–15 years helps clients:", ["Understand compounding drag", "Ignore asset mix", "Day-trade MF", "Skip nomination"], 0, "Showing cost compounding sets realistic expectations.", "Long-term-la cost compounding-um return-ah affect pannum nu sollanum."]
+      ],
+      C11: [
+        ["Which practice violates distributor compliance standards?", ["Sharing KIM", "Guaranteeing market-linked returns", "Explaining exit load", "Recording consent"], 1, "Market-linked MF schemes cannot promise assured returns.", "Market-linked MF-ku guaranteed return promise panradhu strict-aa wrong."],
+        ["Churning a client's portfolio for commission is:", ["Good servicing", "Unethical / non-compliant", "Tax planning", "Rebalancing"], 1, "Unnecessary switching without client benefit breaches ethics.", "Client-ku benefit illaama commission-kaaga switch panradhu wrong."],
+        ["Misleading advertisements that hide risk factors are:", ["Allowed for NFOs", "Prohibited under SEBI code", "Encouraged on Reels", "Exempt from review"], 1, "Promotions must maintain fair, balanced risk disclosure.", "Risk-ah hide panni ad/Reel podradhu SEBI code-ku against."],
+        ["Accepting cash rebates/kickbacks to induce MF buying is:", ["Standard practice", "Improper & non-compliant", "Tax-free bonus", "Allowed in ELSS"], 1, "Inducements compromise fiduciary integrity.", "Inducement/rebate kudukkuradhu or vaanguradhu compliance-ku against."],
+        ["Handling client OTPs or passwords casually is:", ["Helpful support", "Major security & compliance risk", "Required by AMFI", "Normal in SIP"], 1, "Never share or misuse investor authentication credentials.", "Client OTP/password-ah handle panradhu huge security & compliance risk."],
+        ["When a scheme faces a downgrade or liquidity stress:", ["Hide it from clients", "Communicate facts & options transparently", "Force lock-in", "Delete records"], 1, "Transparent communication builds trust during stress.", "Stress time-la facts-ah clear-aa solli options explain pannanum."],
+        ["Using 'SEBI approved' to mean 'SEBI guaranteed' is:", ["Accurate", "Misleading misrepresentation", "Required on banners", "Only for ETFs"], 1, "SEBI approval does not guarantee returns or safety.", "SEBI approval naa return guarantee illa — mislead panna koodaadhu."],
+        ["Conflict of interest should be:", ["Ignored", "Disclosed & managed properly", "Hidden in footnotes", "Transferred to RTA"], 0, "Conflicts must be disclosed per applicable standards.", "Conflict of interest irundhaa transparent-aa disclose pannanum."],
+        ["Maintaining accurate books & commission records supports:", ["Tax & AMFI audit readiness", "Skipping ITR", "Higher exit load", "Fake invoices"], 0, "Proper ledgers simplify GST, income tax, and ARN audits.", "Proper ledger & invoice records audit-ku romba mukkiyam."],
+        ["Recommending a high-risk small-cap to a retiree needing safety:", ["Fails suitability", "Meets all norms", "Fixes inflation", "Removes TDS"], 0, "Suitability must align with cash-flow needs and risk capacity.", "Safety venura retiree-ku high-risk small-cap suitability fail aagum."]
+      ],
+      C12: [
+        ["Periodic KYC & nomination hygiene helps prevent:", ["Market rallies", "Transaction blocks & claim delays", "NAV calculation", "SIP compounding"], 1, "Updated records keep execution and transmission smooth.", "KYC & nomination update irundhaa transaction block / claim delay varaadhu."],
+        ["Best practice when citing capital gains rules in notes is:", ["Assume old rates forever", "Verify current Finance Act / FY rules", "Ignore holding period", "Mix GST with CG"], 1, "Tax provisions change with budgets and need verification.", "Latest Finance Act / FY rules verify panradhu always safe."],
+        ["Separating ARN business GST records from personal portfolio CG:", ["Causes double tax", "Keeps accounting & audits clean", "Blocks SIPs", "Violates AMFI"], 1, "Clean separation prevents reconciliation errors.", "MFD GST bills & personal investments separate-aa vachukkuradhu clean."],
+        ["Before filing quarterly GSTR-1 / GSTR-3B for distributor income:", ["Guess invoice totals", "Reconcile invoices, HSN & 2B ITC", "Include personal dividends", "Skip ARN check"], 1, "Reconciliation avoids mismatches and notices.", "Invoices, HSN & 2B ITC reconcile panni filing panradhu safe."],
+        ["Digital execution audit trails should retain:", ["Order timestamps & consent", "Passwords in plain text", "Edited invoices", "Missing folios"], 0, "Proper logs support dispute resolution.", "Order proof & consent logs clean-aa maintain pannanum."],
+        ["Backing up JSON/ledger exports periodically protects against:", ["Browser cache clears", "Equity volatility", "SEBI audits", "Interest rate shifts"], 0, "Local storage alone can be lost on browser resets.", "LocalStorage mattum nambama periodic export backup vachikko."],
+        ["If a client's bank mandate fails repeatedly:", ["Ignore for 6 months", "Check mandate status & alternate payment", "Redeem all units", "Change PAN"], 1, "Promptly resolving mandates keeps goal SIPs on track.", "Mandate fail aanaa reason check panni SIP track-la kondu vara num."],
+        ["Staying updated on NISM CPE / renewal timelines ensures:", ["Uninterrupted ARN status", "Zero market risk", "Free demat AMC", "Higher FD rates"], 0, "Timely renewal avoids lapsed distribution rights.", "CPE & renewal timeline miss pannaama paatha ARN active-aa irukkum."],
+        ["Investor education content should clearly separate:", ["Fact, opinion & disclaimers", "Guaranteed vs equity", "Tax vs GST", "All of the above"], 3, "Clear framing prevents viewer confusion and compliance issues.", "Educational content-la facts, view & disclaimers clear-aa irukkanum."],
+        ["A disciplined post-exam habit for new MFDs is:", ["Blindly copying tips", "Reading SID/KIM & practicing case scenarios", "Skipping reviews", "Over-leveraging"], 1, "Continuous reading builds real advisory competence.", "SID/KIM padikkuradhum real case scenarios practice panradhum best."]
+      ]
+    };
+
+    const BANK = (() => {
+      const out = [];
+      let id = 1;
+      for (const c of CHAPTERS) {
+        for (const [q, opts, ans, en, ta] of RAW_BY_CH[c.id]) {
+          out.push({ id: id++, ch: c.id, q, opts, ans, en, ta });
+        }
+      }
+      return out;
+    })();
 
     const session = { mode: "full", selectedChapter: null, items: [], index: 0, answers: {}, submitted: false, secondsLeft: 7200, timerId: null };
 
@@ -316,10 +449,10 @@
     function startChapterSession() {
       if (!session.selectedChapter) return;
       const list = BANK.filter(q => q.ch === session.selectedChapter);
-      session.items = shuffle(list.length ? list : BANK).map((q, i) => ({ ...q, uid: i + 1 }));
+      session.items = shuffle(list).map((q, i) => ({ ...q, uid: i + 1 }));
       session.secondsLeft = Math.max(600, session.items.length * 90);
       const ch = CHAPTERS.find(c => c.id === session.selectedChapter);
-      beginExam(`Chapter: ${ch ? ch.name : session.selectedChapter}`);
+      beginExam(`Chapter: ${ch ? ch.name : session.selectedChapter} (${session.items.length} Qs)`);
     }
     function beginExam(label) {
       session.index = 0; session.answers = {}; session.submitted = false;
