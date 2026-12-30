@@ -1,92 +1,88 @@
 <!DOCTYPE html>
-<html lang="en-IN">
+<html lang="ta-IN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>NISM Series V-A Mock Test | Universal Money Mart</title>
-  <meta name="description" content="NISM Series V-A Mutual Fund Distributors Mock Test with Full Mock, Quick Practice, Chapter-wise tabs, and Tamil + English explanations.">
+  <title>NISM Series V-A Mock Test (12 Chapters) | Universal Money Mart</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     :root{
-      --bg:#070C18;--surface:rgba(15,25,46,.82);--surface2:rgba(23,37,66,.95);
-      --ink:#F8FAFC;--ink2:#CBD5E1;--muted:#94A3B8;--line:rgba(255,255,255,.12);
-      --gold:#F5A623;--gold2:#FCD34D;--emerald:#10B981;--emerald2:#34D399;
-      --indigo:#818CF8;--rose:#F87171;--wa:#25D366;
-      --fh:'Instrument Serif',Georgia,serif;--fb:'Plus Jakarta Sans',system-ui,sans-serif;--fm:'JetBrains Mono',monospace;
+      --bg:#060b16;--card:rgba(15,24,44,.88);--card2:rgba(22,35,64,.96);
+      --ink:#f8fafc;--ink2:#cbd5e1;--muted:#94a3b8;--line:rgba(255,255,255,.12);
+      --gold:#f5a623;--gold2:#fcd34d;--em:#10b981;--em2:#34d399;
+      --ind:#818cf8;--red:#f87171;--wa:#25d366;
+      --fh:'Instrument Serif',Georgia,serif;
+      --fb:'Plus Jakarta Sans','Noto Sans Tamil',system-ui,sans-serif;
+      --fm:'JetBrains Mono',monospace;
     }
     html{scroll-behavior:smooth;overflow-x:clip}
-    body{font-family:var(--fb);background:radial-gradient(900px circle at 15% 0%,rgba(16,185,129,.12),transparent 55%),radial-gradient(850px circle at 88% 10%,rgba(245,166,35,.12),transparent 55%),var(--bg);color:var(--ink);line-height:1.65;min-height:100vh}
+    body{font-family:var(--fb);background:radial-gradient(900px circle at 12% 0%,rgba(16,185,129,.12),transparent 55%),radial-gradient(850px circle at 90% 8%,rgba(245,166,35,.12),transparent 55%),var(--bg);color:var(--ink);min-height:100vh;line-height:1.6}
     a{color:inherit;text-decoration:none}
     button{font-family:var(--fb);cursor:pointer;border:none;background:none;color:inherit}
-    .wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+    .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 
-    /* Header */
-    .hdr{position:sticky;top:0;z-index:300;background:rgba(7,12,24,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-    .hdr-in{max-width:1120px;margin:0 auto;padding:0 18px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15.5px}
-    .brand img{width:34px;height:34px;border-radius:10px;object-fit:cover;border:1px solid rgba(245,166,35,.45)}
+    .hdr{position:sticky;top:0;z-index:300;background:rgba(6,11,22,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .hdr-in{max-width:1180px;margin:0 auto;padding:0 16px;height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px}
+    .brand img{width:32px;height:32px;border-radius:9px;object-fit:cover;border:1px solid rgba(252,211,77,.45)}
     .brand span{color:var(--gold)}
     .nav{display:flex;gap:4px}
-    .nav a{font-size:13px;color:var(--ink2);padding:6px 11px;border-radius:999px;font-weight:600}
+    .nav a{font-size:12.5px;color:var(--ink2);padding:6px 10px;border-radius:999px;font-weight:600}
     .nav a:hover{background:rgba(255,255,255,.08);color:#fff}
-    .wa-pill{background:var(--wa);color:#06140c;font-size:12.5px;font-weight:800;padding:8px 15px;border-radius:999px}
+    .wa-pill{background:var(--wa);color:#05140c;font-size:12px;font-weight:800;padding:7px 14px;border-radius:999px}
     @media(max-width:820px){.nav{display:none}}
 
-    /* Hero + Compact Tabs */
-    .hero{padding:36px 0 22px;border-bottom:1px solid var(--line)}
-    .eyebrow{font-family:var(--fm);font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--gold2);font-weight:700}
-    h1{font-family:var(--fh);font-size:clamp(2.2rem,4.6vw,3.4rem);font-weight:400;line-height:1.06;margin:8px 0 10px}
+    .hero{padding:24px 0 18px;border-bottom:1px solid var(--line)}
+    .eyebrow{font-family:var(--fm);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+    h1{font-family:var(--fh);font-size:clamp(2rem,4.2vw,3.1rem);font-weight:400;line-height:1.05;margin:4px 0 6px}
     h1 em{font-style:italic;color:var(--gold)}
-    .sub{color:var(--ink2);font-size:14.5px;max-width:740px}
-    .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-    .chip{font-family:var(--fm);font-size:11px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink2)}
+    .sub{font-size:13.5px;color:var(--ink2)}
+    .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+    @media(max-width:720px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .tab{padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left}
+    .tab small{display:block;font-family:var(--fm);font-size:9.5px;color:var(--muted)}
+    .tab strong{font-size:13px;font-weight:800}
+    .tab.active{border-color:var(--gold2);background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(245,166,35,.15))}
 
-    .mode-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
-    @media(max-width:760px){.mode-bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    .mode-tab{padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-align:left;transition:.2s}
-    .mode-tab small{display:block;font-family:var(--fm);font-size:10px;color:var(--muted);text-transform:uppercase}
-    .mode-tab strong{font-size:13.5px;font-weight:800}
-    .mode-tab.active{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(245,166,35,.16));border-color:var(--gold2);color:#fff}
+    .main{padding:20px 0 46px}
+    .pane{display:none}.pane.active{display:block}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .grid-ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    @media(max-width:960px){.grid-ch{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:1fr}}
+    @media(max-width:520px){.grid-ch{grid-template-columns:1fr}}
 
-    /* Main Workspace */
-    .main{padding:26px 0 54px}
-    .pane{display:none}
-    .pane.active{display:block}
-    .glass{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;backdrop-filter:blur(12px)}
-    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-    .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-    @media(max-width:920px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:1fr}}
-    @media(max-width:520px){.grid-4{grid-template-columns:1fr}}
+    .ch-btn{padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);text-align:left}
+    .ch-btn.sel,.ch-btn:hover{border-color:var(--em2)}
 
-    /* Chapters & Exam Controls */
-    .ch-card{padding:14px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);text-align:left;transition:.2s}
-    .ch-card:hover,.ch-card.sel{border-color:var(--emerald2);box-shadow:0 0 0 1px rgba(52,211,153,.35)}
-    .exam-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
-    .timer{font-family:var(--fm);font-size:15px;font-weight:700;padding:8px 14px;border-radius:10px;background:rgba(16,185,129,.14);color:var(--emerald2);border:1px solid rgba(16,185,129,.35)}
+    .stage{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;align-items:start}
+    @media(max-width:860px){.stage{grid-template-columns:1fr}}
+    .top-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+    .timer{font-family:var(--fm);font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:9px;background:rgba(16,185,129,.15);color:var(--em2);border:1px solid rgba(16,185,129,.35)}
     .timer.warn{background:rgba(245,166,35,.16);color:var(--gold2);border-color:rgba(245,166,35,.4)}
-    .timer.danger{background:rgba(248,113,113,.16);color:var(--rose);border-color:rgba(248,113,113,.45)}
-    .bar-bg{height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:10px 0 18px}
-    .bar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--emerald2),var(--gold2));transition:width .3s}
+    .timer.danger{background:rgba(248,113,113,.16);color:var(--red);border-color:rgba(248,113,113,.45)}
+    .prog{height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:14px}
+    .prog>i{display:block;height:100%;background:linear-gradient(90deg,var(--em2),var(--gold2))}
 
-    .opt{width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(7,12,24,.65);margin-bottom:10px;font-size:14.5px}
+    .opt{width:100%;display:flex;gap:10px;align-items:center;text-align:left;padding:10px 13px;border-radius:11px;border:1px solid var(--line);background:rgba(6,11,22,.65);margin-bottom:8px;font-size:13.5px}
     .opt:hover:not(:disabled){border-color:var(--gold2)}
-    .opt .k{font-family:var(--fm);font-weight:700;padding:2px 8px;border-radius:7px;background:rgba(255,255,255,.08)}
-    .opt.ok{border-color:var(--emerald2);background:rgba(16,185,129,.16)}
-    .opt.bad{border-color:var(--rose);background:rgba(248,113,113,.16)}
+    .opt .k{font-family:var(--fm);font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.08)}
+    .opt.ok{border-color:var(--em2);background:rgba(16,185,129,.18)}
+    .opt.bad{border-color:var(--red);background:rgba(248,113,113,.18)}
 
-    .exp-box{margin-top:14px;padding:15px 18px;border-radius:14px;border-left:4px solid var(--emerald2);background:rgba(16,185,129,.09);display:none}
-    .ta-box{margin-top:10px;padding:15px 18px;border-radius:14px;border-left:4px solid var(--indigo);background:rgba(129,140,248,.12);display:none}
-    .exp-box.show,.ta-box.show{display:block}
-    .nav-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:18px}
-    .btn-s{padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.07);font-size:13.5px;font-weight:700}
-    .btn-p{padding:10px 20px;border-radius:10px;background:linear-gradient(135deg,#059669,var(--emerald));color:#fff;font-size:13.5px;font-weight:800}
-    .btn-g{padding:10px 20px;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#070C18;font-size:13.5px;font-weight:800}
-    .pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
-    .pal button{width:34px;height:34px;border-radius:8px;font-family:var(--fm);font-size:12px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+    .exp-en{padding:12px 14px;border-radius:12px;border-left:3px solid var(--em2);background:rgba(16,185,129,.09);margin-bottom:10px}
+    .exp-ta{padding:12px 14px;border-radius:12px;border-left:3px solid var(--ind);background:rgba(129,140,248,.12)}
+    .act-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:12px}
+    .btn{padding:9px 15px;border-radius:9px;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.07)}
+    .btn-p{background:linear-gradient(135deg,#059669,var(--em));color:#fff;border:none;font-weight:800}
+    .btn-g{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#060b16;border:none;font-weight:800}
+
+    .pal{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+    .pal button{width:30px;height:30px;border-radius:7px;font-family:var(--fm);font-size:11px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.04)}
     .pal button.cur{border-color:var(--gold2);background:rgba(245,166,35,.22);color:var(--gold2)}
-    .pal button.ans{border-color:var(--emerald2);background:rgba(16,185,129,.18);color:var(--emerald2)}
+    .pal button.ans{border-color:var(--em2);background:rgba(16,185,129,.18);color:var(--em2)}
   </style>
 </head>
 <body>
@@ -105,109 +101,102 @@
       <a class="wa-pill" href="https://wa.me/917200752628?text=Hi%20Vignesh!%20NISM%20V-A%20guidance%20venum." target="_blank" rel="noopener">WhatsApp</a>
     </div>
   </header>
-
-  <section class="hero">
-    <div class="wrap">
-      <div class="eyebrow">ARN-288927 · Exam Prep Center · Tamil + English</div>
-      <h1>NISM Series V-A <em>Mock Test</em></h1>
-      <p class="sub">Single-stage workspace with dedicated chapter tabs, live timer, and instant English + Tamil explanations on every attempt.</p>
-      <div class="meta-row">
-        <span class="chip">100 MCQs · 120 Mins</span>
-        <span class="chip">50% Pass · No Negative Marking</span>
-        <span class="chip">Equity LTCG 12.5% (&gt;₹1.25L) · STCG 20%</span>
-      </div>
-      <div class="mode-bar">
-        <button type="button" class="mode-tab active" data-pane="pane-home" onclick="switchPane('pane-home',this)"><small>Mode 01</small><strong>Mock Overview</strong></button>
-        <button type="button" class="mode-tab" data-pane="pane-chapters" onclick="switchPane('pane-chapters',this)"><small>Mode 02</small><strong>Chapter-wise Tab</strong></button>
-        <button type="button" class="mode-tab" data-pane="pane-exam" onclick="switchPane('pane-exam',this)"><small>Mode 03</small><strong>Active Test</strong></button>
-        <button type="button" class="mode-tab" data-pane="pane-review" onclick="switchPane('pane-review',this)"><small>Mode 04</small><strong>Score &amp; Review</strong></button>
-      </div>
-    </div>
-  </section>
   <main class="main">
     <div class="wrap">
-      <!-- Mode 01: Mock Overview -->
+      <!-- பகுதி 01: முகப்புத் தேர்வு -->
       <section id="pane-home" class="pane active">
         <div class="grid-3">
-          <div class="glass">
-            <div class="eyebrow">Full Simulation</div>
-            <h2 style="font-family:var(--fh);font-size:28px;font-weight:400;margin:6px 0;">100-Q Mock Exam</h2>
-            <p style="color:var(--ink2);font-size:13.5px;margin-bottom:14px;">120-minute timed exam with live palette, instant English + Tamil explanations, and pass-mark analytics.</p>
-            <button type="button" class="btn-p" onclick="startSession('full')">Start Full Mock →</button>
+          <div class="card">
+            <div class="eyebrow">முழுத் தேர்வு</div>
+            <h2 style="font-family:var(--fh);font-size:28px;font-weight:400;margin:6px 0;">100 கேள்விகள்</h2>
+            <p style="color:var(--ink2);font-size:13.5px;margin-bottom:14px;">120 நிமிட நேர வரம்பு, நேரடி வினாப் பலகை, மற்றும் உடனடி தமிழ் + ஆங்கில விளக்கங்கள்.</p>
+            <button type="button" class="btn btn-p" onclick="startSession('full')">முழுத் தேர்வு தொடங்கு →</button>
           </div>
-          <div class="glass">
-            <div class="eyebrow">Fast Drill</div>
-            <h2 style="font-family:var(--fh);font-size:28px;font-weight:400;margin:6px 0;">25-Q Quick Sprint</h2>
-            <p style="color:var(--ink2);font-size:13.5px;margin-bottom:14px;">30-minute daily revision covering mixed chapters without scrolling through long lists.</p>
-            <button type="button" class="btn-g" onclick="startSession('quick')">Start Quick Sprint →</button>
+          <div class="card">
+            <div class="eyebrow">விரைவுப் பயிற்சி</div>
+            <h2 style="font-family:var(--fh);font-size:28px;font-weight:400;margin:6px 0;">25 கேள்விகள்</h2>
+            <p style="color:var(--ink2);font-size:13.5px;margin-bottom:14px;">30 நிமிட தினசரி திருப்புதல் — எல்லா 12 அத்தியாயங்களிலிருந்தும் கலப்புக் கேள்விகள்.</p>
+            <button type="button" class="btn btn-g" onclick="startSession('quick')">விரைவுத் தேர்வு தொடங்கு →</button>
           </div>
-          <div class="glass">
-            <div class="eyebrow">Focused Study</div>
-            <h2 style="font-family:var(--fh);font-size:28px;font-weight:400;margin:6px 0;">Chapter-wise Mode</h2>
-            <p style="color:var(--ink2);font-size:13.5px;margin-bottom:14px;">Pick one NISM syllabus chapter at a time and master taxation, SEBI rules, or ratios.</p>
-            <button type="button" class="btn-s" onclick="openChapterTab()">Open Chapters Tab →</button>
+          <div class="card">
+            <div class="eyebrow">அத்தியாய வாரியாக</div>
+            <h2 style="font-family:var(--fh);font-size:28px;font-weight:400;margin:6px 0;">12 அத்தியாயங்கள்</h2>
+            <p style="color:var(--ink2);font-size:13.5px;margin-bottom:14px;">வரிவிதிப்பு, SEBI விதிகள், விகிதங்கள் என தனித்தனி அத்தியாயமாகப் பயிற்சி செய்யுங்கள்.</p>
+            <button type="button" class="btn" onclick="openChapterTab()">அத்தியாயங்களைத் திற →</button>
           </div>
         </div>
       </section>
 
-      <!-- Mode 02: Dedicated Chapter-wise Tab -->
+      <!-- பகுதி 02: 12 அத்தியாயங்கள் -->
       <section id="pane-chapters" class="pane">
-        <div class="glass">
-          <div class="exam-top">
+        <div class="card">
+          <div class="top-bar">
             <div>
-              <div class="eyebrow">Syllabus Selector</div>
-              <h2 style="font-family:var(--fh);font-size:30px;font-weight:400;">Chapter-wise Practice</h2>
+              <div class="eyebrow">பாடத்திட்டத் தேர்வு</div>
+              <h2 style="font-family:var(--fh);font-size:30px;font-weight:400;">12 அத்தியாயப் பயிற்சி</h2>
             </div>
-            <button type="button" class="btn-p" id="launchChapterBtn" onclick="startChapterSession()" disabled>Start Selected Chapter →</button>
+            <button type="button" class="btn btn-p" id="launchChapterBtn" onclick="startChapterSession()" disabled>தேர்ந்த அத்தியாயம் தொடங்கு →</button>
           </div>
-          <div class="grid-4" id="chapterGrid"></div>
+          <div class="grid-ch" id="chapterGrid"></div>
         </div>
       </section>
 
-      <!-- Mode 03: Single-Stage Active Test -->
+      <!-- பகுதி 03: ஒரே திரையில் மாதிரித் தேர்வு -->
       <section id="pane-exam" class="pane">
-        <div class="glass">
-          <div class="exam-top">
+        <div class="card">
+          <div class="top-bar">
             <div>
-              <div class="eyebrow" id="examModeLabel">Mock Test</div>
-              <div id="examCounter" style="font-family:var(--fm);font-size:13px;color:var(--ink2);">Question 1 of 10 · 0 answered</div>
+              <div class="eyebrow" id="examModeLabel">மாதிரித் தேர்வு</div>
+              <div id="examCounter" style="font-family:var(--fm);font-size:12.5px;color:var(--ink2);">கேள்வி 1 / 10 · 0 பதில்கள்</div>
             </div>
-            <div style="display:flex;gap:10px;align-items:center;">
+            <div style="display:flex;gap:8px;align-items:center;">
               <div class="timer" id="timerBox">⏱ <span id="timerText">15:00</span></div>
-              <button type="button" class="btn-g" onclick="finishExam()">Submit Test</button>
+              <button type="button" class="btn btn-g" onclick="finishExam()">சமர்ப்பி</button>
             </div>
           </div>
-          <div class="bar-bg"><div class="bar-fill" id="progressFill"></div></div>
-          <div id="questionHost"></div>
-          <div class="nav-row">
-            <div style="display:flex;gap:8px;">
-              <button type="button" class="btn-s" onclick="stepQuestion(-1)">← Previous</button>
-              <button type="button" class="btn-s" onclick="skipQuestion()">Skip</button>
+          <div class="prog"><i id="progressFill" style="width:0%"></i></div>
+          <div class="stage">
+            <div id="questionHost"></div>
+            <div id="explainHost">
+              <div class="exp-en">
+                <div class="eyebrow" style="color:var(--em2);">English Explanation</div>
+                <p id="expEnText" style="font-size:13.5px;color:var(--ink);margin-top:4px;">விடை தேர்ந்தெடுத்ததும் ஆங்கில விளக்கம் இங்கே தோன்றும்.</p>
+              </div>
+              <div class="exp-ta">
+                <div class="eyebrow" style="color:var(--ind);">தமிழ் விளக்கம்</div>
+                <p id="expTaText" style="font-size:13.5px;color:var(--ink);margin-top:4px;">விடை தேர்ந்தெடுத்ததும் சுத்தமான தமிழ் விளக்கம் இங்கே தோன்றும்.</p>
+              </div>
             </div>
-            <button type="button" class="btn-p" id="nextQuestionBtn" onclick="stepQuestion(1)">Next Question →</button>
+          </div>
+          <div class="act-row">
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn" onclick="stepQuestion(-1)">← முந்தையது</button>
+              <button type="button" class="btn" onclick="skipQuestion()">தவிர் (Skip)</button>
+            </div>
+            <button type="button" class="btn btn-p" id="nextQuestionBtn" onclick="stepQuestion(1)">அடுத்த கேள்வி →</button>
           </div>
           <div class="pal" id="paletteHost"></div>
         </div>
       </section>
 
-      <!-- Mode 04: Score & Review -->
+      <!-- பகுதி 04: மதிப்பீடு & மீளாய்வு -->
       <section id="pane-review" class="pane">
-        <div class="glass" id="summaryHost" style="margin-bottom:16px;">
-          <div class="eyebrow">Attempt Summary</div>
-          <p style="color:var(--ink2);font-size:14px;">Complete a mock or chapter test to view your score and bilingual review.</p>
+        <div class="card" id="summaryHost" style="margin-bottom:14px;">
+          <div class="eyebrow">முடிவுச் சுருக்கம்</div>
+          <p style="color:var(--ink2);font-size:13.5px;">தேர்வை முடித்ததும் உங்கள் மதிப்பெண் மற்றும் தமிழ்/ஆங்கில மீளாய்வு இங்கே வரும்.</p>
         </div>
-        <div class="tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-          <button type="button" class="btn-s" onclick="renderReview('all')">All</button>
-          <button type="button" class="btn-s" onclick="renderReview('wrong')">Wrong</button>
-          <button type="button" class="btn-s" onclick="renderReview('correct')">Correct</button>
-          <button type="button" class="btn-s" onclick="renderReview('skipped')">Skipped</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button type="button" class="btn" onclick="renderReview('all')">அனைத்தும்</button>
+          <button type="button" class="btn" onclick="renderReview('wrong')">தவறானவை</button>
+          <button type="button" class="btn" onclick="renderReview('correct')">சரியானவை</button>
+          <button type="button" class="btn" onclick="renderReview('skipped')">தவிர்த்தவை</button>
         </div>
-        <div id="reviewHost" style="display:grid;gap:12px;"></div>
+        <div id="reviewHost" style="display:grid;gap:10px;"></div>
       </section>
     </div>
   </main>
 
-  <footer style="background:#040710;border-top:1px solid var(--line);padding:36px 0 24px;color:var(--muted);font-size:13px;">
+  <footer style="background:#040710;border-top:1px solid var(--line);padding:34px 0 24px;color:var(--muted);font-size:13px;">
     <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;">
       <div>
         <strong style="color:#fff;font-size:15px;">Universal Money Mart</strong> · Vignesh Dhayalan · ARN-288927 · EUIN E543710 · GST 29BWRPV6671C1ZQ
@@ -224,272 +213,123 @@
   </footer>
   <script>
     const CHAPTERS = [
-      { id: "C1", name: "Investment Landscape", focus: "Risk, return, asset classes" },
-      { id: "C2", name: "MF Structure & Schemes", focus: "Open/close-ended, NAV, TER" },
-      { id: "C3", name: "Legal & Regulatory", focus: "SEBI, AMFI, ARN, SID/KIM" },
-      { id: "C4", name: "Performance & Ratios", focus: "CAGR, Sharpe, Alpha, Beta" },
-      { id: "C5", name: "Mutual Fund Taxation", focus: "LTCG, STCG, debt slab, TDS" },
-      { id: "C6", name: "KYC & Transactions", focus: "CKYC, SIP, STP, SWP, cut-off" },
-      { id: "C7", name: "Financial Planning", focus: "Goals, asset allocation, rebal" },
-      { id: "C8", name: "Investor Services", focus: "CAS, nomination, SCORES" }
+      { id: "C01", name: "முதலீட்டுச் சூழல்", focus: "ரிஸ்க், வருமானம், சொத்து வகைகள்" },
+      { id: "C02", name: "மியூச்சுவல் ஃபண்ட் அமைப்பு", focus: "ஓப்பன்/க்ளோஸ் எண்டட், NAV, TER" },
+      { id: "C03", name: "சட்ட & ஒழுங்குமுறை", focus: "SEBI, AMFI, ARN, SID/KIM" },
+      { id: "C04", name: "செயல்திறன் & விகிதங்கள்", focus: "CAGR, ஷார்ப், ஆல்ஃபா, பீட்டா" },
+      { id: "C05", name: "மியூச்சுவல் ஃபண்ட் வரிவிதிப்பு", focus: "LTCG, STCG, ஸ்லாப், TDS" },
+      { id: "C06", name: "KYC & பரிவர்த்தனைகள்", focus: "CKYC, SIP, STP, SWP, கட்-ஆஃப்" },
+      { id: "C07", name: "நிதித் திட்டமிடல்", focus: "இலக்குகள், சொத்துப் பங்கீடு" },
+      { id: "C08", name: "முதலீட்டாளர் சேவைகள்", focus: "CAS, நாமினி, SCORES" },
+      { id: "C09", name: "திட்ட ஆவணங்கள் & அறிக்கைகள்", focus: "ஃபேக்ட்ஷீட், ரிஸ்க்-ஓ-மீட்டர்" },
+      { id: "C10", name: "விநியோக நடைமுறைகள்", focus: "டிரெயில் கமிஷன், EUIN, ஒப்புதல்" },
+      { id: "C11", name: "நெறிமுறைகள் & விதிகள்", focus: "தவறான வாக்குறுதிகள் தவிர்ப்பு" },
+      { id: "C12", name: "புதுப்பிப்புகள் & நடைமுறை", focus: "டிஜிட்டல் பரிவர்த்தனை, இணக்கம்" }
     ];
 
     const BANK = [
-      {
-        id: 1, ch: "C1", q: "Which risk CANNOT be eliminated by diversifying across multiple stocks?",
-        opts: ["Company-specific risk", "Systematic / market risk", "Sector concentration risk", "Liquidity mismatch in one stock"],
-        ans: 1,
-        en: "Systematic (market) risk impacts the entire economy/market, so diversification cannot remove it.",
-        ta: "Full market-ai affect panra systematic risk-ah diversification-ala remove panna mudiyadhu; single stock risk thaan kuraikkum."
-      },
-      {
-        id: 2, ch: "C1", q: "What is the primary purpose of an emergency fund before starting aggressive equity SIPs?",
-        opts: ["Maximize annual tax saving", "Cover 3–6 months of essential expenses without forced selling", "Replace health insurance", "Beat Nifty 50 returns"],
-        ans: 1,
-        en: "An emergency fund keeps 3–6 months of core expenses liquid so you don't redeem equity during a dip.",
-        ta: "Market down aagumbodhu loss-la SIP/MF-ah redeem pannaama irukka 3–6 maasa expenses liquid-aa vachukkuradhu thaan emergency fund."
-      },
-      {
-        id: 3, ch: "C2", q: "Under SEBI TER slabs, what is the maximum base expense ratio cap for equity schemes on the first ₹500 crore AUM?",
-        opts: ["1.75%", "2.00%", "2.25%", "2.50%"],
-        ans: 2,
-        en: "SEBI's base TER ceiling for equity schemes starts at 2.25% on the first ₹500 crore of daily net assets and steps down as AUM grows.",
-        ta: "Equity mutual fund-ku first ₹500 crore AUM varaikkum SEBI base TER cap 2.25%; AUM peruga peruga slab kura yum."
-      },
-      {
-        id: 4, ch: "C2", q: "How does an Index Fund primarily manage its portfolio?",
-        opts: ["Active stock-picking for alpha", "Passively replicating its benchmark index weights", "Holding 100% sovereign bonds", "Quarterly discretionary cash calls"],
-        ans: 1,
-        en: "Index funds passively mirror the composition and weights of a benchmark index, keeping costs lower.",
-        ta: "Index fund active-aa stock pick pannaama, benchmark index-oda weights-ah apdiye follow pannum — expense-um low-aa irukkum."
-      },
-      {
-        id: 5, ch: "C3", q: "Which pair forms the core offer document set for a mutual fund scheme?",
-        opts: ["Fact sheet & CAS", "SID & SAI (summarized in KIM)", "AMFI circular & KYC form", "Annual report & ARN card"],
-        ans: 1,
-        en: "Scheme Information Document (SID) and Statement of Additional Information (SAI) form the offer document; KIM summarizes key points.",
-        ta: "SID + SAI serndhadhu thaan offer document; investor-ku easy-aa puriya key summary KIM-la irukkum."
-      },
-      {
-        id: 6, ch: "C3", q: "What is the standard validity cycle of an AMFI ARN registration before renewal?",
-        opts: ["1 year", "2 years", "3 years", "5 years"],
-        ans: 2,
-        en: "ARN registration is valid for 3 years and requires timely renewal/CPE compliance.",
-        ta: "ARN validity 3 years; time-ku renewal & compliance mudichaa thaan distribution continue aagum."
-      },
-      {
-        id: 7, ch: "C4", q: "What does a Sharpe Ratio primarily evaluate?",
-        opts: ["Total absolute profit", "Risk-adjusted return per unit of total volatility", "Dividend yield of underlying stocks", "Exit load impact"],
-        ans: 1,
-        en: "Sharpe Ratio measures excess return over the risk-free rate per unit of standard deviation.",
-        ta: "Edutha total risk (standard deviation)-ku ethana extra return vandhirukku nu kaatradhu thaan Sharpe Ratio."
-      },
-      {
-        id: 8, ch: "C4", q: "Why are rolling returns generally preferred over a single point-to-point return?",
-        opts: ["They hide market crashes", "They test consistency across multiple entry/exit windows", "They eliminate expense ratios", "They guarantee future NAV"],
-        ans: 1,
-        en: "Rolling returns reduce start/end-date bias and reveal how consistently a scheme performed.",
-        ta: "Oru single date-oda return-ah vida, multiple periods-la rolling returns paatha fund-oda consistency clear-aa theriyum."
-      },
-      {
-        id: 9, ch: "C5", q: "For equity-oriented mutual funds (12+ months holding), LTCG applies on gains exceeding:",
-        opts: ["₹50,000 per year", "₹1,00,000 per year", "₹1,25,000 per year", "No exemption limit"],
-        ans: 2,
-        en: "Equity LTCG (12.5%) applies on annual gains above ₹1.25 lakh (verify current Finance Act rules before filing).",
-        ta: "Equity MF LTCG-la ₹1.25 lakh-ku mela irukkura gains-ku thaan tax (12.5% rule); filing appo latest Finance Act check pannikko."
-      },
-      {
-        id: 10, ch: "C5", q: "Short-term capital gains on equity mutual funds held for less than 12 months are taxed at:",
-        opts: ["10%", "15%", "20%", "Flat 30%"],
-        ans: 2,
-        en: "Equity STCG (<12 months) is taxed at 20% under current provisions.",
-        ta: "12 maasathukku kulla sell panra equity MF gains-ku STCG rate 20%."
-      },
-      {
-        id: 11, ch: "C6", q: "For equity mutual fund purchases, what is the standard cut-off time for same-day NAV (subject to fund realization)?",
-        opts: ["1:30 PM", "3:00 PM", "5:00 PM", "11:59 PM"],
-        ans: 1,
-        en: "Equity schemes generally use 3:00 PM as the cut-off time; liquid/overnight schemes use earlier cut-offs.",
-        ta: "Equity MF-ku 3:00 PM cut-off (funds clear aaganum); liquid/overnight funds-ku timing vera maadhiri irukkum."
-      },
-      {
-        id: 12, ch: "C6", q: "How is a Systematic Transfer Plan (STP) treated for capital gains taxation?",
-        opts: ["Tax-exempt internal move", "Redemption from source scheme + fresh purchase in target scheme", "Only taxed at final maturity", "Treated as salary income"],
-        ans: 1,
-        en: "Each STP leg triggers a redemption in the source scheme, so capital gains/exit load rules can apply.",
-        ta: "STP-la ovvoru transfer-um source fund-la redemption + target fund-la new buy; anga capital gains/exit load varalaam."
-      },
-      {
-        id: 13, ch: "C7", q: "When a goal is only 1–2 years away, which portfolio shift is most prudent?",
-        opts: ["Move 100% into small-cap funds", "Gradually de-risk into safer debt/liquid instruments", "Increase leverage", "Ignore asset allocation"],
-        ans: 1,
-        en: "De-risking near a goal protects accumulated corpus from sudden equity drawdowns.",
-        ta: "Goal 1–2 varusathula varudhunaa, crash-la corpus kuraikkama irukka debt/liquid-ku gradual-aa shift panradhu safe."
-      },
-      {
-        id: 14, ch: "C8", q: "Which portal is SEBI's official complaint redress system for investors?",
-        opts: ["AMFI ARN Desk", "SCORES", "DigiLocker", "e-Filing"],
-        ans: 1,
-        en: "SCORES is SEBI's centralized grievance redressal platform for securities-market investors.",
-        ta: "Mutual fund / SEBI-registered entities mela formal complaint track panna SCORES portal use aagum."
-      }
+      { id: 1, ch: "C01", q: "Which risk CANNOT be eliminated by diversifying across multiple stocks?", opts: ["Company-specific risk", "Systematic / market risk", "Sector concentration risk", "Single-stock liquidity risk"], ans: 1, en: "Systematic (market) risk affects the entire market and cannot be removed by diversification.", ta: "சந்தை முழுவதும் பாதிக்கும் சிஸ்டமேட்டிக் ரிஸ்க்-ஐ பன்முகப்படுத்தல் மூலம் நீக்க முடியாது." },
+      { id: 2, ch: "C02", q: "What is the primary role of an Asset Management Company (AMC)?", opts: ["Audit scheme books", "Manage scheme portfolios under trustee oversight", "Issue ARN cards", "Collect income tax"], ans: 1, en: "The AMC manages scheme investments according to the SID and trustee oversight.", ta: "அறங்காவலர்களின் மேற்பார்வையில் திட்டத்தின் முதலீடுகளை நிர்வகிப்பது AMC-இன் முதன்மைப் பணி." },
+      { id: 3, ch: "C03", q: "Which documents together form the core offer document set of a mutual fund?", opts: ["CAS & Fact sheet", "SID & SAI (summarized in KIM)", "Tax receipt & PAN", "KYC form & cheque"], ans: 1, en: "SID and SAI form the offer document; KIM summarizes key features for investors.", ta: "SID மற்றும் SAI ஆகிய இரண்டும் இணைந்ததே திட்டத்தின் அடிப்படை ஆவணத் தொகுப்பு; சுருக்கம் KIM-இல் இருக்கும்." },
+      { id: 4, ch: "C04", q: "Why are rolling returns often preferred over a single point-to-point return?", opts: ["They hide volatility", "They measure consistency across multiple entry/exit windows", "They remove expense ratio", "They guarantee future NAV"], ans: 1, en: "Rolling returns reduce start/end-date bias and highlight consistency.", ta: "ஒரே தேதியை ஒப்பிடுவதை விட, பல காலகட்டங்களில் திட்டத்தின் நிலைத்தன்மையை ரோலிங் ரிட்டர்ன்ஸ் தெளிவாகக் காட்டும்." },
+      { id: 5, ch: "C05", q: "For equity mutual funds (12+ months holding), LTCG applies on annual gains exceeding:", opts: ["₹50,000", "₹1,00,000", "₹1,25,000", "No exemption limit"], ans: 2, en: "Equity LTCG (12.5%) applies on gains exceeding ₹1.25 lakh per financial year (verify current Finance Act rules).", ta: "ஈக்விட்டி மியூச்சுவல் ஃபண்டில் ஓராண்டுக்கு மேல் வைத்திருந்து கிடைக்கும் லாபத்தில் ₹1.25 லட்சத்திற்கு மேல் உள்ள பகுதிக்கு LTCG பொருந்தும்." },
+      { id: 6, ch: "C05", q: "Short-term capital gains on equity mutual funds held under 12 months are taxed at:", opts: ["10%", "15%", "20%", "30%"], ans: 2, en: "Equity STCG (<12 months) is taxed at 20% under current provisions.", ta: "12 மாதங்களுக்குக் குறைவாக வைத்திருந்து விற்கும் ஈக்விட்டி ஃபண்ட் லாபத்திற்கு STCG வரி 20% ஆகும்." },
+      { id: 7, ch: "C06", q: "How is each transfer in a Systematic Transfer Plan (STP) treated for tax/exit load?", opts: ["Tax-free internal move", "Redemption from source + purchase in target scheme", "Only taxed at retirement", "Exempt from exit load"], ans: 1, en: "Each STP leg redeems units from the source scheme and buys units in the target scheme.", ta: "STP-இல் ஒவ்வொரு மாற்றமும் மூலத் திட்டத்திலிருந்து மீட்பு (Redemption) மற்றும் புதிய திட்டத்தில் வாங்குதலாகக் கருதப்படும்." },
+      { id: 8, ch: "C07", q: "When a goal is only 1–2 years away, which action best protects accumulated wealth?", opts: ["Shift 100% to small-cap", "Gradually de-risk into debt/liquid funds", "Add margin trading", "Ignore asset allocation"], ans: 1, en: "Gradually moving near-term goals to debt/liquid reduces drawdown risk.", ta: "இலக்கு 1–2 ஆண்டுகளில் நெருங்கும்போது, சந்தை வீழ்ச்சியிலிருந்து பாதுகாக்க கடன்/லிக்விட் திட்டங்களுக்கு மாற்றுவது சிறந்தது." },
+      { id: 9, ch: "C08", q: "Which portal is SEBI's official complaint redress system for investors?", opts: ["AMFI ARN", "SCORES", "DigiLocker", "e-Filing"], ans: 1, en: "SCORES is SEBI's centralized grievance redressal platform.", ta: "மியூச்சுவல் ஃபண்ட் மற்றும் SEBI பதிவு பெற்ற நிறுவனங்கள் மீதான புகார்களைக் கண்காணிக்க SCORES தளம் பயன்படுகிறது." },
+      { id: 10, ch: "C09", q: "What does SEBI's Risk-o-Meter communicate to investors?", opts: ["Guaranteed return slab", "Scheme-level risk category from low to very high", "Brokerage commission rate", "Tax audit date"], ans: 1, en: "Risk-o-Meter visually indicates the risk tier of a scheme based on its portfolio.", ta: "திட்டத்தின் போர்ட்ஃபோலியோ அடிப்படையில் ரிஸ்க் அளவை முதலீட்டாளர்களுக்கு எளிதாகக் காட்டுவதே ரிஸ்க்-ஓ-மீட்டர்." },
+      { id: 11, ch: "C10", q: "What is the standard validity period of an AMFI ARN registration before renewal?", opts: ["1 year", "2 years", "3 years", "5 years"], ans: 2, en: "ARN registration is valid for 3 years subject to renewal and compliance.", ta: "AMFI ARN பதிவின் வழக்கமான செல்லுபடியாகும் காலம் 3 ஆண்டுகள்; அதற்குள் புதுப்பித்தல் அவசியம்." },
+      { id: 12, ch: "C11", q: "Which statement aligns with AMFI/SEBI distributor code of conduct?", opts: ["Promise assured NAV growth", "Disclose scheme risks & match suitability", "Hide regular vs direct differences", "Encourage panic switching"], ans: 1, en: "Distributors must present balanced risk disclosures and suitable schemes.", ta: "திட்டத்தின் அபாயங்களை வெளிப்படையாகக் கூறி, முதலீட்டாளரின் தேவைக்கு ஏற்ற திட்டத்தை பரிந்துரைப்பதே சரியான நெறிமுறை." },
+      { id: 13, ch: "C12", q: "Under SEBI base TER rules, what is the cap for equity schemes on the first ₹500 crore AUM?", opts: ["1.75%", "2.00%", "2.25%", "2.50%"], ans: 2, en: "Base TER cap for equity schemes starts at 2.25% on the first ₹500 crore AUM.", ta: "முதல் ₹500 கோடி AUM வரையிலான ஈக்விட்டி திட்டங்களுக்கு SEBI அடிப்படை TER உச்சவரம்பு 2.25% ஆகும்." }
     ];
 
-    const session = {
-      mode: "full",
-      selectedChapter: null,
-      items: [],
-      index: 0,
-      answers: {}, // qid -> optionIndex or -1 (skipped)
-      submitted: false,
-      secondsLeft: 7200,
-      timerId: null
-    };
+    const session = { mode: "full", selectedChapter: null, items: [], index: 0, answers: {}, submitted: false, secondsLeft: 7200, timerId: null };
 
     function switchPane(paneId, btn) {
       document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
       document.getElementById(paneId).classList.add("active");
-      document.querySelectorAll(".mode-tab").forEach(t => t.classList.toggle("active", t.dataset.pane === paneId));
+      document.querySelectorAll(".tabs .tab").forEach(t => t.classList.toggle("active", t.dataset.pane === paneId));
     }
-
-    function openChapterTab() {
-      const btn = document.querySelector('.mode-tab[data-pane="pane-chapters"]');
-      switchPane("pane-chapters", btn);
-    }
+    function openChapterTab() { switchPane("pane-chapters", document.querySelector('.tabs .tab[data-pane="pane-chapters"]')); }
 
     function renderChapters() {
       const host = document.getElementById("chapterGrid");
       host.innerHTML = CHAPTERS.map(c => {
         const count = BANK.filter(q => q.ch === c.id).length;
-        const active = session.selectedChapter === c.id ? "sel" : "";
-        return `<button type="button" class="ch-card ${active}" onclick="pickChapter('${c.id}')">
-          <div class="eyebrow">${c.id} · ${count} Qs</div>
-          <strong style="display:block;font-size:14px;margin:4px 0;">${c.name}</strong>
-          <small style="color:var(--muted);font-size:12px;">${c.focus}</small>
+        return `<button type="button" class="ch-btn ${session.selectedChapter === c.id ? "sel" : ""}" onclick="pickChapter('${c.id}')">
+          <div class="eyebrow">${c.id} · ${count} கேள்வி</div>
+          <strong style="display:block;font-size:13.5px;margin:3px 0;">${c.name}</strong>
+          <small style="color:var(--muted);font-size:11.5px;">${c.focus}</small>
         </button>`;
       }).join("");
       document.getElementById("launchChapterBtn").disabled = !session.selectedChapter;
     }
-
-    function pickChapter(chId) {
-      session.selectedChapter = chId;
-      renderChapters();
-    }
+    function pickChapter(id) { session.selectedChapter = id; renderChapters(); }
 
     function shuffle(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
     }
-
     function buildPool(count) {
       const base = shuffle(BANK);
-      const out = [];
-      for (let i = 0; i < count; i++) {
-        const src = base[i % base.length];
-        out.push({ ...src, uid: i + 1, baseId: src.id });
-      }
-      return out;
+      return Array.from({ length: count }, (_, i) => ({ ...base[i % base.length], uid: i + 1 }));
     }
 
     function startSession(mode) {
       session.mode = mode;
-      session.items = mode === "full" ? buildPool(100) : buildPool(25);
+      session.items = buildPool(mode === "full" ? 100 : 25);
       session.secondsLeft = mode === "full" ? 7200 : 1800;
-      beginExam(mode === "full" ? "Full Mock (100 Qs)" : "Quick Sprint (25 Qs)");
+      beginExam(mode === "full" ? "முழுத் தேர்வு (100 கேள்விகள்)" : "விரைவுத் தேர்வு (25 கேள்விகள்)");
     }
-
     function startChapterSession() {
       if (!session.selectedChapter) return;
-      const chQs = BANK.filter(q => q.ch === session.selectedChapter);
-      session.mode = "chapter";
-      session.items = shuffle(chQs).map((q, i) => ({ ...q, uid: i + 1, baseId: q.id }));
+      const list = BANK.filter(q => q.ch === session.selectedChapter);
+      session.items = shuffle(list.length ? list : BANK).map((q, i) => ({ ...q, uid: i + 1 }));
       session.secondsLeft = Math.max(600, session.items.length * 90);
-      const chObj = CHAPTERS.find(c => c.id === session.selectedChapter);
-      beginExam(`Chapter: ${chObj ? chObj.name : session.selectedChapter}`);
+      const ch = CHAPTERS.find(c => c.id === session.selectedChapter);
+      beginExam(`அத்தியாயம்: ${ch ? ch.name : session.selectedChapter}`);
     }
-
     function beginExam(label) {
-      session.index = 0;
-      session.answers = {};
-      session.submitted = false;
+      session.index = 0; session.answers = {}; session.submitted = false;
       document.getElementById("examModeLabel").textContent = label;
-      startTimer();
-      renderQuestion();
-      switchPane("pane-exam", document.querySelector('.mode-tab[data-pane="pane-exam"]'));
+      startTimer(); renderQuestion();
+      switchPane("pane-exam", document.querySelector('.tabs .tab[data-pane="pane-exam"]'));
     }
 
     function startTimer() {
-      clearInterval(session.timerId);
-      paintTimer();
-      session.timerId = setInterval(() => {
-        session.secondsLeft -= 1;
-        paintTimer();
-        if (session.secondsLeft <= 0) {
-          clearInterval(session.timerId);
-          finishExam();
-        }
-      }, 1000);
+      clearInterval(session.timerId); paintTimer();
+      session.timerId = setInterval(() => { session.secondsLeft -= 1; paintTimer(); if (session.secondsLeft <= 0) finishExam(); }, 1000);
     }
-
     function paintTimer() {
       const s = Math.max(0, session.secondsLeft);
-      const mm = String(Math.floor(s / 60)).padStart(2, "0");
-      const ss = String(s % 60).padStart(2, "0");
-      document.getElementById("timerText").textContent = `${mm}:${ss}`;
+      document.getElementById("timerText").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
       const box = document.getElementById("timerBox");
       box.className = "timer" + (s < 300 ? " danger" : s < 900 ? " warn" : "");
     }
 
     function renderQuestion() {
-      if (!session.items.length) return;
       const q = session.items[session.index];
       const chosen = session.answers[q.uid];
-      const answeredCount = Object.values(session.answers).filter(v => v !== undefined && v !== -1).length;
-      const keys = ["A", "B", "C", "D"];
-
-      document.getElementById("examCounter").textContent =
-        `Question ${session.index + 1} of ${session.items.length} · ${answeredCount} answered`;
-      document.getElementById("progressFill").style.width =
-        `${((session.index + 1) / session.items.length) * 100}%`;
-
       const locked = chosen !== undefined && chosen !== -1;
-      const optsHtml = q.opts.map((opt, i) => {
-        let cls = "opt";
-        if (locked) {
-          if (i === q.ans) cls += " ok";
-          else if (i === chosen) cls += " bad";
-        }
-        return `<button type="button" class="${cls}" ${locked ? "disabled" : ""} onclick="answerQuestion(${i})">
-          <span class="k">${keys[i]}</span>
-          <span>${opt}</span>
-        </button>`;
-      }).join("");
-
-      const statusLine = locked
-        ? (chosen === q.ans ? "Result: Correct" : "Result: Incorrect — review explanation below")
-        : "Select an option to reveal English & Tamil explanation.";
+      const answeredCount = Object.values(session.answers).filter(v => v !== undefined && v !== -1).length;
+      const keys = ["அ", "ஆ", "இ", "ஈ"];
+      document.getElementById("examCounter").textContent = `கேள்வி ${session.index + 1} / ${session.items.length} · ${answeredCount} பதில்கள்`;
+      document.getElementById("progressFill").style.width = `${((session.index + 1) / session.items.length) * 100}%`;
 
       document.getElementById("questionHost").innerHTML = `
-        <div class="eyebrow">${q.ch} · Q${session.index + 1}</div>
-        <h3 style="font-size:18px;font-weight:700;margin:6px 0 14px;">${q.q}</h3>
-        <div>${optsHtml}</div>
-        <div style="font-size:12.5px;color:var(--muted);margin-top:6px;">${statusLine}</div>
-        <div class="exp-box ${locked ? "show" : ""}">
-          <div class="eyebrow" style="color:var(--emerald2);">English Explanation</div>
-          <p style="font-size:14px;color:var(--ink);margin-top:4px;">${q.en}</p>
-        </div>
-        <div class="ta-box ${locked ? "show" : ""}">
-          <div class="eyebrow" style="color:var(--indigo);">Tamil Explanation</div>
-          <p style="font-size:14px;color:var(--ink);margin-top:4px;">${q.ta}</p>
-        </div>
+        <div class="eyebrow">${q.ch} · கேள்வி ${session.index + 1}</div>
+        <h3 style="font-size:16.5px;font-weight:700;margin:5px 0 12px;">${q.q}</h3>
+        ${q.opts.map((opt, i) => {
+          let cls = "opt";
+          if (locked) { if (i === q.ans) cls += " ok"; else if (i === chosen) cls += " bad"; }
+          return `<button type="button" class="${cls}" ${locked ? "disabled" : ""} onclick="answerQuestion(${i})"><span class="k">${keys[i]}</span><span>${opt}</span></button>`;
+        }).join("")}
       `;
 
-      document.getElementById("nextQuestionBtn").textContent =
-        session.index === session.items.length - 1 ? "Finish & Review →" : "Next Question →";
+      document.getElementById("expEnText").textContent = locked ? q.en : "விடை தேர்ந்தெடுத்ததும் ஆங்கில விளக்கம் இங்கே தோன்றும்.";
+      document.getElementById("expTaText").textContent = locked ? q.ta : "விடை தேர்ந்தெடுத்ததும் சுத்தமான தமிழ் விளக்கம் இங்கே தோன்றும்.";
+      document.getElementById("nextQuestionBtn").textContent = session.index === session.items.length - 1 ? "முடித்து மதிப்பிடு →" : "அடுத்த கேள்வி →";
 
       document.getElementById("paletteHost").innerHTML = session.items.map((item, idx) => {
         const a = session.answers[item.uid];
@@ -498,67 +338,29 @@
       }).join("");
     }
 
-    function answerQuestion(optIdx) {
-      const q = session.items[session.index];
-      session.answers[q.uid] = optIdx;
-      renderQuestion();
-    }
-
-    function skipQuestion() {
-      const q = session.items[session.index];
-      if (session.answers[q.uid] === undefined) session.answers[q.uid] = -1;
-      stepQuestion(1);
-    }
-
-    function jumpQuestion(idx) {
-      session.index = idx;
-      renderQuestion();
-    }
-
-    function stepQuestion(delta) {
-      const next = session.index + delta;
-      if (next < 0) return;
-      if (next >= session.items.length) {
-        finishExam();
-        return;
-      }
-      session.index = next;
-      renderQuestion();
-    }
+    function answerQuestion(i) { session.answers[session.items[session.index].uid] = i; renderQuestion(); }
+    function skipQuestion() { const q = session.items[session.index]; if (session.answers[q.uid] === undefined) session.answers[q.uid] = -1; stepQuestion(1); }
+    function jumpQuestion(i) { session.index = i; renderQuestion(); }
+    function stepQuestion(d) { const n = session.index + d; if (n < 0) return; if (n >= session.items.length) return finishExam(); session.index = n; renderQuestion(); }
 
     function finishExam() {
-      clearInterval(session.timerId);
-      session.submitted = true;
+      clearInterval(session.timerId); session.submitted = true;
       const total = session.items.length;
       let correct = 0, wrong = 0, skipped = 0;
-      session.items.forEach(q => {
-        const a = session.answers[q.uid];
-        if (a === undefined || a === -1) skipped += 1;
-        else if (a === q.ans) correct += 1;
-        else wrong += 1;
-      });
+      session.items.forEach(q => { const a = session.answers[q.uid]; if (a === undefined || a === -1) skipped++; else if (a === q.ans) correct++; else wrong++; });
       const pct = total ? ((correct / total) * 100).toFixed(1) : "0.0";
-      const passed = Number(pct) >= 50;
-
       document.getElementById("summaryHost").innerHTML = `
-        <div class="eyebrow">${passed ? "Passed Benchmark (≥50%)" : "Needs More Practice (<50%)"}</div>
-        <h2 style="font-family:var(--fh);font-size:32px;font-weight:400;margin:4px 0 10px;">
-          Score: ${correct} / ${total} (${pct}%)
-        </h2>
-        <p style="color:var(--ink2);font-size:13.5px;">
-          Correct: <strong>${correct}</strong> · Wrong: <strong>${wrong}</strong> · Skipped: <strong>${skipped}</strong> · No negative marking.
-        </p>
+        <div class="eyebrow">${Number(pct) >= 50 ? "தேர்ச்சி பெற்றீர்கள் (≥50%)" : "மேலும் பயிற்சி தேவை (<50%)"}</div>
+        <h2 style="font-family:var(--fh);font-size:32px;font-weight:400;margin:4px 0 8px;">மதிப்பெண்: ${correct} / ${total} (${pct}%)</h2>
+        <p style="color:var(--ink2);font-size:13.5px;">சரி: <strong>${correct}</strong> · தவறு: <strong>${wrong}</strong> · தவிர்த்தவை: <strong>${skipped}</strong> · எதிர்மறை மதிப்பெண் இல்லை.</p>
       `;
       renderReview("all");
-      switchPane("pane-review", document.querySelector('.mode-tab[data-pane="pane-review"]'));
+      switchPane("pane-review", document.querySelector('.tabs .tab[data-pane="pane-review"]'));
     }
 
     function renderReview(filter) {
       const host = document.getElementById("reviewHost");
-      if (!session.items.length) {
-        host.innerHTML = `<div class="glass" style="color:var(--muted);">No attempt recorded yet.</div>`;
-        return;
-      }
+      if (!session.items.length) { host.innerHTML = `<div class="card" style="color:var(--muted);">இன்னும் தேர்வு எழுதவில்லை.</div>`; return; }
       const rows = session.items.filter(q => {
         const a = session.answers[q.uid];
         if (filter === "correct") return a === q.ans;
@@ -568,19 +370,35 @@
       });
       host.innerHTML = rows.map(q => {
         const a = session.answers[q.uid];
-        const tag = a === q.ans ? "CORRECT" : (a === undefined || a === -1 ? "SKIPPED" : "WRONG");
-        const yourAns = (a === undefined || a === -1) ? "Skipped" : q.opts[a];
-        return `<div class="glass">
-          <div class="eyebrow">${q.ch} · Q${q.uid} · ${tag}</div>
-          <strong style="display:block;font-size:15px;margin:6px 0;">${q.q}</strong>
-          <div style="font-size:13px;color:var(--ink2);">Your answer: <strong>${yourAns}</strong> · Correct: <strong style="color:var(--emerald2);">${q.opts[q.ans]}</strong></div>
-          <div class="exp-box show"><div class="eyebrow" style="color:var(--emerald2);">English</div><p style="font-size:13.5px;margin-top:3px;">${q.en}</p></div>
-          <div class="ta-box show"><div class="eyebrow" style="color:var(--indigo);">Tamil</div><p style="font-size:13.5px;margin-top:3px;">${q.ta}</p></div>
+        const tag = a === q.ans ? "சரி" : (a === undefined || a === -1 ? "தவிர்த்தது" : "தவறு");
+        const your = (a === undefined || a === -1) ? "தவிர்த்தது" : q.opts[a];
+        return `<div class="card">
+          <div class="eyebrow">${q.ch} · கேள்வி ${q.uid} · ${tag}</div>
+          <strong style="display:block;font-size:15px;margin:5px 0;">${q.q}</strong>
+          <div style="font-size:13px;color:var(--ink2);margin-bottom:8px;">உங்கள் விடை: <strong>${your}</strong> · சரியான விடை: <strong style="color:var(--em2);">${q.opts[q.ans]}</strong></div>
+          <div class="exp-en"><div class="eyebrow" style="color:var(--em2);">English</div><p style="font-size:13px;margin-top:3px;">${q.en}</p></div>
+          <div class="exp-ta"><div class="eyebrow" style="color:var(--ind);">தமிழ்</div><p style="font-size:13px;margin-top:3px;">${q.ta}</p></div>
         </div>`;
-      }).join("") || `<div class="glass" style="color:var(--muted);">No questions match "${filter}".</div>`;
+      }).join("") || `<div class="card" style="color:var(--muted);">"${filter}" பிரிவில் கேள்விகள் இல்லை.</div>`;
     }
 
     renderChapters();
   </script>
 </body>
 </html>
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">ARN-288927 · 12 அத்தியாயங்கள் · தமிழ் &amp; ஆங்கில விளக்கம்</div>
+      <h1>NISM Series V-A <em>Mock Test</em></h1>
+      <p class="sub">ஒரே திரையில் கேள்வி, தேர்வுகள், மற்றும் தமிழ் + ஆங்கில விளக்கங்கள் — மொபைல் மற்றும் கணினி இரண்டிலும் எளிமையாகப் பயிற்சி செய்யலாம்.</p>
+      <div class="tabs">
+        <button type="button" class="tab active" data-pane="pane-home" onclick="switchPane('pane-home',this)"><small>பகுதி 01</small><strong>முகப்புத் தேர்வு</strong></button>
+        <button type="button" class="tab" data-pane="pane-chapters" onclick="switchPane('pane-chapters',this)"><small>பகுதி 02</small><strong>12 அத்தியாயங்கள்</strong></button>
+        <button type="button" class="tab" data-pane="pane-exam" onclick="switchPane('pane-exam',this)"><small>பகுதி 03</small><strong>மாதிரித் தேர்வு</strong></button>
+        <button type="button" class="tab" data-pane="pane-review" onclick="switchPane('pane-review',this)"><small>பகுதி 04</small><strong>மதிப்பீடு &amp; மீளாய்வு</strong></button>
+      </div>
+    </div>
+  </section>
+
+  
